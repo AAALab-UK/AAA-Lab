@@ -1,0 +1,46 @@
+/* ==========================================================================
+   css/viz/hero-field.css
+   Styles for the "hero-field" viz module (js/viz/hero-field.js).
+   A canvas loop drawn round the hero photograph, plus four HTML waypoint
+   labels positioned over it by the module. Decorative (aria-hidden).
+   ========================================================================== */
+
+.viz[data-viz="hero-field"] {
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.viz[data-viz="hero-field"] .hf__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 900ms var(--ease);
+}
+.viz[data-viz="hero-field"].is-on .hf__canvas { opacity: 1; }
+
+.viz[data-viz="hero-field"] .hf__labels { position: absolute; inset: 0; }
+
+/* Waypoint label: mono 12px on a soft dark backing, brightens as the pulse passes */
+.viz[data-viz="hero-field"] .hf__wp {
+  --lit: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--space-25) var(--space-75);
+  border-radius: var(--radius-full);
+  background: var(--bg-veil);
+  box-shadow: 0 0 16px 8px var(--bg-translucent);
+  font-family: var(--font-mono);
+  font-size: calc(var(--text-xs) + 1px); /* 13px: lead review */
+  line-height: var(--leading-xs);
+  letter-spacing: var(--tracking-mono);
+  color: color-mix(in srgb, var(--text-muted), var(--accent) calc(var(--lit) * 100%));
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform;
+}
+.viz[data-viz="hero-field"].is-zh .hf__wp { letter-spacing: 0.04em; }
+
+.reduced-motion .viz[data-viz="hero-field"] .hf__canvas { transition-duration: 300ms; }

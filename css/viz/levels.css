@@ -1,0 +1,236 @@
+/* ==========================================================================
+   css/viz/levels.css
+   Styles for the "levels" viz module (js/viz/levels.js), panel #ladder.
+   ========================================================================== */
+
+.viz[data-viz="levels"] { --lv-rh: 44px; --lv-rail-x: 18px; --lv-gutter: 28px; }
+
+.viz[data-viz="levels"] .lv { position: relative; width: 100%; height: 100%; }
+.viz[data-viz="levels"] .lv-stack { position: absolute; left: 0; right: var(--lv-gutter); top: 0; }
+
+/* ----- Rail (the ladder's spine) ----- */
+.viz[data-viz="levels"] .lv-rail {
+  position: absolute;
+  left: calc(var(--lv-rail-x) - 0.5px);
+  top: 0;
+  width: 1px;
+  height: 100px;
+  background: var(--stroke-2);
+  transform-origin: 50% 0;
+}
+.viz[data-viz="levels"] .lv-rail.is-lit { background: var(--accent-line); }
+
+/* ----- Rows ----- */
+.viz[data-viz="levels"] .lv-row { position: absolute; left: 0; right: 0; top: 0; height: var(--lv-rh); }
+.viz[data-viz="levels"] .lv-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--stroke-1);
+  border-radius: var(--radius-xl);
+  transition: opacity var(--dur-fast) var(--ease);
+}
+.viz[data-viz="levels"] .lv-row.is-current::before { opacity: 0; }
+
+.viz[data-viz="levels"] .lv-box {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  background: var(--surface-1);
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius-2xl);
+}
+
+.viz[data-viz="levels"] .lv-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+  height: var(--lv-rh);
+  padding: 0 var(--space-200) 0 calc(var(--lv-rail-x) - 5px);
+}
+.viz[data-viz="levels"] .lv-dot {
+  position: relative;
+  flex: none;
+  width: 10px; height: 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--text-faint);
+  background: var(--bg);
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.viz[data-viz="levels"] .lv-idx {
+  flex: none;
+  min-width: 24px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-faint);
+  transition: color var(--dur-fast) var(--ease);
+}
+.viz[data-viz="levels"] .lv-name {
+  min-width: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-title);
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--dur-fast) var(--ease);
+}
+.viz[data-viz="levels"] .is-done .lv-dot { background: var(--accent); border-color: var(--accent); }
+.viz[data-viz="levels"] .is-done .lv-idx { color: var(--accent); }
+.viz[data-viz="levels"] .is-done .lv-name { color: var(--text-muted); }
+.viz[data-viz="levels"] .is-current .lv-dot { border-color: var(--accent); background: var(--bg); box-shadow: 0 0 0 3px var(--accent-soft); }
+.viz[data-viz="levels"] .is-current .lv-dot::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+.viz[data-viz="levels"] .is-current .lv-idx { color: var(--accent); }
+.viz[data-viz="levels"] .is-current .lv-name { color: var(--text); }
+
+/* ----- Stage: vignette + caption ----- */
+.viz[data-viz="levels"] .lv-stage {
+  position: absolute;
+  z-index: 2;
+  left: 0; right: 0;
+  top: var(--lv-rh);
+  display: flex;
+  flex-direction: column;
+  gap: 14px; /* STAGE_PAD in levels.js: 4 + 16 + 14 */
+  padding: 4px var(--space-300) var(--space-200);
+}
+.viz[data-viz="levels"] .lv-fig { position: relative; flex: none; min-height: 0; }
+.viz[data-viz="levels"] .lv-fig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.viz[data-viz="levels"] .lv-cap { flex: none; max-width: none; gap: var(--space-75); }
+.viz[data-viz="levels"] .lv-cap-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-200); }
+.viz[data-viz="levels"] .lv-cap .viz-caption__text { font-size: var(--text-base); line-height: var(--leading-base); }
+
+/* ----- Bracket on the last step ----- */
+.viz[data-viz="levels"] .lv-brk {
+  position: absolute;
+  right: -20px;
+  width: 8px;
+  border: 1px solid var(--stroke-2);
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  visibility: hidden;
+}
+.viz[data-viz="levels"] .lv-brk.is-proposal { border-color: var(--accent-line); }
+.viz[data-viz="levels"] .lv-brk-label {
+  position: absolute;
+  z-index: 3;
+  right: var(--space-200);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 16px;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  visibility: hidden;
+}
+.viz[data-viz="levels"] .lv-brk-label.is-proposal { color: var(--accent); }
+
+/* ----- SVG vignettes ----- */
+/* --lv-u (set by levels.js) = viewBox units per rendered pixel, so text
+   renders at a fixed pixel size whatever the vignette's scale */
+.viz[data-viz="levels"] svg text {
+  font-family: var(--font-mono);
+  font-size: calc(13px * var(--lv-u, 1));
+  letter-spacing: 0.02em;
+  fill: var(--text);
+}
+.viz[data-viz="levels"] .lv-v-label {
+  fill: var(--text-muted);
+  paint-order: stroke;
+  stroke: var(--surface-1);
+  stroke-width: calc(4px * var(--lv-u, 1));
+  stroke-linejoin: round;
+}
+.viz[data-viz="levels"] .lv-v-label.is-accent,
+.viz[data-viz="levels"] svg text.is-accent { fill: var(--accent); }
+.viz[data-viz="levels"] .lv-v-label.is-danger { fill: var(--danger); }
+
+.viz[data-viz="levels"] .lv-v-rail { stroke: var(--stroke-2); stroke-width: 1.5; }
+.viz[data-viz="levels"] .lv-v-frame { fill: none; stroke: var(--stroke-2); stroke-width: 1; }
+.viz[data-viz="levels"] .lv-v-slot { fill: none; stroke: var(--stroke-2); stroke-width: 1; }
+.viz[data-viz="levels"] .lv-v-cell { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.viz[data-viz="levels"] .lv-v-cell.is-stock { fill: var(--surface-3); stroke: var(--text-faint); }
+.viz[data-viz="levels"] .lv-v-car { fill: var(--surface-3); stroke: var(--text-muted); stroke-width: 1; }
+.viz[data-viz="levels"] .lv-v-arm,
+.viz[data-viz="levels"] .lv-v-grip { fill: none; stroke: var(--text-muted); stroke-width: 1.5; stroke-linecap: round; }
+.viz[data-viz="levels"] .lv-v-target { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 3; }
+.viz[data-viz="levels"] .lv-v-tick { stroke: var(--stroke-2); stroke-width: 2; stroke-linecap: round; }
+.viz[data-viz="levels"] .lv-v-tick.is-lit { stroke: var(--accent); }
+
+.viz[data-viz="levels"] .lv-v-grid { stroke: var(--stroke-1); stroke-width: 1; }
+.viz[data-viz="levels"] .lv-v-axis { fill: none; stroke: var(--text-faint); stroke-width: 1; }
+.viz[data-viz="levels"] .lv-v-curve { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.viz[data-viz="levels"] .lv-v-conn { fill: none; stroke: var(--accent-line); stroke-width: 1; stroke-dasharray: 1; }
+.viz[data-viz="levels"] .lv-v-dot { fill: var(--accent); }
+.viz[data-viz="levels"] .lv-v-chip rect { fill: var(--surface-2); stroke: var(--stroke-2); stroke-width: 1; }
+.viz[data-viz="levels"] .lv-v-chip text { fill: var(--text); }
+
+.viz[data-viz="levels"] .lv-v-contour { fill: none; stroke: var(--text-faint); stroke-width: 1; }
+.viz[data-viz="levels"] .lv-v-cross { stroke: var(--accent-line); stroke-width: 1; }
+.viz[data-viz="levels"] .lv-v-opt { fill: var(--accent); }
+.viz[data-viz="levels"] .lv-v-pt { fill: var(--text); }
+.viz[data-viz="levels"] .lv-v-seg { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 1; stroke-linecap: round; }
+.viz[data-viz="levels"] .lv-v-ring { fill: none; stroke: var(--accent); stroke-width: 1; }
+
+.viz[data-viz="levels"] .lv-v-branch { fill: none; stroke: var(--text-muted); stroke-width: 1.3; stroke-dasharray: 1; stroke-linecap: round; }
+.viz[data-viz="levels"] .lv-v-branch.is-refuted { stroke: var(--danger); stroke-dasharray: 3 4; }
+.viz[data-viz="levels"] .lv-v-branch.is-new { stroke: var(--accent); }
+.viz[data-viz="levels"] .lv-v-loop { fill: none; stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 1; stroke-linecap: round; }
+.viz[data-viz="levels"] .lv-v-loophead { fill: none; stroke: var(--accent); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.viz[data-viz="levels"] .lv-v-node circle { fill: var(--surface-1); stroke: var(--text-muted); stroke-width: 1.2; }
+.viz[data-viz="levels"] .lv-v-node.is-new circle { stroke: var(--accent); }
+.viz[data-viz="levels"] .lv-v-node.is-new text { fill: var(--accent); }
+.viz[data-viz="levels"] .lv-v-node.is-root circle { stroke: var(--text); fill: var(--surface-3); }
+.viz[data-viz="levels"] .lv-v-refmark circle { fill: none; stroke: var(--danger); stroke-width: 1.2; }
+.viz[data-viz="levels"] .lv-v-refmark path { fill: none; stroke: var(--danger); stroke-width: 1.5; stroke-linecap: round; }
+
+/* ----- Flow mode: every level open, stacked, L4 on top ----- */
+.viz[data-viz="levels"] .lv--flow { height: auto; }
+.viz[data-viz="levels"] .lv--flow .lv-stack { position: static; display: grid; gap: var(--space-200); }
+.viz[data-viz="levels"] .lv--flow .lv-row {
+  position: relative;
+  height: auto;
+  border: 1px solid var(--stroke-1);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-1);
+}
+.viz[data-viz="levels"] .lv--flow .lv-row::before,
+.viz[data-viz="levels"] .lv--flow .lv-box { display: none; }
+.viz[data-viz="levels"] .lv--flow .lv-dot { display: none; }
+.viz[data-viz="levels"] .lv--flow .lv-head { padding-left: var(--space-200); }
+.viz[data-viz="levels"] .lv--flow .lv-idx { color: var(--accent); }
+.viz[data-viz="levels"] .lv--flow .lv-name { color: var(--text); white-space: normal; }
+.viz[data-viz="levels"] .lv--flow .lv-stage {
+  position: static;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--space-200) var(--space-200);
+}
+.viz[data-viz="levels"] .lv--flow .lv-fig { height: auto; aspect-ratio: 384 / 220; }
+.viz[data-viz="levels"] .lv--flow .viz-caption__step { display: none; }
+.viz[data-viz="levels"] .lv-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+  margin-top: var(--space-100);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.viz[data-viz="levels"] .lv-group::after { content: ""; flex: 1; height: 1px; background: var(--stroke-1); }
+.viz[data-viz="levels"] .lv-group.is-proposal { color: var(--accent); margin-top: 0; }
+.viz[data-viz="levels"] .lv-group.is-proposal::after { background: var(--accent-line); }

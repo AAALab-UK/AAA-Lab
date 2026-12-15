@@ -1,0 +1,333 @@
+/* ==========================================================================
+   css/viz/architecture.css
+   Styles for the "architecture" viz module (js/viz/architecture.js).
+   Deck: caption rail (left) + SVG system diagram laid out in real pixels.
+   Flow: vertical HTML layout with an SVG wire overlay, then the captions.
+   ========================================================================== */
+
+.viz[data-viz="architecture"] {
+  --arch-dim: 0.32;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------ deck layout ------------------------------ */
+.viz[data-viz="architecture"] .arch {
+  display: grid;
+  grid-template-columns: clamp(200px, 20%, 272px) minmax(0, 1fr);
+  column-gap: var(--space-400);
+  width: 100%;
+  height: 100%;
+}
+.viz[data-viz="architecture"] .arch__rail {
+  display: grid;
+  align-content: start;
+  gap: var(--space-200);
+}
+.viz[data-viz="architecture"] .arch__ticks {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-50);
+  padding-top: var(--space-100);
+}
+.viz[data-viz="architecture"] .arch__tick {
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--stroke-2);
+  transition: background-color var(--dur-base) var(--ease);
+}
+.viz[data-viz="architecture"] .arch__tick.is-past { background: var(--text-faint); }
+.viz[data-viz="architecture"] .arch__tick.is-current { background: var(--accent); }
+.viz[data-viz="architecture"] .arch__caption { max-width: none; }
+.viz[data-viz="architecture"] .arch__caption .viz-caption__title { text-wrap: balance; }
+.viz[data-viz="architecture"] .arch__stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.viz[data-viz="architecture"] .arch__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ------------------------------ svg: shared ------------------------------ */
+.viz[data-viz="architecture"] .t-name {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-medium);
+  font-size: calc(14px * var(--k, 1));
+  letter-spacing: -0.005em;
+  fill: var(--text);
+}
+.viz[data-viz="architecture"] .t-sub {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-regular);
+  font-size: calc(12px * var(--k, 1));
+  fill: var(--text-muted);
+}
+.viz[data-viz="architecture"] .t-mono {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
+  font-size: calc(12px * var(--k, 1));
+  letter-spacing: 0.03em;
+  fill: var(--text-muted);
+}
+.viz[data-viz="architecture"]:lang(zh) .t-mono { letter-spacing: 0.02em; }
+
+.viz[data-viz="architecture"] .layer { transition: opacity 0.7s var(--ease); }
+.viz[data-viz="architecture"] .layer.is-dim { opacity: var(--arch-dim); }
+
+.viz[data-viz="architecture"] .ghost {
+  fill: none;
+  stroke: var(--stroke-1);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.viz[data-viz="architecture"] .n-rect {
+  fill: var(--surface-1);
+  stroke: var(--stroke-2);
+  stroke-width: 1;
+}
+.viz[data-viz="architecture"] .node--coord .n-rect { fill: var(--surface-2); stroke: var(--text-faint); }
+.viz[data-viz="architecture"] .node--pill .n-rect { fill: var(--bg); stroke: var(--stroke-2); }
+.viz[data-viz="architecture"] .node--agent .n-rect { stroke: var(--h); stroke-opacity: 0.6; }
+.viz[data-viz="architecture"] .node--agent .t-mono { fill: var(--h); }
+.viz[data-viz="architecture"] .node--tab .n-rect {
+  fill: var(--bg);
+  stroke: var(--h);
+  stroke-opacity: 0.55;
+  stroke-dasharray: 3 3;
+}
+.viz[data-viz="architecture"] .node--tab .t-mono { fill: var(--h); fill-opacity: 0.9; }
+.viz[data-viz="architecture"] .tab-link { stroke: var(--h); stroke-opacity: 0.55; stroke-width: 1; }
+.viz[data-viz="architecture"] .node--review .n-rect { fill: var(--surface-2); stroke: var(--ok); stroke-opacity: 0.5; }
+.viz[data-viz="architecture"] .node--mem .n-rect { fill: var(--surface-2); stroke: var(--text-faint); }
+.viz[data-viz="architecture"] .node--human .n-rect { fill: var(--bg); stroke: var(--stroke-2); }
+.viz[data-viz="architecture"] .node--expl .n-rect { fill: var(--bg); stroke: var(--h); stroke-opacity: 0.7; stroke-dasharray: 3 3; }
+.viz[data-viz="architecture"] .node--expl .t-mono { fill: var(--h); }
+.viz[data-viz="architecture"] .encl {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.viz[data-viz="architecture"] .legend { fill: var(--accent); }
+
+.viz[data-viz="architecture"] .glyph {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.viz[data-viz="architecture"] .glyph--lock { stroke: var(--accent); }
+.viz[data-viz="architecture"] .glyph--check { stroke: var(--ok); }
+.viz[data-viz="architecture"] .glyph--eye { stroke: var(--h); }
+
+.viz[data-viz="architecture"] .edge {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.viz[data-viz="architecture"] .edge--ret { stroke: var(--ok); stroke-opacity: 0.65; }
+.viz[data-viz="architecture"] .edge--rev { stroke: var(--accent); stroke-opacity: 0.65; }
+.viz[data-viz="architecture"] .edge--mem { stroke: var(--text-muted); stroke-opacity: 0.7; }
+.viz[data-viz="architecture"] .arrow { fill: var(--text-faint); stroke: none; }
+.viz[data-viz="architecture"] .arrow--ret { fill: var(--ok); fill-opacity: 0.8; }
+.viz[data-viz="architecture"] .arrow--rev { fill: var(--accent); fill-opacity: 0.8; }
+.viz[data-viz="architecture"] .arrow--mem { fill: var(--text-muted); }
+.viz[data-viz="architecture"] .link {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.viz[data-viz="architecture"] .link--b { stroke: var(--hue-b); stroke-opacity: 0.7; }
+.viz[data-viz="architecture"] .knock { fill: var(--bg); }
+.viz[data-viz="architecture"] .lab--ret { fill: var(--ok); }
+.viz[data-viz="architecture"] .lab--rev { fill: var(--accent); }
+.viz[data-viz="architecture"] .merged-label { fill: var(--text); }
+
+/* packets and tokens */
+.viz[data-viz="architecture"] .packet {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke: var(--text);
+}
+.viz[data-viz="architecture"] .packet--a { stroke: var(--hue-a); }
+.viz[data-viz="architecture"] .packet--b { stroke: var(--hue-b); }
+.viz[data-viz="architecture"] .packet--c { stroke: var(--hue-c); }
+.viz[data-viz="architecture"] .packet--ok { stroke: var(--ok); }
+.viz[data-viz="architecture"] .packet--acc { stroke: var(--accent); }
+.viz[data-viz="architecture"] .packet--txt { stroke: var(--text); }
+.viz[data-viz="architecture"] .tok--a { fill: var(--hue-a); }
+.viz[data-viz="architecture"] .tok--b { fill: var(--hue-b); }
+.viz[data-viz="architecture"] .tok-ring { fill: none; stroke: var(--text); stroke-width: 1; }
+
+/* ------------------------------ flow layout ------------------------------ */
+.viz[data-viz="architecture"].arch-flow { height: auto; }
+.viz[data-viz="architecture"] .archf { display: grid; gap: var(--space-600); }
+.viz[data-viz="architecture"] .archf__dia {
+  position: relative;
+  display: grid;
+  gap: var(--space-400);
+  padding: var(--space-50) 22px var(--space-100);
+}
+.viz[data-viz="architecture"] .archf__wires {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.viz[data-viz="architecture"] .archf__wires .t-mono { font-size: 12px; }
+.viz[data-viz="architecture"] .archf__inputs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-75);
+}
+.viz[data-viz="architecture"] .archf__pill {
+  padding: var(--space-25) var(--space-100);
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+.viz[data-viz="architecture"] .archf__top {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-300);
+  align-items: stretch;
+}
+.viz[data-viz="architecture"] .archf__card {
+  position: relative;
+  display: grid;
+  gap: var(--space-25);
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  text-align: center;
+  padding: var(--space-75) var(--space-100);
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.viz[data-viz="architecture"] .archf__name {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+  text-wrap: balance;
+}
+.viz[data-viz="architecture"] .archf__sub {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--text-muted);
+  text-wrap: balance;
+}
+.viz[data-viz="architecture"] .archf__card--coord { background: var(--surface-2); border-color: var(--text-faint); }
+.viz[data-viz="architecture"] .archf__card--mem { background: var(--surface-2); border-color: var(--text-faint); }
+.viz[data-viz="architecture"] .archf__card--review { background: var(--surface-2); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.viz[data-viz="architecture"] .archf__agents {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-75);
+  align-items: start;
+}
+.viz[data-viz="architecture"] .archf__col { display: grid; gap: var(--space-100); min-width: 0; }
+.viz[data-viz="architecture"] .archf__col > * { min-width: 0; }
+.viz[data-viz="architecture"] .archf__card--agent { border-color: var(--h); padding-inline: var(--space-75); }
+.viz[data-viz="architecture"] .archf__hyp,
+.viz[data-viz="architecture"] .archf__priv {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--h);
+}
+.viz[data-viz="architecture"] .archf__priv {
+  margin-top: var(--space-50);
+  padding: var(--space-25) var(--space-50);
+  border: 1px dashed var(--h);
+  border-radius: var(--radius-md);
+  width: 100%;
+}
+.viz[data-viz="architecture"] .archf__expl {
+  display: flex;
+  align-items: center;
+  gap: var(--space-50);
+  margin-left: 18px;
+  padding: var(--space-25) var(--space-75);
+  border: 1px dashed var(--hue-b);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--hue-b);
+  --h: var(--hue-b);
+}
+.viz[data-viz="architecture"] .archf__exec {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-200);
+  align-items: center;
+}
+.viz[data-viz="architecture"] .archf__facility {
+  padding: var(--space-75);
+  border: 1px dashed var(--accent-line);
+  border-radius: var(--radius-xl);
+}
+.viz[data-viz="architecture"] .archf__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-50);
+  margin-top: var(--space-50);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--accent);
+}
+.viz[data-viz="architecture"] .archf__rev { position: relative; display: grid; gap: var(--space-200); justify-items: end; }
+.viz[data-viz="architecture"] .archf__rev .archf__card { width: 100%; }
+.viz[data-viz="architecture"] .archf__human {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-50);
+  margin-right: var(--space-300);
+  padding: var(--space-25) var(--space-100);
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+}
+.viz[data-viz="architecture"] .archf__glyph {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.viz[data-viz="architecture"] .archf__name .archf__glyph { display: inline-block; vertical-align: -1px; margin-right: var(--space-50); }
+.viz[data-viz="architecture"] .archf__glyph--lock { stroke: var(--accent); }
+.viz[data-viz="architecture"] .archf__glyph--check { stroke: var(--ok); }
+.viz[data-viz="architecture"] .archf__glyph--eye { stroke: var(--hue-b); }
+.viz[data-viz="architecture"] .archf__steps .viz-caption { max-width: none; }

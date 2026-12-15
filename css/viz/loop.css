@@ -1,0 +1,227 @@
+/* ==========================================================================
+   css/viz/loop.css
+   Styles for the "loop" viz module (js/viz/loop.js).
+   The ring and medallions are SVG; every piece of text is HTML laid over it.
+   ========================================================================== */
+
+.viz[data-viz="loop"] {
+  --lp-u: 0.72;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-300);
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Stage and board ---------- */
+.viz[data-viz="loop"] .lp-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.viz[data-viz="loop"] .lp-board {
+  position: relative;
+}
+.viz[data-viz="loop"] .lp-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---------- Geometry ---------- */
+.viz[data-viz="loop"] .lp-inner {
+  fill: none;
+  stroke: var(--stroke-2);
+  stroke-width: 1;
+  stroke-dasharray: 1 5;
+  vector-effect: non-scaling-stroke;
+}
+.viz[data-viz="loop"] .lp-ticks line {
+  stroke: var(--stroke-1);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.viz[data-viz="loop"] .lp-ring {
+  fill: none;
+  stroke: var(--stroke-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.viz[data-viz="loop"] .lp-arc {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.viz[data-viz="loop"] .lp-arc--glow {
+  stroke-width: 5;
+  opacity: 0.45;
+}
+.viz[data-viz="loop"] .lp-trail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.viz[data-viz="loop"] .lp-flash {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6;
+  opacity: 0;
+}
+
+/* Medallions */
+.viz[data-viz="loop"] .lp-med__disc {
+  fill: var(--surface-2);
+  stroke: var(--stroke-2);
+  stroke-width: 1;
+}
+.viz[data-viz="loop"] .lp-med__rim {
+  fill: none;
+  stroke: var(--stroke-2);
+  stroke-width: 1;
+}
+.viz[data-viz="loop"] .lp-med.has-img .lp-med__rim { stroke: var(--stroke-1); }
+.viz[data-viz="loop"] .lp-med__img { opacity: 0; }
+.viz[data-viz="loop"] .lp-med__ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+.viz[data-viz="loop"] .lp-med__halo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6;
+  opacity: 0;
+}
+.viz[data-viz="loop"] .lp-glyph {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.viz[data-viz="loop"] .lp-glyph .lp-gfill { fill: var(--text-muted); }
+.viz[data-viz="loop"] .lp-glyph .lp-gfaint { stroke: var(--text-faint); }
+.viz[data-viz="loop"] .lp-glyph .lp-gdash { stroke: var(--accent); stroke-dasharray: 2 2.6; }
+
+/* Pulse */
+.viz[data-viz="loop"] .lp-pulse__core { fill: var(--text); stroke: var(--accent); stroke-width: 2; }
+
+/* ---------- Station labels ---------- */
+.viz[data-viz="loop"] .lp-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.viz[data-viz="loop"] .lp-label {
+  position: absolute;
+  display: grid;
+  gap: var(--space-25);
+  width: max-content;
+  max-width: none;
+  transition: opacity var(--dur-base) var(--ease);
+}
+.viz[data-viz="loop"] .lp-label[data-side="top"] { transform: translate(-50%, -100%); justify-items: center; text-align: center; }
+.viz[data-viz="loop"] .lp-label[data-side="bottom"] { transform: translate(-50%, 0); justify-items: center; text-align: center; }
+.viz[data-viz="loop"] .lp-label[data-side="right"] { transform: translate(0, -50%); justify-items: start; text-align: left; }
+.viz[data-viz="loop"] .lp-label[data-side="left"] { transform: translate(-100%, -50%); justify-items: end; text-align: right; }
+.viz[data-viz="loop"] .lp-label[data-side="top-right"] { transform: translate(0, -100%); justify-items: start; text-align: left; }
+.viz[data-viz="loop"] .lp-label[data-side="bottom-left"] { transform: translate(-100%, 0); justify-items: end; text-align: right; }
+
+.viz[data-viz="loop"] .lp-label__num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-faint);
+  transition: color var(--dur-fast) var(--ease);
+}
+.viz[data-viz="loop"] .lp-label__name {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease);
+}
+.viz[data-viz="loop"] .lp-label.is-dim { opacity: 0.5; }
+.viz[data-viz="loop"] .lp-label.is-visited { opacity: 0.85; }
+.viz[data-viz="loop"] .lp-label.is-active .lp-label__num { color: var(--accent); }
+.viz[data-viz="loop"] .lp-label.is-active .lp-label__name { color: var(--text); }
+
+/* Narrow boards: ring only, station numbers beside the medallions */
+.viz[data-viz="loop"].is-compact .lp-label__name { display: none; }
+.viz[data-viz="loop"].is-compact .lp-inner,
+.viz[data-viz="loop"].no-inner .lp-inner { display: none; }
+
+/* ---------- Hub ---------- */
+.viz[data-viz="loop"] .lp-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-75);
+  text-align: center;
+  pointer-events: none;
+}
+.viz[data-viz="loop"] .lp-hub__h {
+  display: grid;
+  place-items: center;
+}
+.viz[data-viz="loop"] .lp-hub__label {
+  grid-area: 1 / 1;
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-optical-sizing: auto;
+  font-size: max(44px, calc(var(--lp-u) * 112px));
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  color: var(--text);
+  white-space: nowrap;
+}
+.viz[data-viz="loop"] .lp-hub__label--b { color: var(--accent); opacity: 0; visibility: hidden; }
+.viz[data-viz="loop"] .lp-hub__sub {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ---------- Caption ---------- */
+.viz[data-viz="loop"] .lp-caption {
+  position: relative; /* top is set by loop.js to tuck it under the ring */
+  flex: 0 0 auto;
+  max-width: 34rem;
+  min-height: calc(var(--leading-xs) + var(--leading-lg) + 2 * var(--leading-sm) + 2 * var(--space-75));
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+.viz[data-viz="loop"] .lp-steps { display: none; }
+
+/* ---------- Flow mode ---------- */
+.viz[data-viz="loop"].is-flow { height: auto; gap: var(--space-500); align-items: stretch; }
+.viz[data-viz="loop"].is-flow .lp-stage { flex: none; }
+.viz[data-viz="loop"].is-flow .lp-caption { display: none; }
+.viz[data-viz="loop"].is-flow .lp-steps { display: grid; counter-reset: none; }
+.viz[data-viz="loop"] .lp-steps__item {
+  display: grid;
+  gap: var(--space-50);
+  padding-top: var(--space-200);
+  border-top: 1px solid var(--stroke-1);
+}
+.viz[data-viz="loop"] .lp-steps__item:last-child .viz-caption__step { color: var(--accent); }

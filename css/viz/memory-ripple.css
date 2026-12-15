@@ -1,0 +1,145 @@
+/* ==========================================================================
+   css/viz/memory-ripple.css
+   Styles for the "memory-ripple" viz module (js/viz/memory-ripple.js).
+   Every rule is namespaced under .viz[data-viz="memory-ripple"].
+   ========================================================================== */
+
+.viz[data-viz="memory-ripple"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  min-width: 0;
+}
+.viz[data-viz="memory-ripple"] .mr__top { display: flex; justify-content: flex-start; }
+.viz[data-viz="memory-ripple"] .mr__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.viz[data-viz="memory-ripple"] .mr__stage > svg { width: 100%; height: 100%; overflow: visible; }
+.viz[data-viz="memory-ripple"] .mr__caption {
+  flex: 0 0 auto;
+  min-height: calc(var(--leading-xs) + var(--leading-lg) + var(--leading-sm) * 2 + var(--space-75) * 2);
+  align-content: start;
+}
+.viz[data-viz="memory-ripple"].mr--flow .mr__stage { display: block; }
+.viz[data-viz="memory-ripple"].mr--flow .mr__stage > svg { height: auto; }
+.viz[data-viz="memory-ripple"] .mr__steps { margin-top: var(--space-200); }
+
+/* Colour changes driven by state classes */
+.viz[data-viz="memory-ripple"] .mr-node__ring,
+.viz[data-viz="memory-ripple"] .mr-obs__dot,
+.viz[data-viz="memory-ripple"] .mr-conc__box,
+.viz[data-viz="memory-ripple"] .mr-conc__lines,
+.viz[data-viz="memory-ripple"] .mr-next__box,
+.viz[data-viz="memory-ripple"] .mr-link,
+.viz[data-viz="memory-ripple"] .mr-glyph,
+.viz[data-viz="memory-ripple"] .mr-plan {
+  transition: stroke 600ms var(--ease), fill 600ms var(--ease), stroke-width 600ms var(--ease);
+}
+.viz[data-viz="memory-ripple"].mr--instant * { transition: none !important; }
+
+/* ---------- Text ---------- */
+.viz[data-viz="memory-ripple"] .mr-t { fill: var(--text); }
+.viz[data-viz="memory-ripple"] .mr-t--read {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  fill: var(--text);
+}
+.viz[data-viz="memory-ripple"] .mr-t--cons {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  fill: var(--text-muted);
+}
+.viz[data-viz="memory-ripple"] .mr-t--node {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  fill: var(--text-muted);
+}
+.viz[data-viz="memory-ripple"] .mr-t--col {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--text-faint);
+}
+.viz[data-viz="memory-ripple"] .mr-t--tag,
+.viz[data-viz="memory-ripple"] .mr-t--status {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+.viz[data-viz="memory-ripple"] .mr-t--status { fill: var(--text-muted); }
+.viz[data-viz="memory-ripple"] .mr-t--danger { fill: var(--danger); }
+.viz[data-viz="memory-ripple"] .mr-t--flag { fill: var(--flag); }
+.viz[data-viz="memory-ripple"] .mr-t--ok { fill: var(--ok); }
+:lang(zh) .viz[data-viz="memory-ripple"] .mr-t--col { letter-spacing: 0.12em; }
+
+/* ---------- Glows ---------- */
+.viz[data-viz="memory-ripple"] .mr-stop-danger { stop-color: var(--danger); }
+.viz[data-viz="memory-ripple"] .mr-stop-flag { stop-color: var(--flag); }
+.viz[data-viz="memory-ripple"] .mr-stop-ok { stop-color: var(--ok); }
+.viz[data-viz="memory-ripple"] .mr-halo { pointer-events: none; }
+
+/* ---------- Scene 0 ---------- */
+.viz[data-viz="memory-ripple"] .mr-read {
+  fill: none;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.viz[data-viz="memory-ripple"] .mr-read--a { stroke: var(--danger); }
+.viz[data-viz="memory-ripple"] .mr-read--b { stroke: var(--flag); }
+.viz[data-viz="memory-ripple"] .mr-head { fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.viz[data-viz="memory-ripple"] .mr-head--a { stroke: var(--danger); }
+.viz[data-viz="memory-ripple"] .mr-head--b { stroke: var(--flag); }
+
+.viz[data-viz="memory-ripple"] .mr-cell__case { fill: var(--surface-2); stroke: var(--danger); stroke-width: 1.25; }
+.viz[data-viz="memory-ripple"] .mr-cell__cap { fill: none; stroke: var(--danger); stroke-opacity: 0.55; stroke-width: 1; }
+.viz[data-viz="memory-ripple"] .mr-cell__mark { stroke: var(--danger); stroke-width: 1.25; stroke-linecap: round; }
+
+.viz[data-viz="memory-ripple"] .mr-badge circle { stroke: none; }
+.viz[data-viz="memory-ripple"] .mr-badge path { fill: none; stroke: var(--bg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.viz[data-viz="memory-ripple"] .mr-badge--danger circle { fill: var(--danger); }
+.viz[data-viz="memory-ripple"] .mr-badge--flag circle { fill: var(--flag); }
+
+.viz[data-viz="memory-ripple"] .mr-node__ring { fill: var(--surface-2); stroke: var(--stroke-2); stroke-width: 1.25; }
+.viz[data-viz="memory-ripple"] .mr-glyph { fill: none; stroke: var(--text-muted); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.viz[data-viz="memory-ripple"] .mr-node--f.is-marked .mr-node__ring { stroke: var(--danger); }
+.viz[data-viz="memory-ripple"] .mr-node--f.is-marked .mr-glyph { stroke: var(--danger); }
+.viz[data-viz="memory-ripple"] .mr-node--i.is-checked .mr-node__ring { stroke: var(--flag); }
+.viz[data-viz="memory-ripple"] .mr-node--i.is-checked .mr-glyph { stroke: var(--text); }
+
+/* ---------- Scene 1 and 2 ---------- */
+.viz[data-viz="memory-ripple"] .mr-link {
+  fill: none;
+  stroke: var(--stroke-2);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+}
+.viz[data-viz="memory-ripple"] .mr-link.is-flagged { stroke: var(--flag); stroke-width: 1.4; }
+
+.viz[data-viz="memory-ripple"] .mr-obs__dot { fill: var(--surface-3); stroke: var(--text-muted); stroke-width: 1.25; }
+.viz[data-viz="memory-ripple"] .mr-obs.is-corrected .mr-obs__dot { fill: var(--ok); stroke: var(--ok); }
+
+.viz[data-viz="memory-ripple"] .mr-conc__box { fill: var(--surface-2); stroke: var(--stroke-2); stroke-width: 1.25; }
+.viz[data-viz="memory-ripple"] .mr-conc__lines { fill: none; stroke: var(--text-faint); stroke-width: 1.5; stroke-linecap: round; }
+.viz[data-viz="memory-ripple"] .mr-conc.is-flagged .mr-conc__box { stroke: var(--flag); }
+.viz[data-viz="memory-ripple"] .mr-conc.is-flagged .mr-conc__lines { stroke: var(--flag); }
+
+.viz[data-viz="memory-ripple"] .mr-next__box { fill: var(--surface-1); stroke: var(--stroke-2); stroke-width: 1.25; }
+.viz[data-viz="memory-ripple"] .mr-next.is-changed .mr-next__box { stroke: var(--flag); }
+.viz[data-viz="memory-ripple"] .mr-plan circle,
+.viz[data-viz="memory-ripple"] .mr-plan rect { fill: none; stroke: var(--text-muted); stroke-width: 1.25; }
+.viz[data-viz="memory-ripple"] .mr-plan--b circle,
+.viz[data-viz="memory-ripple"] .mr-plan--b rect { stroke: var(--flag); }
+
+.viz[data-viz="memory-ripple"] .mr-ripple { fill: none; stroke: var(--ok); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.viz[data-viz="memory-ripple"] .mr-dot { pointer-events: none; }
+.viz[data-viz="memory-ripple"] .mr-dot--flag { fill: var(--flag); }
+.viz[data-viz="memory-ripple"] .mr-dot--faint { fill: var(--text-muted); }

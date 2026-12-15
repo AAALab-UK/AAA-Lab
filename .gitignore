@@ -1,0 +1,13 @@
+# Local working notes and reference material (not part of the published site)
+docs/
+
+# Local tool configuration
+.claude/
+
+# Font build cache (source font for the CJK subset script)
+tools/.cache/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp

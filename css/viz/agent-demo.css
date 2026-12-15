@@ -1,0 +1,301 @@
+/* ==========================================================================
+   css/viz/agent-demo.css
+   Styles for the "agent-demo" viz module (js/viz/agent-demo.js).
+   App like frame (CellSeer style views) + Agent notes rail.
+   ========================================================================== */
+
+.viz[data-viz="agent-demo"] { width: 100%; height: 100%; }
+
+/* ---------- Layout ---------- */
+.viz[data-viz="agent-demo"] .ad {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  column-gap: var(--space-400);
+  height: 100%;
+  min-height: 0;
+}
+
+/* ---------- Frame ---------- */
+.viz[data-viz="agent-demo"] .ad__frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  background: var(--surface-1);
+  border: 1px solid var(--stroke-1);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.viz[data-viz="agent-demo"] .ad__bar {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-200);
+  height: 36px;
+  padding-inline: var(--space-200);
+  border-bottom: 1px solid var(--stroke-1);
+}
+.viz[data-viz="agent-demo"] .ad__app,
+.viz[data-viz="agent-demo"] .ad__cells {
+  display: flex;
+  align-items: center;
+  gap: var(--space-75);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.viz[data-viz="agent-demo"] .ad__app { padding-right: var(--space-200); border-right: 1px solid var(--stroke-1); }
+.viz[data-viz="agent-demo"] .ad__cells { margin-left: auto; text-transform: uppercase; }
+.viz[data-viz="agent-demo"] .ad__cells-v { color: var(--text); font-weight: var(--weight-medium); }
+.viz[data-viz="agent-demo"] .ad__tabs { display: flex; align-items: stretch; gap: var(--space-50); min-width: 0; }
+.viz[data-viz="agent-demo"] .ad__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-100);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-faint);
+  white-space: nowrap;
+  transition: color var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease);
+}
+.viz[data-viz="agent-demo"] .ad__tab::after {
+  content: "";
+  position: absolute;
+  left: var(--space-100);
+  right: var(--space-100);
+  bottom: -1px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform var(--dur-base) var(--ease);
+}
+.viz[data-viz="agent-demo"] .ad__tab.is-active { color: var(--text); background: var(--surface-3); }
+.viz[data-viz="agent-demo"] .ad__tab.is-active::after { transform: scaleX(1); }
+
+.viz[data-viz="agent-demo"] .ad__body {
+  position: relative;
+  min-height: 0;
+  margin: var(--space-200) var(--space-300) var(--space-100);
+}
+.viz[data-viz="agent-demo"] .ad__view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.viz[data-viz="agent-demo"] .ad__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+  padding: var(--space-75) var(--space-200);
+  border-top: 1px solid var(--stroke-1);
+}
+.viz[data-viz="agent-demo"] .ad__foot .tag { padding-block: 0; }
+.viz[data-viz="agent-demo"] .ad__foot-t {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--text-faint);
+  text-wrap: pretty;
+}
+
+/* ---------- Rail: caption + notes ---------- */
+.viz[data-viz="agent-demo"] .ad__rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  min-height: 0;
+  overflow: hidden;
+}
+.viz[data-viz="agent-demo"] .ad__cap { max-width: none; }
+.viz[data-viz="agent-demo"] .ad__ticks { display: flex; gap: var(--space-50); margin-bottom: var(--space-50); }
+.viz[data-viz="agent-demo"] .ad__tick {
+  flex: 0 0 var(--space-300);
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--stroke-2);
+  transition: background-color var(--dur-base) var(--ease);
+}
+.viz[data-viz="agent-demo"] .ad__tick.is-on { background: var(--text-faint); }
+.viz[data-viz="agent-demo"] .ad__tick.is-cur { background: var(--accent); }
+
+.viz[data-viz="agent-demo"] .ad__notes {
+  display: grid;
+  gap: var(--space-100);
+  align-content: start;
+  padding-top: var(--space-100);
+  border-top: 1px solid var(--stroke-1);
+  min-height: 0;
+}
+.viz[data-viz="agent-demo"] .ad__notes-head { color: var(--text-faint); }
+.viz[data-viz="agent-demo"] .ad__log {
+  display: grid;
+  gap: var(--space-50);
+  list-style: none;
+}
+.viz[data-viz="agent-demo"] .ad__empty {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-faint);
+}
+.viz[data-viz="agent-demo"] .ad__entry {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: var(--space-100);
+  align-items: start;
+}
+.viz[data-viz="agent-demo"] .ad__mk {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 18px;
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+  line-height: 1;
+  color: var(--text-muted);
+}
+.viz[data-viz="agent-demo"] .ad__mk.is-cont { border-color: transparent; }
+.viz[data-viz="agent-demo"] .ad__txt {
+  padding-top: 1px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+.viz[data-viz="agent-demo"] .ad__dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--space-75);
+  border-radius: var(--radius-full);
+  vertical-align: 0.1em;
+  background: var(--text-faint);
+}
+.viz[data-viz="agent-demo"] .ad__entry--flag .ad__dot { background: var(--flag); border-radius: 1px; transform: rotate(45deg); }
+.viz[data-viz="agent-demo"] .ad__entry--a .ad__dot { background: var(--hue-a); }
+.viz[data-viz="agent-demo"] .ad__entry--b .ad__dot { background: var(--hue-b); }
+.viz[data-viz="agent-demo"] .ad__entry--c .ad__dot { background: var(--hue-c); }
+.viz[data-viz="agent-demo"] .ad__entry--accent .ad__dot { background: var(--accent); }
+.viz[data-viz="agent-demo"] .ad__entry--danger .ad__dot { background: var(--danger); }
+.viz[data-viz="agent-demo"] .ad__entry--ok .ad__dot { background: var(--ok); }
+.viz[data-viz="agent-demo"] .ad__entry--ok .ad__txt,
+.viz[data-viz="agent-demo"] .ad__entry--flag .ad__txt { color: var(--text); }
+
+/* ---------- SVG text ---------- */
+.viz[data-viz="agent-demo"] .ad-t { font-family: var(--font-sans); fill: var(--text); }
+.viz[data-viz="agent-demo"] .ad-m { font-family: var(--font-mono); letter-spacing: 0.02em; fill: var(--text-muted); }
+.viz[data-viz="agent-demo"] .ad-s12 { font-size: 12px; }
+.viz[data-viz="agent-demo"] .ad-s13 { font-size: 13px; }
+.viz[data-viz="agent-demo"] .ad-s14 { font-size: 14px; }
+.viz[data-viz="agent-demo"] .ad-s15 { font-size: 15px; }
+
+/* ---------- Tree ---------- */
+.viz[data-viz="agent-demo"] .ad-hdr__title { fill: var(--text-muted); }
+.viz[data-viz="agent-demo"] .ad-hdr__label { fill: var(--text-faint); text-transform: uppercase; }
+.viz[data-viz="agent-demo"] .ad-hdr__label--accent { fill: var(--accent); }
+.viz[data-viz="agent-demo"] .ad-hdr__rule { stroke: var(--stroke-1); stroke-width: 1; }
+.viz[data-viz="agent-demo"] .ad-hdr__rule--accent { stroke: var(--accent-line); }
+
+.viz[data-viz="agent-demo"] .ad-link { fill: none; stroke: var(--stroke-2); stroke-width: 1.25; stroke-linejoin: round; }
+.viz[data-viz="agent-demo"] .ad-link--dashed { stroke-dasharray: 3 3; }
+.viz[data-viz="agent-demo"] .ad-link--hl { stroke: var(--accent); stroke-width: 1.5; }
+
+.viz[data-viz="agent-demo"] .ad-node__box { fill: var(--surface-2); stroke: var(--stroke-2); stroke-width: 1; }
+.viz[data-viz="agent-demo"] .ad-node__bar { fill: var(--text-faint); stroke: none; }
+.viz[data-viz="agent-demo"] .ad-node--root .ad-node__bar { fill: var(--text-muted); }
+.viz[data-viz="agent-demo"] .ad-node__count { fill: var(--text-muted); }
+.viz[data-viz="agent-demo"] .ad-node--gap .ad-node__box { fill: var(--bg); stroke: var(--text-faint); stroke-dasharray: 3 3; }
+.viz[data-viz="agent-demo"] .ad-node--gap .ad-node__name { fill: var(--text-muted); }
+.viz[data-viz="agent-demo"] .ad-node--gap .ad-node__count { fill: var(--text-faint); }
+.viz[data-viz="agent-demo"] .ad-node--prop .ad-node__box { fill: var(--accent-soft); stroke: var(--accent); stroke-dasharray: 4 3; }
+.viz[data-viz="agent-demo"] .ad-node--prop .ad-node__count { fill: var(--accent); }
+.viz[data-viz="agent-demo"] .ad-gapmark__d { fill: var(--flag); }
+.viz[data-viz="agent-demo"] .ad-gaptext { fill: var(--flag); text-transform: uppercase; }
+.viz[data-viz="agent-demo"] .ad-scan { pointer-events: none; }
+.viz[data-viz="agent-demo"] .ad-scan-stop0 { stop-color: var(--accent); stop-opacity: 0; }
+.viz[data-viz="agent-demo"] .ad-scan-stop1 { stop-color: var(--accent); stop-opacity: 0.22; }
+.viz[data-viz="agent-demo"] .ad-hl__box { fill: none; stroke: var(--accent-line); stroke-width: 1; }
+
+.viz[data-viz="agent-demo"] .ad-ring { fill: none; stroke-width: 1; opacity: 0; pointer-events: none; }
+.viz[data-viz="agent-demo"] .ad-ring--flag { stroke: var(--flag); }
+.viz[data-viz="agent-demo"] .ad-ring--accent { stroke: var(--accent); }
+
+.viz[data-viz="agent-demo"] .ad-hyp { fill: none; stroke-width: 1.25; }
+.viz[data-viz="agent-demo"] .ad-hyp--a { stroke: var(--hue-a); }
+.viz[data-viz="agent-demo"] .ad-hyp--b { stroke: var(--hue-b); }
+.viz[data-viz="agent-demo"] .ad-hyp--c { stroke: var(--hue-c); }
+.viz[data-viz="agent-demo"] .ad-chip__box { fill: var(--surface-2); stroke-width: 1; }
+.viz[data-viz="agent-demo"] .ad-chip--a .ad-chip__box { stroke: var(--hue-a); }
+.viz[data-viz="agent-demo"] .ad-chip--b .ad-chip__box { stroke: var(--hue-b); }
+.viz[data-viz="agent-demo"] .ad-chip--c .ad-chip__box { stroke: var(--hue-c); }
+.viz[data-viz="agent-demo"] .ad-chip--a .ad-chip__dot { fill: var(--hue-a); }
+.viz[data-viz="agent-demo"] .ad-chip--b .ad-chip__dot { fill: var(--hue-b); }
+.viz[data-viz="agent-demo"] .ad-chip--c .ad-chip__dot { fill: var(--hue-c); }
+
+.viz[data-viz="agent-demo"] .ad-opt__box { fill: var(--surface-2); stroke: var(--accent-line); stroke-width: 1; }
+.viz[data-viz="agent-demo"] .ad-opt__dot { fill: var(--accent); }
+.viz[data-viz="agent-demo"] .ad-opt__title { font-weight: var(--weight-medium); }
+.viz[data-viz="agent-demo"] .ad-opt__chosen { fill: var(--accent); text-transform: uppercase; }
+.viz[data-viz="agent-demo"] .ad-opt__rule { stroke: var(--stroke-1); }
+.viz[data-viz="agent-demo"] .ad-opt__alt { fill: var(--text-muted); }
+.viz[data-viz="agent-demo"] .ad-opt__altlabel { fill: var(--text-faint); }
+
+/* ---------- Plots ---------- */
+.viz[data-viz="agent-demo"] .ad-plot-title { fill: var(--text-muted); }
+.viz[data-viz="agent-demo"] .ad-grid { stroke: var(--stroke-1); stroke-width: 1; }
+.viz[data-viz="agent-demo"] .ad-axis { fill: none; stroke: var(--text-faint); stroke-width: 1; }
+.viz[data-viz="agent-demo"] .ad-axlabel { fill: var(--text-muted); }
+
+.viz[data-viz="agent-demo"] .ad-band { fill: var(--accent); fill-opacity: 0.13; stroke: none; }
+.viz[data-viz="agent-demo"] .ad-band--key { fill-opacity: 0.3; }
+.viz[data-viz="agent-demo"] .ad-band__edge { fill: none; stroke: var(--accent-line); stroke-width: 1; }
+.viz[data-viz="agent-demo"] .ad-bandtag__t { fill: var(--accent); }
+.viz[data-viz="agent-demo"] .ad-bandtag__l { stroke: var(--accent-line); stroke-width: 1; }
+.viz[data-viz="agent-demo"] .ad-playhead { stroke: var(--accent); stroke-width: 1; }
+.viz[data-viz="agent-demo"] .ad-pt { fill: var(--text); }
+.viz[data-viz="agent-demo"] .ad-pt.is-out { fill: var(--danger); }
+.viz[data-viz="agent-demo"] .ad-exc__b { fill: none; stroke: var(--danger); stroke-width: 1.25; }
+.viz[data-viz="agent-demo"] .ad-exc__t { fill: var(--danger); }
+.viz[data-viz="agent-demo"] .ad-legend__t { fill: var(--text-muted); }
+
+.viz[data-viz="agent-demo"] .ad-replay { cursor: pointer; }
+.viz[data-viz="agent-demo"] .ad-replay__box { fill: var(--surface-2); stroke: var(--stroke-2); }
+.viz[data-viz="agent-demo"] .ad-replay__glow { fill: var(--accent-soft); stroke: var(--accent); }
+.viz[data-viz="agent-demo"] .ad-replay__icon { fill: var(--accent); }
+.viz[data-viz="agent-demo"] .ad-replay__t { fill: var(--text); }
+.viz[data-viz="agent-demo"] .ad-replay:hover .ad-replay__box { stroke: var(--accent-line); }
+
+.viz[data-viz="agent-demo"] .ad-trace { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.viz[data-viz="agent-demo"] .ad-trace--ref { stroke: var(--text-faint); stroke-width: 1.25; stroke-dasharray: 4 3; }
+.viz[data-viz="agent-demo"] .ad-trace--noisy { stroke: var(--text-muted); stroke-width: 1.1; }
+.viz[data-viz="agent-demo"] .ad-reflabel { fill: var(--text-faint); }
+.viz[data-viz="agent-demo"] .ad-shift__pk { fill: var(--danger); }
+.viz[data-viz="agent-demo"] .ad-shift__a { fill: none; stroke: var(--danger); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.viz[data-viz="agent-demo"] .ad-cut__x { fill: none; stroke: var(--danger); stroke-width: 1.5; stroke-linecap: round; }
+.viz[data-viz="agent-demo"] .ad-cut__l { stroke: var(--danger); stroke-opacity: 0.4; stroke-dasharray: 2 3; }
+.viz[data-viz="agent-demo"] .ad-dlab { font-weight: var(--weight-medium); }
+.viz[data-viz="agent-demo"] .ad-dsub { fill: var(--text-muted); }
+.viz[data-viz="agent-demo"] .ad-arrow { fill: none; stroke: var(--accent); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.viz[data-viz="agent-demo"] .ad-vchip__box { fill: var(--accent-soft); stroke: var(--accent); }
+.viz[data-viz="agent-demo"] .ad-vchip__ring { fill: none; stroke: var(--accent); opacity: 0; }
+.viz[data-viz="agent-demo"] .ad-vchip__g { fill: none; stroke: var(--accent); stroke-width: 1.25; }
+.viz[data-viz="agent-demo"] .ad-vchip__t { fill: var(--text); }
+
+/* ---------- Flow mode ---------- */
+.viz[data-viz="agent-demo"] .ad--flow { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-400); height: auto; }
+.viz[data-viz="agent-demo"] .ad__flowhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); }
+.viz[data-viz="agent-demo"] .ad__flowlist { gap: var(--space-600); }
+.viz[data-viz="agent-demo"] .ad__flowstep { display: grid; gap: var(--space-200); min-width: 0; }
+.viz[data-viz="agent-demo"] .ad--flow .ad__frame { display: block; }
+.viz[data-viz="agent-demo"] .ad--flow .ad__bar { height: 32px; padding-inline: var(--space-75); gap: 0; }
+.viz[data-viz="agent-demo"] .ad--flow .ad__tab { padding-inline: var(--space-75); font-size: var(--text-xs); }
+.viz[data-viz="agent-demo"] .ad--flow .ad__body { margin: var(--space-200) var(--space-100) var(--space-200); }
+.viz[data-viz="agent-demo"] .ad--flow .ad__view { position: static; display: block; width: 100%; height: auto; }
+.viz[data-viz="agent-demo"] .ad__log--flow { padding-top: var(--space-100); border-top: 1px solid var(--stroke-1); }
+
+/* Reduced motion is opt in (?rm=1 or stored preference), marked by html.reduced-motion */
+html.reduced-motion .viz[data-viz="agent-demo"] .ad__tab,
+html.reduced-motion .viz[data-viz="agent-demo"] .ad__tab::after { transition: color var(--dur-fast) linear, background-color var(--dur-fast) linear; }
+html.reduced-motion .viz[data-viz="agent-demo"] .ad__tab::after { transform: none; opacity: 0; transition: opacity var(--dur-fast) linear; }
+html.reduced-motion .viz[data-viz="agent-demo"] .ad__tab.is-active::after { opacity: 1; }

@@ -1,0 +1,277 @@
+/* ==========================================================================
+   css/viz/failure-fork.css
+   Styles for the "failure-fork" viz module (js/viz/failure-fork.js).
+   One failed coin cell, then three paths to three destinations.
+   ========================================================================== */
+
+.viz[data-viz="failure-fork"] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 460px) auto;
+  align-content: center;
+  row-gap: var(--space-300);
+  width: 100%;
+  height: 100%;
+}
+.viz[data-viz="failure-fork"].is-flow { height: auto; grid-template-rows: auto auto auto; }
+.viz[data-viz="failure-fork"].is-flow:not(.is-narrow) .ff__stage { min-height: 400px; }
+
+.viz[data-viz="failure-fork"] .ff__top { display: flex; justify-content: flex-end; }
+
+/* ---------- Stage: source column, fork, destinations ---------- */
+.viz[data-viz="failure-fork"] .ff__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(var(--space-500), 0.32fr) minmax(0, 1.3fr);
+  align-items: center;
+  min-height: 0;
+}
+.viz[data-viz="failure-fork"] .ff__wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.viz[data-viz="failure-fork"] .ff__source {
+  grid-column: 1;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: center;
+  align-self: stretch;
+}
+
+/* Trace */
+.viz[data-viz="failure-fork"] .ff__trace {
+  align-self: end;
+  display: grid;
+  gap: var(--space-75);
+  width: 100%;
+  max-width: 220px;
+  padding-bottom: var(--space-400);
+}
+.viz[data-viz="failure-fork"] .ff__axis {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--text-faint);
+}
+.viz[data-viz="failure-fork"] .ff__axis--x { justify-self: end; white-space: nowrap; }
+.viz[data-viz="failure-fork"] .ff__plot { width: 100%; height: auto; overflow: visible; }
+.viz[data-viz="failure-fork"] .ff__plot path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.viz[data-viz="failure-fork"] .ff__plot-axis { stroke: var(--stroke-2); stroke-width: 1; stroke-linecap: butt; }
+.viz[data-viz="failure-fork"] .ff__plot-ok { stroke: var(--ok); stroke-width: 1.25; }
+.viz[data-viz="failure-fork"] .ff__plot-fail { stroke: var(--danger); stroke-width: 1.5; }
+.viz[data-viz="failure-fork"] .ff__plot-ghost { stroke: var(--ok); stroke-opacity: 0.45; stroke-width: 1; stroke-dasharray: 1.5 3.5; opacity: 0; }
+.viz[data-viz="failure-fork"] .ff__plot-marker { stroke: var(--danger); stroke-width: 1; opacity: 0; }
+.viz[data-viz="failure-fork"] .ff__plot-ring { fill: none; stroke: var(--danger); stroke-width: 1; opacity: 0; }
+.viz[data-viz="failure-fork"] .ff__plot-head { fill: var(--ok); stroke: var(--bg); stroke-width: 1; opacity: 0; }
+.viz[data-viz="failure-fork"].is-failed .ff__plot-head { fill: var(--danger); }
+
+/* Footer row under the plot: legend left, axis label right */
+.viz[data-viz="failure-fork"] .ff__trace-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-100);
+}
+.viz[data-viz="failure-fork"] .ff__legend {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-100);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--text-faint);
+  min-width: 0;
+}
+.viz[data-viz="failure-fork"] .ff__legend-item { display: inline-flex; align-items: center; gap: var(--space-50); white-space: nowrap; }
+.viz[data-viz="failure-fork"] .ff__legend-item i { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--ok); }
+.viz[data-viz="failure-fork"] .ff__legend-item--fail i { background: var(--danger); }
+.viz[data-viz="failure-fork"].is-legend-off .ff__legend { display: none; }
+.viz[data-viz="failure-fork"].is-legend-off .ff__trace-foot { justify-content: flex-end; }
+
+/* Cell (top view of a coin cell) */
+.viz[data-viz="failure-fork"] .ff__cellwrap { width: 120px; height: 120px; }
+.viz[data-viz="failure-fork"] .ff__cell { width: 100%; height: 100%; overflow: visible; }
+.viz[data-viz="failure-fork"] .ff__stop-hi { stop-color: var(--stroke-2); }
+.viz[data-viz="failure-fork"] .ff__stop-lo { stop-color: var(--surface-1); }
+.viz[data-viz="failure-fork"] .ff__stop-danger { stop-color: var(--danger); }
+.viz[data-viz="failure-fork"] .ff__cell-halo { opacity: 0; }
+.viz[data-viz="failure-fork"] .ff__cell-can {
+  fill: var(--surface-2);
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  transition: stroke 600ms var(--ease);
+}
+.viz[data-viz="failure-fork"] .ff__cell-crimp {
+  fill: none;
+  stroke: var(--stroke-2);
+  stroke-width: 1;
+  transition: stroke 600ms var(--ease);
+}
+.viz[data-viz="failure-fork"] .ff__cell-face { stroke: var(--stroke-1); stroke-width: 1; }
+.viz[data-viz="failure-fork"] .ff__cell-sheen { fill: none; stroke: var(--text); stroke-opacity: 0.22; stroke-width: 1.5; stroke-linecap: round; }
+.viz[data-viz="failure-fork"] .ff__cell-plus { fill: none; stroke: var(--text-faint); stroke-width: 1.25; stroke-linecap: round; }
+.viz[data-viz="failure-fork"] .ff__badge-inner circle { fill: var(--danger); stroke: var(--bg); stroke-width: 2; }
+.viz[data-viz="failure-fork"] .ff__badge-inner path { fill: none; stroke: var(--bg); stroke-width: 2; stroke-linecap: round; }
+.viz[data-viz="failure-fork"] .ff__stop-ok { stop-color: var(--ok); }
+.viz[data-viz="failure-fork"] .ff__cell-halo-ok { opacity: 0; }
+.viz[data-viz="failure-fork"] .ff__cell-burst { fill: none; stroke: var(--danger); stroke-width: 1.5; opacity: 0; }
+/* State colours switch instantly: the failure is an event, not a crossfade */
+.viz[data-viz="failure-fork"].is-running .ff__cell-can,
+.viz[data-viz="failure-fork"].is-failed .ff__cell-can,
+.viz[data-viz="failure-fork"].is-running .ff__cell-crimp,
+.viz[data-viz="failure-fork"].is-failed .ff__cell-crimp { transition: none; }
+.viz[data-viz="failure-fork"].is-running .ff__cell-can { stroke: var(--ok); }
+.viz[data-viz="failure-fork"].is-running .ff__cell-crimp { stroke: var(--ok); stroke-opacity: 0.3; }
+.viz[data-viz="failure-fork"].is-failed .ff__cell-can { stroke: var(--danger); }
+.viz[data-viz="failure-fork"].is-failed .ff__cell-crimp { stroke: var(--danger); stroke-opacity: 0.35; }
+.viz[data-viz="failure-fork"].is-running .ff__status { color: var(--ok); }
+.viz[data-viz="failure-fork"].is-running .ff__status-mark { background: var(--ok); }
+
+/* Status label */
+.viz[data-viz="failure-fork"] .ff__status {
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-75);
+  margin-top: var(--space-200);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--danger);
+  white-space: nowrap;
+}
+.viz[data-viz="failure-fork"] .ff__status-mark {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+}
+
+/* ---------- Wires and pulses ---------- */
+.viz[data-viz="failure-fork"] .ff__wire,
+.viz[data-viz="failure-fork"] .ff__pulse { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.viz[data-viz="failure-fork"] .ff__wire {
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  transition: stroke var(--dur-fast) var(--ease), stroke-width var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.viz[data-viz="failure-fork"] .ff__pulse { stroke: var(--accent); stroke-width: 2; opacity: 0; }
+.viz[data-viz="failure-fork"] .ff__pulse--glow { stroke-width: 6; stroke-opacity: 0.55; }
+.viz[data-viz="failure-fork"] .ff__route.is-hot .ff__wire { stroke: var(--accent); stroke-width: 1.5; }
+.viz[data-viz="failure-fork"].has-hot .ff__route:not(.is-hot) .ff__wire { opacity: 0.35; }
+.viz[data-viz="failure-fork"] .ff__origin { fill: var(--bg); stroke: var(--danger); stroke-width: 1.25; opacity: 0; }
+
+/* ---------- Destinations ---------- */
+.viz[data-viz="failure-fork"] .ff__dests {
+  grid-column: 3;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-400);
+  list-style: none;
+}
+.viz[data-viz="failure-fork"] .ff__dest {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: var(--space-200);
+  align-items: center;
+  border-radius: var(--radius-lg);
+  cursor: default;
+  outline-offset: var(--space-75);
+}
+.viz[data-viz="failure-fork"] .ff__glyph {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  color: var(--text-muted);
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.viz[data-viz="failure-fork"] .ff__glyph svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.viz[data-viz="failure-fork"] .ff__dest-text { display: grid; gap: var(--space-25); min-width: 0; }
+.viz[data-viz="failure-fork"] .ff__dest-title {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+  letter-spacing: var(--tracking-title);
+}
+.viz[data-viz="failure-fork"] .ff__dest-gloss {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-muted);
+  text-wrap: pretty;
+  max-width: 34ch;
+  transition: color var(--dur-fast) var(--ease);
+}
+:lang(zh) .viz[data-viz="failure-fork"] .ff__dest-gloss { max-width: 20em; }
+.viz[data-viz="failure-fork"] .ff__clause { display: inline-block; }
+
+.viz[data-viz="failure-fork"] .ff__dest.is-weighing .ff__glyph { border-color: var(--accent-line); color: var(--text); }
+.viz[data-viz="failure-fork"] .ff__dest.is-hot .ff__glyph { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.viz[data-viz="failure-fork"] .ff__dest.is-hot .ff__dest-gloss { color: var(--text); }
+.viz[data-viz="failure-fork"].has-hot .ff__dest:not(.is-hot) { opacity: 0.55; }
+.viz[data-viz="failure-fork"] .ff__dest { transition: opacity var(--dur-fast) var(--ease); }
+
+/* ---------- Caption ---------- */
+.viz[data-viz="failure-fork"] .ff__caption { min-height: 112px; align-content: start; }
+.viz[data-viz="failure-fork"] .ff__steps { margin-top: var(--space-300); }
+.viz[data-viz="failure-fork"].is-flow .ff__caption { display: none; }
+
+/* ---------- Step 0 "hero" layout: the trace is the main object ----------
+   Width comes from JS (--ff-hero-trace, about 70 percent of the stage); the
+   trace may overflow its grid column because the source is centred in the
+   stage at step 0. */
+.viz[data-viz="failure-fork"].is-hero .ff__source {
+  grid-template-rows: auto auto auto;
+  align-content: center;
+}
+.viz[data-viz="failure-fork"].is-hero .ff__trace {
+  align-self: auto;
+  justify-self: center;
+  width: var(--ff-hero-trace, 360px);
+  max-width: none;
+  padding-bottom: var(--space-300);
+}
+.viz[data-viz="failure-fork"].is-hero .ff__cellwrap { width: 130px; height: 130px; }
+.viz[data-viz="failure-fork"].is-hero .ff__status { font-size: calc(var(--text-xs) + 1px); line-height: var(--leading-sm); }
+.viz[data-viz="failure-fork"].is-hero .ff__plot-head { r: 2.2px; }
+/* about 2px on screen at the hero scale (the plot is drawn about 1.5x) */
+.viz[data-viz="failure-fork"].is-hero .ff__plot-ok { stroke-width: 1.35; }
+.viz[data-viz="failure-fork"].is-hero .ff__plot-fail { stroke-width: 1.45; }
+.viz[data-viz="failure-fork"].is-hero .ff__plot-axis { stroke-width: 0.8; }
+
+/* ---------- Narrow (flow mode on phones): a vertical tree ---------- */
+.viz[data-viz="failure-fork"].is-narrow .ff__stage {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-500);
+}
+.viz[data-viz="failure-fork"].is-narrow .ff__source {
+  grid-column: 1;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: "cell trace" "cell status";
+  column-gap: var(--space-300);
+  justify-items: start;
+  align-items: center;
+}
+.viz[data-viz="failure-fork"].is-narrow .ff__cellwrap { grid-area: cell; width: 96px; height: 96px; }
+.viz[data-viz="failure-fork"].is-narrow .ff__trace { grid-area: trace; align-self: end; padding-bottom: 0; }
+.viz[data-viz="failure-fork"].is-narrow .ff__status { grid-area: status; margin-top: var(--space-100); }
+.viz[data-viz="failure-fork"].is-narrow .ff__dests { grid-column: 1; padding-left: 72px; gap: var(--space-300); }

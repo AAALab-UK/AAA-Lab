@@ -1,0 +1,115 @@
+/* ==========================================================================
+   css/viz/memory-arms.css
+   Styles for the "memory-arms" viz module (js/viz/memory-arms.js).
+   Every rule is namespaced under .viz[data-viz="memory-arms"].
+   ========================================================================== */
+
+.viz[data-viz="memory-arms"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  min-width: 0;
+}
+.viz[data-viz="memory-arms"] .ma__top { display: flex; }
+.viz[data-viz="memory-arms"] .ma__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.viz[data-viz="memory-arms"] .ma__stage > svg { width: 100%; height: 100%; overflow: visible; }
+.viz[data-viz="memory-arms"].ma--flow .ma__stage { display: block; }
+.viz[data-viz="memory-arms"].ma--flow .ma__stage > svg { height: auto; }
+
+.viz[data-viz="memory-arms"] .ma__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-75) var(--space-400);
+  list-style: none;
+  color: var(--text-muted);
+}
+.viz[data-viz="memory-arms"] .ma__notes li { display: inline-flex; align-items: center; gap: var(--space-75); }
+.viz[data-viz="memory-arms"] .ma__note-mark {
+  width: 6px; height: 6px;
+  border: 1px solid var(--text-faint);
+  transform: rotate(45deg);
+  flex: 0 0 auto;
+}
+.viz[data-viz="memory-arms"] .ma__caption {
+  flex: 0 0 auto;
+  min-height: calc(var(--leading-xs) + var(--leading-lg) + var(--leading-sm) * 2 + var(--space-75) * 2);
+  align-content: start;
+}
+.viz[data-viz="memory-arms"] .ma__steps { margin-top: var(--space-200); }
+
+/* ---------- Text ---------- */
+.viz[data-viz="memory-arms"] .ma-t { fill: var(--text); }
+.viz[data-viz="memory-arms"] .ma-t--chip {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  fill: var(--text);
+}
+.viz[data-viz="memory-arms"] .ma-t--idx {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--text-faint);
+}
+.viz[data-viz="memory-arms"] .ma-t--base { fill: var(--accent); }
+.viz[data-viz="memory-arms"] .ma-t--lane {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  fill: var(--text);
+}
+.viz[data-viz="memory-arms"] .ma-t--mask {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--text-muted);
+}
+.viz[data-viz="memory-arms"] .ma-t--expert {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  fill: var(--text);
+}
+
+/* ---------- Shapes ---------- */
+.viz[data-viz="memory-arms"] .ma-chip__box { fill: var(--surface-2); stroke: var(--stroke-2); stroke-width: 1; }
+.viz[data-viz="memory-arms"] .ma-lane__frame { fill: none; stroke: var(--stroke-1); stroke-width: 1; }
+.viz[data-viz="memory-arms"] .ma-lane--base .ma-lane__frame { stroke: var(--accent-line); stroke-dasharray: 3 4; }
+.viz[data-viz="memory-arms"] .ma-agent__ring { fill: var(--surface-2); stroke: var(--stroke-2); stroke-width: 1; }
+.viz[data-viz="memory-arms"] .ma-agent__tie { fill: none; stroke: var(--text-faint); stroke-width: 1; }
+.viz[data-viz="memory-arms"] .ma-agent__node { fill: var(--text); stroke: none; }
+.viz[data-viz="memory-arms"] .ma-lane--base .ma-agent__ring { stroke: var(--accent-line); }
+.viz[data-viz="memory-arms"] .ma-port { fill: var(--bg); stroke: var(--text-faint); stroke-width: 1; }
+
+.viz[data-viz="memory-arms"] .ma-slab__front { fill: var(--surface-3); stroke-width: 1; }
+.viz[data-viz="memory-arms"] .ma-slab__top { stroke-width: 1; stroke-linejoin: round; }
+.viz[data-viz="memory-arms"] .ma-slab__side { fill: none; stroke-width: 1; stroke-linejoin: round; }
+.viz[data-viz="memory-arms"] .ma-slab--s { --slab: var(--ok); }
+.viz[data-viz="memory-arms"] .ma-slab--f { --slab: var(--danger); }
+.viz[data-viz="memory-arms"] .ma-slab--d { --slab: var(--hue-b); }
+.viz[data-viz="memory-arms"] .ma-slab--c { --slab: var(--hue-c); }
+.viz[data-viz="memory-arms"] .ma-slab .ma-slab__front,
+.viz[data-viz="memory-arms"] .ma-slab .ma-slab__side { stroke: color-mix(in srgb, var(--slab) 55%, transparent); }
+.viz[data-viz="memory-arms"] .ma-slab .ma-slab__top {
+  fill: color-mix(in srgb, var(--slab) 16%, transparent);
+  stroke: var(--slab);
+}
+
+.viz[data-viz="memory-arms"] .ma-link { fill: none; stroke: var(--stroke-2); stroke-width: 1; stroke-dasharray: 1; }
+.viz[data-viz="memory-arms"] .ma-hatch { stroke: var(--stroke-2); stroke-width: 1.5; }
+.viz[data-viz="memory-arms"] .ma-mask__box { stroke: var(--stroke-2); stroke-width: 1; }
+
+.viz[data-viz="memory-arms"] .ma-stop { stop-color: var(--accent); }
+.viz[data-viz="memory-arms"] .ma-expert__ring { fill: var(--surface-2); stroke: var(--accent-line); stroke-width: 1; }
+.viz[data-viz="memory-arms"] .ma-expert__line { fill: none; stroke: var(--text); stroke-width: 1.25; stroke-linecap: round; }
+.viz[data-viz="memory-arms"] .ma-expert__band { fill: var(--accent); stroke: none; }
+
+.viz[data-viz="memory-arms"] .ma-token { pointer-events: none; }
+.viz[data-viz="memory-arms"] .ma-token__id { fill: var(--text-muted); }
+.viz[data-viz="memory-arms"] .ma-token__dot { fill: var(--accent); }
