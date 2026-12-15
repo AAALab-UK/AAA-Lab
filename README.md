@@ -2,7 +2,7 @@
 
 Project page for a research proposal (for discussion, 14 December 2026): AI research agents that would learn from battery experiments in an automated laboratory, through a closed loop of hypothesis, experiment and revision.
 
-Live page: https://jingyusunuoe.github.io/AAA-Lab/ (English) · https://jingyusunuoe.github.io/AAA-Lab/?lang=zh (简体中文)
+Live page: https://aaalab-uk.github.io/AAA-Lab/ (English) · https://aaalab-uk.github.io/AAA-Lab/?lang=zh (简体中文)
 
 This is not an official page of DIGIBAT, Imperial College London or The University of Manchester. Diagrams and photographs on the page are illustrations.
 
