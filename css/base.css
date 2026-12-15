@@ -620,27 +620,48 @@ html.is-deck body {
   mask-composite: intersect;
 }
 .hero__media .photo { object-position: 100% 50%; }
-/* Desktop: the photograph sits whole in the lower right, anchored right and
-   bottom at about 64 percent of the panel width, so its lit subject starts to
-   the right of the headline. Left edge fades over about 12 percent of the
-   panel width (19 percent of the box); top edge fades into the page. */
+/* Desktop: the photograph fills a large lower right region. Left edge at the
+   content container's left + 50 percent of the content width, bleeding to the
+   viewport's right and bottom edges; top tied to the bottom of the headline
+   (--hero-h1-bottom, measured by js/main.js), less a small overlap that the
+   top fade covers. object-fit: cover crops the picture at the sides instead
+   of shrinking it; object-position keeps the gripper (right of centre, upper
+   half of the picture) in view. Fades: the left 14 percent of the box, and
+   the top from fully clear over the overlap plus 24px (so nothing lit sits
+   within 24px of the headline) to full strength. dev/hero-probe.js checks
+   clearance, area and the gripper crop. */
 @media (min-width: 768px) {
   .hero__media {
+    --hero-cw: min(100%, calc(var(--container) + var(--gutter) * 2));
+    --hero-overlap: 16px;
     inset: auto 0 0 auto;
-    width: 64%;
+    top: calc(var(--hero-h1-bottom, 46%) - var(--hero-overlap));
+    left: calc((100% - var(--hero-cw)) / 2 + var(--gutter) + (var(--hero-cw) - var(--gutter) * 2) * 0.5);
+    width: auto;
     height: auto;
-    aspect-ratio: 16 / 9;
-    max-height: 100%;
-    -webkit-mask-image:
-      linear-gradient(90deg, transparent 0%, #000 19%),
-      linear-gradient(to bottom, transparent 0%, #000 22%);
-    mask-image:
-      linear-gradient(90deg, transparent 0%, #000 19%),
-      linear-gradient(to bottom, transparent 0%, #000 22%);
+    /* Mask layers, combined bottom up: (right of the headline AND a short
+       top fade) OR the long top fade, then AND the left fade */
+    --hero-fade-a: linear-gradient(90deg, transparent 0%, #000 14%);
+    --hero-fade-b: linear-gradient(to bottom, transparent 0, transparent calc(var(--hero-overlap) + 24px), #000 calc(var(--hero-overlap) + 24px + 12%));
+    --hero-fade-c: linear-gradient(to bottom, transparent 0, #000 48px);
+    --hero-fade-d: linear-gradient(90deg, transparent var(--hero-clear-x, 100%), #000 calc(var(--hero-clear-x, 100%) + 64px));
+    -webkit-mask-image: var(--hero-fade-a), var(--hero-fade-b), var(--hero-fade-c), var(--hero-fade-d);
+    -webkit-mask-composite: source-in, source-over, source-in, source-over;
+    mask-image: var(--hero-fade-a), var(--hero-fade-b), var(--hero-fade-c), var(--hero-fade-d);
+    mask-composite: intersect, add, intersect, add;
   }
-  .hero__media .photo { object-position: 100% 100%; }
+  .hero__media .photo { object-position: 100% 30%; }
+  /* The text under the headline stays in the left 46 percent, clear of the
+     photograph's lit area */
+  .panel--hero .hero__sub, .panel--hero .hero__byline { max-width: min(var(--measure), 46%); }
+  .panel--hero .hero__actions { max-width: 46%; }
 }
 .is-deck .panel--hero .panel__inner { gap: 0; }
+/* Deck, wide screens: the text sits in the upper part of the panel so the
+   photograph below the headline gets more height */
+@media (min-width: 768px) {
+  .is-deck .panel--hero .panel__inner { justify-content: flex-start; padding-top: max(var(--panel-pad-top), 15vh); }
+}
 /* Fallback ornament: visible until the hero-field viz reports ready */
 .hero__ring {
   position: absolute;

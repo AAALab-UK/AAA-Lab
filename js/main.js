@@ -333,6 +333,42 @@ export function initLangToggles() {
 }
 
 /* ------------------------------------------------------------------------
+   Hero: the photograph's top edge follows the bottom of the headline. The
+   offset is measured from layout (offsetTop ignores the entrance slide) and
+   stored on the panel as --hero-h1-bottom; CSS falls back to 46 percent.
+   Re-measured on resize, font load, language change and any size change of
+   the headline.
+   ------------------------------------------------------------------------ */
+function initHeroMeasure() {
+  const panel = document.getElementById('top');
+  const h1 = panel && panel.querySelector('.hero__title');
+  if (!h1) return;
+  const measure = () => {
+    let y = h1.offsetHeight, el = h1;
+    while (el && el !== panel) { y += el.offsetTop; el = el.offsetParent; }
+    if (el !== panel) return; // panel is not the offset parent chain root
+    const v = `${Math.round(y)}px`;
+    if (panel.style.getPropertyValue('--hero-h1-bottom') !== v) panel.style.setProperty('--hero-h1-bottom', v);
+    // Right of the headline's ink (plus 24px) the photograph may come up to
+    // its top edge with only a short fade: --hero-clear-x, in box pixels
+    const media = panel.querySelector('.hero__media');
+    if (!media) return;
+    let right = 0;
+    h1.querySelectorAll('.hero__line').forEach((line) => {
+      const rg = document.createRange(); rg.selectNodeContents(line);
+      [...rg.getClientRects()].forEach((b) => { if (b.width) right = Math.max(right, b.right); });
+    });
+    const x = `${Math.max(0, Math.round(right + 24 - media.getBoundingClientRect().left))}px`;
+    if (media.style.getPropertyValue('--hero-clear-x') !== x) media.style.setProperty('--hero-clear-x', x);
+  };
+  measure();
+  window.addEventListener('resize', measure);
+  onLangChange(measure);
+  if (document.fonts) { document.fonts.ready.then(measure); document.fonts.addEventListener?.('loadingdone', measure); }
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(h1);
+}
+
+/* ------------------------------------------------------------------------
    Boot
    ------------------------------------------------------------------------ */
 function boot() {
@@ -349,9 +385,13 @@ function boot() {
   const stages = document.querySelector('[data-stages]');
   if (stages) deck.register(stages, stagesPanel(stages, { mode }));
 
+  // A late frame catches up to real time instead of advancing 33 ms, so a
+  // throttled (occluded) window never leaves a panel change half done
+  if (window.gsap) window.gsap.ticker.lagSmoothing(0);
   initNav();
   initAnchors();
   initLangToggles();
+  initHeroMeasure();
   deck.start();
   mountAll(deck);
   html.classList.add('booted');

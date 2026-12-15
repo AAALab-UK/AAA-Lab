@@ -398,6 +398,17 @@ export function createDeck({
     }
   }
 
+  // Coming back to a hidden or occluded tab: settle any in flight panel
+  // transition and entrance stagger to its end state
+  function settleTransitions() {
+    if (!gsap || mode !== 'deck') return;
+    panels.forEach((p) => {
+      gsap.getTweensOf(p.el).forEach((tw) => tw.progress(1));
+      gsap.getTweensOf(p.el.querySelectorAll('[data-enter]')).forEach((tw) => tw.progress(1));
+    });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') settleTransitions(); });
+
   function start() {
     if (mode === 'deck') {
       html.classList.add('is-deck');
@@ -446,6 +457,7 @@ export function createDeck({
     register,
     indexOf,
     refreshLabels,
+    settleTransitions,
     pause() { paused = true; wheelObs?.disable(); touchObs?.disable(); },
     resume() { paused = false; wheelObs?.enable(); touchObs?.enable(); },
     start,
