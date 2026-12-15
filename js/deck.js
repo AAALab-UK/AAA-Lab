@@ -195,6 +195,11 @@ export function createDeck({
     return true;
   }
 
+  // The panel transition owns only these inline properties; clearing 'all'
+  // would also wipe custom properties other code keeps on a panel (such as
+  // --hero-h1-bottom on #top). CSS hides an inactive panel once they go.
+  const PANEL_PROPS = 'opacity,visibility,transform';
+
   function panelTo(i, s, direction, { source, immediate = false } = {}) {
     const from = panels[index];
     const to = panels[i];
@@ -220,12 +225,12 @@ export function createDeck({
     if (gsap && !immediate) {
       gsap.killTweensOf([from.el, to.el]);
       if (reducedMotion) {
-        gsap.to(from.el, { autoAlpha: 0, duration: 0.3, ease: 'none', onComplete: () => gsap.set(from.el, { clearProps: 'all' }) });
+        gsap.to(from.el, { autoAlpha: 0, duration: 0.3, ease: 'none', onComplete: () => gsap.set(from.el, { clearProps: PANEL_PROPS }) });
         gsap.fromTo(to.el, { autoAlpha: 0, y: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'none', clearProps: 'transform', onUpdate: focusOnce, onComplete: focusOnce });
       } else {
         gsap.to(from.el, {
           autoAlpha: 0, y: -48 * direction, duration: 0.75, ease: 'power2.inOut',
-          onComplete: () => gsap.set(from.el, { clearProps: 'all' }),
+          onComplete: () => gsap.set(from.el, { clearProps: PANEL_PROPS }),
         });
         gsap.fromTo(to.el, { autoAlpha: 0, y: 72 * direction }, {
           autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', delay: 0.12, clearProps: 'transform',
@@ -235,7 +240,7 @@ export function createDeck({
       enterItems(to, reducedMotion ? 0 : 0.28);
     } else if (gsap) {
       gsap.killTweensOf([from.el, to.el]);
-      gsap.set(from.el, { clearProps: 'all' });
+      gsap.set(from.el, { clearProps: PANEL_PROPS });
       gsap.set(to.el, { autoAlpha: 1, clearProps: 'transform' });
       settleItems(from);
       settleItems(to);
@@ -283,6 +288,17 @@ export function createDeck({
   /* ------------------------------ input ------------------------------ */
   let wheelObs = null;
   let touchObs = null;
+  // A synthetic click (Observer's allowClicks re-dispatch) on the target of a
+  // native click from the last 1.5 s is a duplicate of that tap. Native
+  // clicks, and synthetic ones with no recent native click, pass.
+  const CLICK_DEDUPE_MS = 1500;
+  let lastNative = { t: -Infinity, el: null };
+  function dropDuplicateClick(e, now = performance.now()) {
+    const el = e.target;
+    if (e.isTrusted) { lastNative = { t: now, el }; return false; }
+    const near = lastNative.el && el && (lastNative.el === el || lastNative.el.contains?.(el) || el.contains?.(lastNative.el));
+    return Boolean(near && now - lastNative.t < CLICK_DEDUPE_MS);
+  }
   function bindInput() {
     const Observer = window.Observer;
     let lastWheelT = 0;
@@ -319,10 +335,18 @@ export function createDeck({
         type: 'touch',
         tolerance: 24,
         preventDefault: true,
+        // preventDefault on touchmove can swallow the click of a tap with a
+        // little finger movement; Observer then re-dispatches it on release
+        // when no native click arrived within 300 ms. That check is real
+        // time, so a native click whose handler runs long (the language
+        // switch takes about half a second) would get a second, synthetic
+        // click: dropDuplicateClick below removes it.
+        allowClicks: true,
         onPress: () => { swiped = false; },
         onUp: () => { if (!swiped) { swiped = true; next('touch'); } },   // finger moved up: forward
         onDown: () => { if (!swiped) { swiped = true; prev('touch'); } }, // finger moved down: back
       });
+      window.addEventListener('click', (e) => { if (dropDuplicateClick(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     } else {
       window.addEventListener('wheel', (e) => { e.preventDefault(); onWheel(e.deltaY); }, { passive: false });
     }
@@ -458,6 +482,7 @@ export function createDeck({
     indexOf,
     refreshLabels,
     settleTransitions,
+    dropDuplicateClick, // exposed for dev/touch-test.js
     pause() { paused = true; wheelObs?.disable(); touchObs?.disable(); },
     resume() { paused = false; wheelObs?.enable(); touchObs?.enable(); },
     start,

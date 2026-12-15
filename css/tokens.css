@@ -67,7 +67,8 @@
 
   --text: #F4F2EC;
   --text-muted: #9B9B9B;
-  --text-faint: #6B6B6B;
+  --text-faint: #888888;  /* 5.92:1 on --bg, 4.65:1 on --surface-3: the floor for real text */
+  --mark-faint: #6B6B6B;  /* non-text marks only (dots, rail ticks) */
 
   /* Derived (alpha versions of the tokens above, for overlays and states) */
   --text-dim: rgb(244 242 236 / 0.3);      /* tagline reveal resting tone */
