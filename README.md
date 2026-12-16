@@ -7,7 +7,7 @@ AAA Lab brings together researchers at the University of Manchester and the DIGI
 | Project overview | [Overview](https://aaalab-uk.github.io/AAA-Lab/) | [项目概览](https://aaalab-uk.github.io/AAA-Lab/?lang=zh) |
 | Guided tour | [Research tour](https://aaalab-uk.github.io/AAA-Lab/tour.html) | [研究导览](https://aaalab-uk.github.io/AAA-Lab/tour.html?lang=zh) |
 
-The [worked example](https://aaalab-uk.github.io/AAA-Lab/#experiments) uses cell counts from Hunter et al., [Discovery Benchmark v01](https://doi.org/10.5281/zenodo.20532539). The two observed combinations account for 127 and 132 cells. The two unobserved combinations have no records. The curves, predictions and agent decisions are illustrative. The [original proposal](assets/DIGIBAT_Research_Proposal_Jingyu_Sun.pdf) is archived under Resources.
+The [worked example](https://aaalab-uk.github.io/AAA-Lab/#experiments) uses cell counts from Hunter et al., [Discovery Benchmark v01](https://doi.org/10.5281/zenodo.20532539). The two observed combinations account for 127 and 132 cells. The two unobserved combinations have no records. The curves, predictions and agent decisions are illustrative. The [separate memory example](https://aaalab-uk.github.io/AAA-Lab/#memory-example) uses a fictional note about a repeat test. The [evaluation plan](https://aaalab-uk.github.io/AAA-Lab/#evaluation-plan) explains how to test the contribution of decision reasons while holding corrections fixed. The [original proposal](assets/DIGIBAT_Research_Proposal_Jingyu_Sun.pdf) is archived under Resources.
 
 ## Preview locally
 
@@ -30,7 +30,8 @@ Open [the homepage](http://localhost:5173/) or [the tour](http://localhost:5173/
 
 - `index.html` is a scrolling page with `#overview`, `#research`, `#framework`, `#experiments`, `#team` and `#resources`. It uses `css/project.css` and `js/project.js`. Keep the tour controller off this page.
 - `tour.html` has 15 panels and 42 presentation states in Deck mode. At 1024 × 640 CSS pixels or larger, navigate with the wheel, swipes, Up/Down or Page Up/Down. Space advances and Shift+Space goes back. Scroll to the edge of a tall panel first. Home and End jump to the start and finish. Smaller viewports use Flow for continuous reading.
-- Use `?mode=deck` or `?mode=flow` to force a tour layout. `?rm=1` reduces motion. On the tour, `?rm=0` clears the saved motion choice. Try [the example in reading mode](http://localhost:5173/tour.html?lang=zh&mode=flow&rm=1#demo).
+- In Deck mode the example has Previous and Next buttons. Reading mode keeps the language and panel and shows all six steps in sequence. Use `?mode=deck` or `?mode=flow` to force a layout. The tour follows the system motion preference unless a reader makes a choice in the menu. URL overrides take priority. `?rm=1` reduces motion. `?rm=0` requests full motion and clears the saved choice. Try [the example in reading mode](http://localhost:5173/tour.html?lang=zh&mode=flow&rm=1#demo).
+- The homepage opens `#decision-example` and `#evaluation-plan` on arrival. Keep their summaries in place when translating with both sections open. The final tour panel links directly to `#archive`.
 - The language priority is `?lang=en` or `?lang=zh`, then the saved language, then English. Keep query parameters before the fragment. Mark links between pages with `data-cross-page` and keep in-page links as plain fragments. Both pages include English HTML for readers without JavaScript.
 - The homepage retains `#top`. With JavaScript enabled, the other 14 original panel bookmarks forward to the tour on load and hash changes, preserving the query string. For example, [the old system link](http://localhost:5173/?lang=zh#system) opens [the system panel](http://localhost:5173/tour.html?lang=zh#system). Keep these IDs stable, including `#publications` for Research themes.
 
@@ -52,7 +53,7 @@ The script scans both HTML pages, the Chinese dictionaries and the diagram modul
 
 ## Browser checks
 
-1. Run the local [homepage checks](http://localhost:5173/dev/regression.html?run=home) and [tour checks](http://localhost:5173/dev/regression.html?run=tour). Each batch covers English and Chinese at widths of 360, 390, 640 (the effective size of 1280 × 720 at 200% zoom), 768, 1024, 1280 and 1440 CSS pixels, plus two English checks with scripts disabled. Review any failures and panels that require extra scrolling.
+1. Run the local [homepage checks](http://localhost:5173/dev/regression.html?run=home) and [tour checks](http://localhost:5173/dev/regression.html?run=tour). Each batch covers English and Chinese at widths of 360, 390, 640 (the effective size of 1280 × 720 at 200% zoom), 768, 1024, 1280, 1363 and 1440 CSS pixels, plus two English checks with scripts disabled. Review any failures and panels that require extra scrolling.
 2. Use the [single-diagram harness](http://localhost:5173/dev/harness.html?viz=loop&lang=zh&mode=deck&rm=1) to change the diagram, language, mode or motion setting. Recheck it in the full tour.
 3. In the browser console on `tour.html` in Deck mode, run the relevant diagnostics below individually. Start the hero probe on `#top` after the photo loads. For the synthetic touch test, enable touch emulation before opening `tour.html?mode=deck`.
 

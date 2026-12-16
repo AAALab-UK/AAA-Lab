@@ -17,7 +17,7 @@ const profiles = [
   'https://www.hongpengzhou.com/',
   'https://github.com/YuyangXueEd',
 ];
-const sizes = [[360, 800], [390, 844], [640, 360], [768, 560], [1024, 640], [1024, 768], [1280, 720], [1440, 900]];
+const sizes = [[360, 800], [390, 844], [640, 360], [768, 560], [1024, 640], [1024, 768], [1280, 720], [1363, 936], [1440, 900]];
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const all = (root, selector) => [...root.querySelectorAll(selector)];
 
@@ -56,19 +56,24 @@ function checkLinks(doc, lang, staticOnly, check) {
     check(doc.getElementById(a.hash.slice(1)), 'Missing destination ' + a.getAttribute('href'));
   }
   const cross = all(doc, 'a[data-cross-page]').map(a => new URL(a.href));
-  const destinations = home ? Object.keys(steps) : sections;
+  const destinations = home ? Object.keys(steps) : [...sections, 'archive'];
   for (const url of cross) {
     check(url.origin === root.origin && url.pathname === (home ? tour : root).pathname &&
       destinations.includes(url.hash.slice(1)), 'Incorrect cross-page link ' + url.href);
     if (!staticOnly) check(url.searchParams.get('lang') === lang, 'Language lost in ' + url.href);
   }
-  for (const id of home ? ['top', 'rq', 'loop', 'memory', 'measure', 'system', 'demo', 'evaluation'] : ['overview', 'resources']) {
+  for (const id of home ? ['top', 'rq', 'loop', 'memory', 'measure', 'system', 'demo', 'evaluation'] : ['overview', 'resources', 'archive']) {
     check(cross.some(url => url.hash === '#' + id), 'Missing cross-page link to #' + id);
   }
   if (home) {
     check(cross.some(url => url.searchParams.get('mode') === 'flow' && url.searchParams.get('rm') === '1'),
       'Reading link must open Flow with reduced motion');
-    check(doc.querySelector('#resources a[href$=".pdf"]'), 'Missing proposal archive');
+    check(doc.querySelector('#archive a[href$=".pdf"]'), 'Missing proposal archive');
+    for (const id of ['evaluation-plan', 'decision-example']) {
+      check(doc.querySelector('#experiments a[href="#' + id + '"]'), 'Case missing link to #' + id);
+    }
+  } else {
+    check(doc.querySelector('#references [data-cross-page]')?.hash === '#archive', 'Wrong archive destination');
   }
   const cards = all(doc, home ? '#team [data-member]' : '#collaboration [data-person]');
   check(cards.length === profiles.length, 'Expected four team cards');
@@ -125,6 +130,8 @@ function checkPage(w, doc, lang, staticOnly, check) {
   checkThemes(doc, lang, check);
   if (home) {
     check(!w.deck && !html.classList.contains('is-deck'), 'Deck mounted on project page');
+    check(parseFloat(w.getComputedStyle(doc.querySelector('.hero-copy .eyebrow')).fontSize) >= 13,
+      'Project name under 13px');
     check(html.scrollHeight > w.innerHeight, 'Page does not scroll');
     for (const id of sections) {
       const section = doc.getElementById(id);
@@ -166,6 +173,38 @@ async function checkLanguageSwitch(w, doc, lang, check) {
   check(doc.querySelector('.nav-link[aria-current]')?.hash === '#team', 'Wrong active section');
   checkLinks(doc, next, false, check);
   checkThemes(doc, next, check);
+
+  // The two disclosures can stay open together. Translating content above
+  // the decision should leave the reader at the same line in either language.
+  const record = doc.getElementById('decision-example');
+  const plan = doc.getElementById('evaluation-plan');
+  for (const target of [plan, record]) {
+    doc.querySelector('#experiments a[href="#' + target.id + '"]').click();
+    await wait(60);
+    check(w.location.hash === '#' + target.id && target.open, 'Failed to open #' + target.id);
+  }
+  record.open = false;
+  doc.querySelector('#experiments a[href="#decision-example"]').click();
+  await wait(65);
+  const y = record.getBoundingClientRect().top;
+  check(y >= 0 && y < w.innerHeight / 2, 'Decision summary off screen at ' + Math.round(y));
+  try {
+    for (const expected of [lang, next]) {
+      // A focus change to the sticky language control can scroll the page
+      // before the click is dispatched. Exercise both paths.
+      if (expected === next) w.scrollBy({ top: -w.innerHeight / 2, behavior: 'instant' });
+      doc.querySelector('[data-lang-toggle]').click();
+      await doc.fonts.ready;
+      await wait(85);
+      check(doc.documentElement.lang.startsWith(expected), 'Record language switch failed');
+      check(plan.open && record.open, 'Translation closed a disclosure');
+      const shift = Math.round(record.getBoundingClientRect().top - y);
+      check(Math.abs(shift) < 3, 'Decision shifted by ' + shift + 'px in ' + expected);
+    }
+  } finally {
+    if (saved === null) w.localStorage.removeItem('lang');
+    else w.localStorage.setItem('lang', saved);
+  }
 }
 
 // Inspect visible text and mount boxes. Ignore intentional bleed of the
@@ -202,15 +241,31 @@ async function checkTour(w, doc, check) {
   const forced = new URL(w.location.href).searchParams.get('mode');
   const inDeck = forced ? forced === 'deck' : w.innerWidth >= 1024 && w.innerHeight >= 640;
   check(deck.mode === (inDeck ? 'deck' : 'flow'), 'Unexpected mode ' + deck.mode);
+  const nav = doc.querySelector('.nav');
+  check(nav.scrollWidth <= nav.clientWidth + 1, 'Tour navigation overflows');
+  if (w.location.search.includes('rm=1')) {
+    check(doc.documentElement.classList.contains('reduced-motion'), 'Reduced motion override ignored');
+  }
   const ready = all(doc, '[data-viz-state="ready"]');
   check(ready.length === 9, 'Only ' + ready.length + ' of 9 diagrams ready');
   const gaps = all(doc, '#demo .ad-node--gap .ad-node__count');
   check(gaps.length >= 2 && gaps.every(node => /^(No records|无记录)$/.test(node.textContent)),
     'Both unobserved combinations need explicit missing labels');
+  const finalTree = inDeck ? doc.querySelector('#demo') : doc.querySelector('#demo .ad__flowstep:last-child');
+  check(finalTree?.querySelector('.ad-action--first + .ad-action--fallback'), 'Incorrect order of search and conditional request');
   for (const el of all(doc, '[data-viz]:not([data-viz-state="ready"])')) {
     check(false, el.dataset.viz + ' ' + (el.dataset.vizState || 'unmounted'));
   }
   if (!inDeck) {
+    check(all(doc, '#demo .ad__flowstep .viz-caption__text').length === 6, 'Incomplete reading mode example');
+    check(doc.querySelector('[data-demo-controls]').hidden, 'Deck controls shown in Flow');
+    for (const label of all(doc, '#demo .ad__view text')) {
+      if (!label.textContent || w.getComputedStyle(label).visibility === 'hidden') continue;
+      const box = label.getBoundingClientRect();
+      const frame = label.closest('.ad__frame').getBoundingClientRect();
+      check(box.left >= frame.left - 1 && box.right <= frame.right + 1 &&
+        box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1, 'Example label clipped: ' + label.textContent);
+    }
     for (const panel of deck.panels) checkPanel(w, panel.el, false, check);
     for (const id of ['system', 'demo']) {
       deck.goTo(id, { immediate: true });
@@ -225,6 +280,19 @@ async function checkTour(w, doc, check) {
   let visited = 0;
   const scrollable = new Set();
   deck.settleTransitions();
+  deck.goTo('demo', 0, { immediate: true });
+  const reading = new URL(doc.querySelector('.nav [data-reading-link]').href);
+  check(reading.hash === '#demo' && reading.searchParams.get('mode') === 'flow' &&
+    reading.searchParams.get('lang') === new URL(w.location.href).searchParams.get('lang'), 'Invalid reading mode link');
+  const prev = doc.querySelector('[data-demo-prev]');
+  const next = doc.querySelector('[data-demo-next]');
+  check(!doc.querySelector('[data-demo-controls]').hidden, 'Missing example controls');
+  for (const [button, end] of [[next, 5], [prev, 0]]) {
+    for (let i = 0; i < 6; i++) button.click();
+    check(deck.panel.id === 'demo' && deck.step === end && button.getAttribute('aria-disabled') === 'true',
+      'Incorrect step boundary for ' + button.innerText);
+    check(doc.querySelector('[data-demo-status]').textContent === (end + 1) + ' / 6', 'Step counter out of sync');
+  }
   for (const panel of deck.panels) {
     check(panel.steps === steps[panel.id], '#' + panel.id + ' ' + panel.steps + ' steps');
     for (let step = 0; step < panel.steps; step++) {

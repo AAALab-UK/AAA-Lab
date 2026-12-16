@@ -33,10 +33,12 @@
       /* Honour the reader's choice. Test overrides apply only in this harness. */
       var stored = null;
       try { stored = localStorage.getItem('motion'); } catch (e) {}
-      if (rm === '1' || (rm !== '0' && stored === 'reduced')) d.classList.add('reduced-motion');
-      else if (stored === null && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion-hint');
+      var systemReduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (rm === '1' || (rm !== '0' && (stored === 'reduced' || (stored !== 'full' && systemReduced)))) {
+        d.classList.add('reduced-motion');
+      }
       var mode = q.get('mode');
-      if (mode !== 'deck' && mode !== 'flow') mode = (innerWidth >= 768 && innerHeight >= 560) ? 'deck' : 'flow';
+      if (mode !== 'deck' && mode !== 'flow') mode = (innerWidth >= 1024 && innerHeight >= 640) ? 'deck' : 'flow';
       d.classList.add(mode === 'deck' ? 'is-deck' : 'is-flow');
       var name = q.get('viz') || '';
       window.__VIZ__ = /^[a-z0-9_-]+$/.test(name) ? name : '';
@@ -120,7 +122,7 @@
   </template>
 
   <script type="module">
-    import { mountViz, isReducedMotion } from '../js/main.js';
+    import { initDemoControls, mountViz, isReducedMotion } from '../js/main.js';
     import { createDeck, decideMode } from '../js/deck.js';
     import { t, getLang, setLang, onLangChange, applyTranslations } from '../js/i18n.js';
 
@@ -185,7 +187,10 @@
           el.srcset = el.srcset.split(',').map(item => item.trim().replace(/^\S+/, resolve)).join(', ');
         });
         const nav = doc.querySelector('.site-nav');
-        if (nav) document.body.prepend(document.adoptNode(nav));
+        if (nav) {
+          nav.querySelector('[data-reading-link]')?.remove();
+          document.body.prepend(document.adoptNode(nav));
+        }
         const mountInTour = doc.querySelector(`[data-viz="${name}"]`);
         panel = mountInTour ? document.adoptNode(mountInTour.closest('[data-panel]')) : null;
         if (!panel) showError(`No [data-viz="${name}"] mount found in tour.html`);
@@ -226,6 +231,7 @@
       });
       if (res) {
         deck.register(panel, res.instance);
+        if (name === 'agent-demo' && deck.mode === 'deck') initDemoControls(deck, panel);
         setState('ready');
         window.__harness = { res, deck };
       } else {

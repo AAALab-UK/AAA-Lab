@@ -1,109 +1,97 @@
 // js/viz/agent-demo.js
 // Panel #demo (storyboard 3.8): one study, replayed on CellSeer style views.
-// An app like frame (Hierarchy tree · Rate performance · dQ/dV) evolves over
+// An app like frame (Record tree · Rate performance · dQ/dV) evolves over
 // six steps while an "Illustrative notes" rail accumulates a decision record.
 // Every visual element is registered with a show(step) predicate, so each
 // step is a complete state reachable from any other (render = f(step)).
 
+import { t as translate } from '../i18n.js';
+
 const STRINGS = {
   en: {
-    summary: 'In the Discovery Benchmark, 127 cells with Celgard separators used 60 µL of electrolyte and 132 with glass fibre used 100 µL. The curves and agent decisions illustrate how to explore this confounding.',
     stepOf: (n, total) => `Step ${n} of ${total}`,
-    tabs: ['Hierarchy tree', 'Rate performance', 'dQ/dV'],
+    currentView: 'Current view',
+    views: { tree: 'Record tree', rate: 'Rate performance', dqdv: 'dQ/dV' },
     app: 'Discovery Benchmark',
     cells: 'Cells',
     tag: 'Illustration',
-    foot: 'CellSeer-inspired views. Counts are public. Curves, predictions and decisions are illustrative.',
+    foot: 'Views inspired by CellSeer',
     notesHead: 'Illustrative notes',
-    notesEmpty: 'No notes yet. The agent starts by reading the campaign.',
-    steps: [
-      { title: 'Read the experimental record', text: 'The workbook pairs 127 Celgard cells with 60 µL of electrolyte and 132 glass fibre cells with 100 µL.' },
-      { title: 'Identify the missing comparisons', text: 'Separator material and electrolyte volume change together. These data alone cannot isolate either effect.' },
-      { title: 'Compare three explanations', text: 'The separator, electrolyte volume or their interaction could matter. What evidence would help distinguish them?' },
-      { title: 'Record a prediction first', text: 'In this illustration, a curve falls outside the predicted range. The agent flags the discrepancy for review.' },
-      { title: 'Check measurement quality', text: 'A noisy curve warrants a check of the instrument log and sample record. Its shape alone cannot establish the cause.' },
-      { title: 'Choose a follow-up and explain why', text: 'One option is to vary the volume with a single separator type. That comparison would address only part of the question and needs facility review.' },
-    ],
+    notesEmpty: 'Cell counts alone tell us nothing about performance.',
     notes: [
       [],
-      [{ t: 'No records for Celgard at 100 µL or glass fibre at 60 µL.', k: 'flag' }],
+      [{ t: 'Neither factor varies in isolation.', k: 'flag' }],
       [
-        { t: 'Hypothesis A · Compare separators at fixed volume.', k: 'a' },
-        { t: 'Hypothesis B · Compare volumes for one separator.', k: 'b' },
-        { t: 'Hypothesis C · Does the volume effect vary by separator?', k: 'c' },
+        { t: 'A, B and C can coexist, or none may explain the outcome.', k: 'accent' },
+        { t: 'To test C, compare volume effects across separators under matched conditions.', k: 'c' },
       ],
-      [{ t: 'Prediction logged', k: 'accent' }, { t: 'Example curve outside the band', k: 'danger' }],
-      [{ t: 'Referred to verifier and expert', k: 'accent' }],
-      [{ t: 'Seek matched data first. Any new run needs review.', k: 'ok' }],
+      [{ t: 'Set the band before seeing the curve.', k: 'accent' }, { t: 'Review the points outside it.', k: 'danger' }],
+      [{ t: 'Check the sample and instrument logs.', k: 'accent' }],
+      [{ t: 'Search first. For a new test, use 60 µL as a same-batch reference.', k: 'ok' }],
     ],
     tree: {
-      colRoot: 'Campaign', colSep: 'Separator', colVol: 'Electrolyte volume', colVolShort: 'Volume', colProp: 'Next test',
+      colRoot: 'Campaign', colSep: 'Separator', colVol: 'Electrolyte volume', colVolShort: 'Volume',
       root: 'Benchmark', celgard: 'Celgard', glass: 'Glass fibre',
-      cells: (n) => `${n} cells`, proposed: 'proposed', gap: 'No records',
-      chipA: 'A · the separator', chipB: 'B · the electrolyte volume', chipC: 'C · the two interact',
-      chosen: 'Option', option: 'Study volume within one separator type',
-      altLabel: 'Alternative · ', alt1: 'Seek matched data', alt2: 'Ask whether a common volume is feasible for both separators',
+      cells: (n) => `${n} cells`, gap: 'No records',
+      chipA: 'A · Separator', chipB: 'B · Volume', chipC: 'C · Interaction',
+      first: 'First · Search existing records',
+      search: 'Find a Celgard match at 100 µL.',
+      fallback: 'If needed · Request a matched comparison',
+      review: ['Compare 60 µL and 100 µL ', 'using cells from the same batch.'],
     },
     rate: {
       title: 'Rate performance · Celgard · 60 µL', y: 'Discharge capacity (mAh g⁻¹)', yShort: 'Capacity (mAh g⁻¹)', x: 'Cycle number',
-      band: 'Predicted, logged before reveal', replay: 'Replay example', curve: 'Example curve', predicted: 'Predicted band',
-      excursion: 'Outside the predicted band',
+      band: 'Prediction before reveal', replay: 'Replay example', curve: 'Example curve', predicted: 'Predicted band',
+      excursion: 'Outside the band',
     },
     dqdv: {
       title: 'dQ/dV vs voltage · discharge', y: 'dQ/dV (mAh V⁻¹)', x: 'Voltage (V)', ref: 'Reference',
-      l1: 'Check performance', s1: 'Peak shifted against the reference',
-      l2: 'Check data quality', s2: 'Noisy and truncated',
-      chip: 'Verifier and expert',
+      l1: 'Shifted peak', s1: 'The peak occurs at a different voltage.',
+      l2: 'Truncated trace', s2: 'The signal stops early.',
+      chip: 'Check sample and instrument logs',
     },
   },
   zh: {
-    summary: 'Discovery Benchmark 中，127 枚使用 Celgard 隔膜的电池加入了 60 µL 电解液，132 枚使用玻璃纤维隔膜的电池加入了 100 µL。曲线与智能体决策均为示意，用来说明如何处理两个因素同时变化的问题。',
     stepOf: (n, total) => `第 ${n} 步，共 ${total} 步`,
-    tabs: ['层级树', '倍率性能', 'dQ/dV'],
+    currentView: '当前视图',
+    views: { tree: '记录树', rate: '倍率性能', dqdv: 'dQ/dV' },
     app: 'Discovery Benchmark',
     cells: '电池',
     tag: '示意',
-    foot: '视图参考 CellSeer。计数来自公开数据，曲线、预测与决策均为示意。',
+    foot: '视图参考 CellSeer',
     notesHead: '示例记录',
-    notesEmpty: '尚无笔记。智能体先查看整个实验批次。',
-    steps: [
-      { title: '查看实验记录', text: '工作表中，127 枚 Celgard 隔膜电池的电解液用量为 60 µL，132 枚玻璃纤维隔膜电池的用量为 100 µL。' },
-      { title: '找出缺少的对照', text: '隔膜材料与电解液用量同时变化，仅凭这些数据无法分离两者的影响。' },
-      { title: '比较三种解释', text: '隔膜、电解液用量或两者的相互作用都可能影响性能。什么证据能帮助我们区分这些解释？' },
-      { title: '先记录预测', text: '示意曲线落在预测区间之外。智能体标记这处偏差，交由复核。' },
-      { title: '核查测量质量', text: '曲线噪声大，值得查阅仪器日志和样品记录。仅凭曲线形状无法确定原因。' },
-      { title: '选择后续测试并说明理由', text: '一种设想是固定隔膜种类，只改变电解液用量。该对照只能回答部分问题，实施前还需设施方审核。' },
-    ],
+    notesEmpty: '仅凭电池数量无法判断性能。',
     notes: [
       [],
-      [{ t: '缺少 Celgard 100 µL 和玻璃纤维 60 µL 的记录。', k: 'flag' }],
+      [{ t: '没有只改变一个因素的对照。', k: 'flag' }],
       [
-        { t: '假设 A · 固定用量，比较不同隔膜。', k: 'a' },
-        { t: '假设 B · 固定隔膜，比较不同用量。', k: 'b' },
-        { t: '假设 C · 用量的影响是否因隔膜而异？', k: 'c' },
+        { t: 'A、B、C 可以同时成立，也可能都无法解释结果。', k: 'accent' },
+        { t: '要检验 C，需匹配其他条件，比较两种隔膜下用量变化的影响。', k: 'c' },
       ],
-      [{ t: '预测已记录', k: 'accent' }, { t: '示意曲线超出预测区间', k: 'danger' }],
-      [{ t: '已提交验证者和专家', k: 'accent' }],
-      [{ t: '先找匹配数据。新实验须经审核。', k: 'ok' }],
+      [{ t: '查看曲线前先记录预测区间。', k: 'accent' }, { t: '复查超出区间的数据点。', k: 'danger' }],
+      [{ t: '核对样本记录与仪器日志。', k: 'accent' }],
+      [{ t: '先查记录。若需做新实验，用同批次的 60 µL 样本作参照。', k: 'ok' }],
     ],
     tree: {
-      colRoot: '批次', colSep: '隔膜', colVol: '电解液体积', colVolShort: '体积', colProp: '下一项测试',
-      root: 'Benchmark', celgard: 'Celgard', glass: '玻璃纤维',
-      cells: (n) => `${n} 个电池`, proposed: '拟定', gap: '无记录',
-      chipA: 'A · 隔膜', chipB: 'B · 电解液体积', chipC: 'C · 两者交互',
-      chosen: '备选', option: '在同一种隔膜内研究电解液体积',
-      altLabel: '备选 · ', alt1: '寻找匹配数据', alt2: '询问两种隔膜能否采用相同的电解液体积',
+      colRoot: '样本', colSep: '隔膜', colVol: '电解液用量', colVolShort: '用量',
+      root: '公开记录', celgard: 'Celgard', glass: '玻璃纤维',
+      cells: (n) => `${n} 个电池`, gap: '无记录',
+      chipA: 'A · 隔膜', chipB: 'B · 用量', chipC: 'C · 交互作用',
+      first: '首选 · 检索已有记录',
+      search: '查找 Celgard 配 100 µL 的可比样本。',
+      fallback: '必要时 · 申请匹配对照',
+      review: ['用同一批电池比较两种用量，', '分别为 60 µL 和 100 µL。'],
     },
     rate: {
       title: '倍率性能 · Celgard · 60 µL', y: '放电比容量 (mAh g⁻¹)', yShort: '比容量 (mAh g⁻¹)', x: '循环次数',
-      band: '预测区间，揭晓前已记录', replay: '重播示意曲线', curve: '示意曲线', predicted: '预测区间',
+      band: '查看曲线前记录的预测区间', replay: '重播示意曲线', curve: '示意曲线', predicted: '预测区间',
       excursion: '超出预测区间',
     },
     dqdv: {
       title: 'dQ/dV 与电压 · 放电', y: 'dQ/dV (mAh V⁻¹)', x: '电压 (V)', ref: '参考',
-      l1: '复查性能', s1: '峰位相对参考曲线偏移',
-      l2: '复查数据质量', s2: '噪声大且数据截断',
-      chip: '验证者与专家',
+      l1: '峰位偏移', s1: '峰值位置偏离参考曲线。',
+      l2: '曲线截断', s2: '信号提前中断。',
+      chip: '核查样本记录与仪器日志',
     },
   },
 };
@@ -133,29 +121,10 @@ function h(tag, cls, parent, text) {
   return e;
 }
 const isCJK = (ch) => /[\u2e80-\u9fff\uff00-\uffef\u3000-\u303f]/.test(ch);
-function textW(str, size, mono = false) {
+function textW(str, size) {
   let w = 0;
-  for (const ch of str) w += isCJK(ch) ? size : size * (mono ? 0.64 : 0.56);
+  for (const ch of str) w += isCJK(ch) ? size : size * 0.56;
   return w;
-}
-// Greedy wrap by estimated width (spaces for Latin, characters for CJK)
-function wrap(str, maxW, size, mono = false) {
-  const tokens = [];
-  let buf = '';
-  for (const ch of str) {
-    if (isCJK(ch)) { if (buf) tokens.push(buf); buf = ''; tokens.push(ch); }
-    else if (ch === ' ') { buf += ch; tokens.push(buf); buf = ''; }
-    else buf += ch;
-  }
-  if (buf) tokens.push(buf);
-  const lines = [];
-  let line = '';
-  tokens.forEach((tk) => {
-    if (line && textW((line + tk).trimEnd(), size, mono) > maxW) { lines.push(line.trimEnd()); line = tk.trimStart(); }
-    else line += tk;
-  });
-  if (line.trim()) lines.push(line.trimEnd());
-  return lines;
 }
 function rng(seed) {
   let a = seed >>> 0;
@@ -179,7 +148,7 @@ function makeReg() {
     items, pulses, trans,
     reg(el, o) {
       items.push({
-        el, show: o.show, dim: o.dim || (() => false), dimTo: o.dimTo ?? 0.28,
+        el, show: o.show, dim: o.dim || (() => false), dimTo: o.dimTo ?? 0.84,
         enter: o.enter || 'fade', at: o.at || 0, dur: o.dur || 0.55,
       });
       return el;
@@ -205,7 +174,6 @@ function node(parent, o) {
     T(g, o.x + 12, o.cy + 4.5, o.name, 'ad-t ad-s13 ad-node__name');
     if (o.count) T(g, o.x + o.w - (o.kind === 'gap' ? 26 : 12), o.cy + 4.5, o.count, 'ad-m ad-s13 ad-node__count', { 'text-anchor': 'end' });
   }
-  if (o.kind === 'gap') o.markX = o.x + o.w - 13;
   return g;
 }
 const link = (x1, y1, bx, y2, x2) => `M${x1} ${y1}H${bx}V${y2}H${x2}`;
@@ -216,32 +184,26 @@ function chip(parent, cx, y, label, hue, size) {
   mk('rect', { x: cx - w / 2 + 0.5, y: y + 0.5, width: w - 1, height: size * 2 - 1, rx: size, class: 'ad-chip__box' }, g);
   mk('circle', { cx: cx - w / 2 + 14, cy: y + size, r: 3.5, class: 'ad-chip__dot' }, g);
   T(g, cx - w / 2 + 24, y + size + size * 0.36, label, `ad-t ad-s${size}`);
-  return { g, w, left: cx - w / 2, right: cx + w / 2 };
+  return g;
 }
 
-function buildTree(svg, S, R, compact, vbH) {
+function buildTree(svg, S, R, compact, vbH, flowStep) {
   const t = S.tree;
   const all = () => true;
   const s1 = (s) => s >= 1;
-  const s2 = (s) => s >= 2;
+  const s2 = (s) => s === 2;
   const s5 = (s) => s >= 5;
   const dim5 = (s) => s === 5;
   const two = compact;
-  const H = compact ? 38 : 26;
+  const H = compact ? 46 : 36;
   const col = compact
-    ? { sep: { x: 12, w: 104 }, vol: { x: 136, w: 100 }, prop: { x: 256, w: 100 } }
-    : { root: { x: 0, w: 104 }, sep: { x: 144, w: 180 }, vol: { x: 357, w: 170 }, prop: { x: 563, w: 150 } };
-  const Y = compact
-    ? { hdr: 40, rule: 48, cel: 100, gla: 204, v: [78, 122, 182, 226] }
-    : (() => {
-      // Taller mounts (1440 × 900) spread the rows instead of leaving a blank band
-      const k = Math.max(1, (vbH || 390) / 390);
-      const ky = (y) => 26 + (y - 26) * k;
-      return { hdr: 16, rule: 26, cel: ky(65), gla: ky(153), v: [48, 82, 136, 170].map(ky), root: ky(109), k };
-    })();
+    ? { sep: { x: 16, w: 144 }, vol: { x: 184, w: 168 } }
+    : { root: { x: 0, w: 124 }, sep: { x: 164, w: 224 }, vol: { x: 428, w: 284 } };
   const W = compact ? 360 : 720;
-  svg.setAttribute('viewBox', `0 0 ${W} ${vbH || 390}`);
-  const hs = compact ? 13 : 13;
+  const k = compact ? 1 : Math.max(1, vbH / 390);
+  const Y = compact
+    ? { hdr: 44, rule: 52, cel: 112, gla: 236, v: [84, 140, 208, 264] }
+    : { hdr: 18, rule: 28, cel: 85 * k, gla: 199 * k, v: [61, 109, 175, 223].map(y => y * k), root: 142 * k };
 
   const defs = mk('defs', {}, svg);
   const gid = `adscan${Math.random().toString(36).slice(2, 8)}`;
@@ -257,15 +219,11 @@ function buildTree(svg, S, R, compact, vbH) {
   if (compact) T(hdr, 0, 18, `${t.root} · ${t.cells(259)}`, 'ad-t ad-s14 ad-hdr__title');
   [['root', t.colRoot], ['sep', t.colSep], ['vol', compact ? t.colVolShort : t.colVol]].forEach(([k, label]) => {
     if (!col[k]) return;
-    T(hdr, col[k].x, Y.hdr, label, `ad-m ad-s${hs} ad-hdr__label`);
+    T(hdr, col[k].x, Y.hdr, label, 'ad-m ad-s13 ad-hdr__label');
     mk('line', { x1: col[k].x, x2: col[k].x + col[k].w, y1: Y.rule, y2: Y.rule, class: 'ad-hdr__rule' }, hdr);
   });
-  const hdrP = R.reg(mk('g', { class: 'ad-hdr' }, g), { show: s5, enter: 'fade', at: 0.55, dur: 0.4 });
-  T(hdrP, col.prop.x, Y.hdr, t.colProp, `ad-m ad-s${hs} ad-hdr__label ad-hdr__label--accent`);
-  mk('line', { x1: col.prop.x, x2: col.prop.x + col.prop.w, y1: Y.rule, y2: Y.rule, class: 'ad-hdr__rule ad-hdr__rule--accent' }, hdrP);
-
   // Scan band (transient in step 2)
-  const scanH = 34;
+  const scanH = H;
   const scan = R.reg(mk('rect', { x: col.vol.x - 6, y: Y.rule + 4, width: col.vol.w + 12, height: scanH, rx: 4, fill: `url(#${gid})`, class: 'ad-scan' }, g), { show: () => false });
   const scanTravel = Y.v[3] + H / 2 - (Y.rule + 4) - scanH + 6;
   R.onEnter(1, (tl) => {
@@ -325,94 +283,59 @@ function buildTree(svg, S, R, compact, vbH) {
   });
 
   // Hypothesis chips (step 3)
-  const cs = compact ? 14 : 13;
+  const cs = compact ? 16 : 18;
   const chipH = cs * 2;
-  const kk = Y.k || 1;
-  const bY = Y.v[3] + H / 2 + (compact ? 12 : 18 * kk);
+  const bY = Y.v[3] + H / 2 + 16 * k;
   const midSep = col.sep.x + col.sep.w / 2;
   const midVol = col.vol.x + col.vol.w / 2;
   const bridgeY = bY + 8;
   const bracket = (x1, x2) => `M${x1} ${bY - 6}V${bY}H${x2}V${bY - 6}`;
   const chips = mk('g', {}, g);
-  const regC = (el, at, enter = 'draw', dur = 0.45) => R.reg(el, { show: s2, enter, at, dur, dim: dim5 });
+  const regC = (el, at, enter = 'draw', dur = 0.45) => R.reg(el, { show: s2, enter, at, dur });
   regC(mk('path', { d: bracket(col.sep.x, sepR), class: 'ad-hyp ad-hyp--a ad-draw' }, chips), 0.1);
   regC(mk('path', { d: bracket(col.vol.x, volR), class: 'ad-hyp ad-hyp--b ad-draw' }, chips), 0.25);
   regC(mk('path', { d: `M${midSep} ${bY}V${bridgeY}H${midVol}V${bY}`, class: 'ad-hyp ad-hyp--c ad-draw' }, chips), 0.45, 'draw', 0.4);
-  let rowC, rowA, rowB, axA, axB, cxC;
-  if (compact) {
-    cxC = (midSep + midVol) / 2;
-    rowC = bridgeY + 12; rowA = rowC + chipH + 8; rowB = rowA + chipH + 8;
-    axA = col.sep.x + 4; axB = col.vol.x + col.vol.w - 4;
-  } else {
-    cxC = (midSep + midVol) / 2;
-    rowC = bridgeY + 12 * kk; rowA = rowC + chipH + 18 * kk; rowB = rowA;
-    axA = col.sep.x + 26; axB = col.vol.x + col.vol.w - 24;
-  }
+  const cxC = (midSep + midVol) / 2;
+  const rowC = bridgeY + 12 * k;
+  const rowAB = rowC + chipH + 12 * k;
+  const axA = midSep - 26, axB = midVol + 26;
   regC(mk('path', { d: `M${cxC} ${bridgeY}V${rowC}`, class: 'ad-hyp ad-hyp--c ad-draw' }, chips), 0.75, 'draw', 0.2);
-  const cC = chip(chips, cxC, rowC, t.chipC, 'c', cs);
-  regC(cC.g, 0.85, 'pop', 0.5);
-  let cA, cB;
-  if (compact) {
-    const wA = textW(t.chipA, cs) + 34;
-    cA = chip(chips, col.sep.x + wA / 2, rowA, t.chipA, 'a', cs);
-    const wB = textW(t.chipB, cs) + 34;
-    const leftB = Math.max(col.sep.x, Math.min(W - wB, axB - wB / 2));
-    cB = chip(chips, leftB + wB / 2, rowB, t.chipB, 'b', cs);
-  } else {
-    cA = chip(chips, axA + 10, rowA, t.chipA, 'a', cs);
-    cB = chip(chips, axB - 10, rowB, t.chipB, 'b', cs);
-  }
-  regC(mk('path', { d: `M${axA} ${bY}V${rowA}`, class: 'ad-hyp ad-hyp--a ad-draw' }, chips), 0.3, 'draw', 0.25);
-  regC(mk('path', { d: `M${axB} ${bY}V${rowB}`, class: 'ad-hyp ad-hyp--b ad-draw' }, chips), 0.4, 'draw', 0.25);
-  regC(cA.g, 0.5, 'pop', 0.5);
-  regC(cB.g, 0.62, 'pop', 0.5);
+  regC(mk('path', { d: `M${axA} ${bY}V${rowAB}`, class: 'ad-hyp ad-hyp--a ad-draw' }, chips), 0.3, 'draw', 0.25);
+  regC(mk('path', { d: `M${axB} ${bY}V${rowAB}`, class: 'ad-hyp ad-hyp--b ad-draw' }, chips), 0.4, 'draw', 0.25);
+  regC(chip(chips, midSep, rowAB, t.chipA, 'a', cs), 0.5, 'pop', 0.5);
+  regC(chip(chips, midVol, rowAB, t.chipB, 'b', cs), 0.62, 'pop', 0.5);
+  regC(chip(chips, cxC, rowC, t.chipC, 'c', cs), 0.85, 'pop', 0.5);
 
-  // Step 6: highlight one separator's branch, sketch the proposed pair
+  // Step 6: highlight the gap to search for, keeping proposed work out of the observed tree.
   const hl = mk('g', { class: 'ad-hl' }, g);
   const hlLinks = mk('g', {}, hl);
   mk('path', { d: dCel, class: 'ad-link ad-link--hl ad-draw' }, hlLinks);
-  mk('path', { d: link(sepR, Y.cel, busB, Y.v[0], col.vol.x), class: 'ad-link ad-link--hl ad-draw' }, hlLinks);
   R.reg(hlLinks, { show: s5, enter: 'draw', at: 0.2, dur: 0.5 });
   const hlBoxes = mk('g', {}, hl);
   mk('path', { d: link(sepR, Y.cel, busB, Y.v[1], col.vol.x), class: 'ad-link ad-link--hl ad-link--dashed' }, hlBoxes);
-  [[col.sep, Y.cel], [col.vol, Y.v[0]], [col.vol, Y.v[1]]].forEach(([c, cy]) => {
+  [[col.sep, Y.cel], [col.vol, Y.v[1]]].forEach(([c, cy]) => {
     mk('rect', { x: c.x - 2.5, y: cy - H / 2 - 2.5, width: c.w + 5, height: H + 5, rx: 6, class: 'ad-hl__box' }, hlBoxes);
   });
   R.reg(hlBoxes, { show: s5, enter: 'fade', at: 0.35, dur: 0.5 });
-  [Y.v[0], Y.v[1]].forEach((cy, i) => {
-    R.reg(mk('path', { d: `M${volR} ${cy}H${col.prop.x}`, class: 'ad-link ad-link--hl ad-link--dashed' }, hl), { show: s5, enter: 'fade', at: 0.55 + i * 0.08, dur: 0.35 });
-    R.reg(node(hl, { x: col.prop.x, cy, w: col.prop.w, h: H, name: i ? '100 µL' : '60 µL', count: t.proposed, kind: 'prop', two }), { show: s5, enter: 'rise', at: 0.62 + i * 0.08 });
+
+  // The search appears before the conditional request.
+  const actions = [[t.first, [t.search]], [t.fallback, compact ? t.review : [t.review.join('')]]];
+  let y = bY;
+  actions.forEach(([label, lines], i) => {
+    const group = mk('g', { class: `ad-action ad-action--${i ? 'fallback' : 'first'}` }, g);
+    const height = 37 + lines.length * 22;
+    mk('rect', { x: 1, y, width: W - 2, height, rx: 6, class: 'ad-action__box' }, group);
+    T(group, 15, y + 23, label, 'ad-t ad-s15 ad-action__title');
+    lines.forEach((line, n) => T(group, 15, y + 46 + n * 22, line, 'ad-t ad-s13 ad-action__detail'));
+    R.reg(group, { show: s5, enter: 'rise', at: 0.4 + i * 0.38, dur: 0.45 });
+    y += height + 8;
   });
 
-  // Options card
-  const oc = mk('g', { class: 'ad-opt' }, g);
-  const ox = 0;
-  const ow = compact ? W : col.prop.x + col.prop.w;
-  const oy = compact ? rowB + chipH + 16 : rowA + chipH + 14 * kk;
-  const ts = compact ? 14 : 14;
-  const as = compact ? 13 : 13;
-  const altLines = [];
-  [t.alt1, t.alt2].forEach((a) => {
-    wrap(t.altLabel + a, ow - 44, as).forEach((ln, k) => altLines.push({ ln, first: k === 0 }));
-  });
-  const oh = 30 + 10 + altLines.length * 19 + 4;
-  mk('rect', { x: ox + 0.5, y: oy + 0.5, width: ow - 1, height: oh, rx: 6, class: 'ad-opt__box' }, oc);
-  const dotR = mk('circle', { cx: ox + 18, cy: oy + 20, r: 5, class: 'ad-ring ad-ring--accent' }, oc);
-  mk('circle', { cx: ox + 18, cy: oy + 20, r: 3.5, class: 'ad-opt__dot' }, oc);
-  T(oc, ox + 32, oy + 25, t.option, `ad-t ad-s${ts} ad-opt__title`);
-  if (!compact) T(oc, ox + ow - 14, oy + 25, t.chosen, 'ad-m ad-s13 ad-opt__chosen', { 'text-anchor': 'end' });
-  mk('line', { x1: ox + 14, x2: ox + ow - 14, y1: oy + 38, y2: oy + 38, class: 'ad-opt__rule' }, oc);
-  altLines.forEach((a, k) => {
-    const tx = T(oc, ox + 32, oy + 57 + k * 19, '', `ad-t ad-s${as} ad-opt__alt`);
-    if (a.first && a.ln.startsWith(t.altLabel)) {
-      const l = mk('tspan', { class: 'ad-opt__altlabel' }, tx); l.textContent = t.altLabel;
-      const r = mk('tspan', {}, tx); r.textContent = a.ln.slice(t.altLabel.length);
-    } else tx.textContent = a.ln;
-  });
-  R.reg(oc, { show: s5, enter: 'rise', at: 0.8, dur: 0.6 });
-  R.pulse(dotR, s5, 0.3);
-
-  return { height: oy + oh + 2 };
+  // In Flow each static figure can be cropped to its own visible elements.
+  const treeEnd = Y.v[3] + H / 2 + 4;
+  const flowHeight = flowStep === 5 ? y - 4 : flowStep === 2 ? rowAB + chipH + 4 : treeEnd;
+  const height = compact ? flowHeight : vbH;
+  svg.setAttribute('viewBox', `0 0 ${W} ${height}`);
 }
 
 /* =========================================================================
@@ -503,7 +426,7 @@ function buildRate(svg, S, R, compact, vbH = 390) {
 
   // Excursion
   const exY = Math.min(yv(0.2) + (compact ? 12 : 16), L.Y1 - (compact ? 24 : 30));
-  const ex1 = xs(outFrom) - 7, ex2 = xs(24) + 7;
+  const ex1 = xs(outFrom) - 5, ex2 = xs(N - 1) + 5;
   const exc = mk('g', { class: 'ad-exc' }, g);
   const exPath = mk('path', { d: `M${ex1} ${exY - 6}V${exY}H${ex2}V${exY - 6}`, class: 'ad-exc__b ad-draw' }, exc);
   R.reg(exPath, { show: s3, enter: 'draw', at: lastPt - 0.35, dur: 0.45 });
@@ -518,12 +441,12 @@ function buildRate(svg, S, R, compact, vbH = 390) {
     mk('rect', { x: L.X0, y: 280, width: 9, height: 12, class: 'ad-band ad-band--key' }, lg);
     T(lg, L.X0 + 14, 290.5, r.band, 'ad-t ad-s13 ad-legend__t');
   } else {
-    const lx = 470;
-    mk('circle', { cx: lx + 4, cy: L.xlY - 4.5, r: 3.6, class: 'ad-pt' }, lg);
-    T(lg, lx + 14, L.xlY, r.curve, 'ad-t ad-s13 ad-legend__t');
-    const lx2 = lx + 26 + textW(r.curve, 13);
-    mk('rect', { x: lx2, y: L.xlY - 11, width: 10, height: 13, class: 'ad-band ad-band--key' }, lg);
-    T(lg, lx2 + 16, L.xlY, r.predicted, 'ad-t ad-s13 ad-legend__t');
+    const lx = L.X0, ly = L.H - 12;
+    mk('circle', { cx: lx + 4, cy: ly - 4.5, r: 3.6, class: 'ad-pt' }, lg);
+    T(lg, lx + 14, ly, r.curve, 'ad-t ad-s13 ad-legend__t');
+    const lx2 = lx + 32 + textW(r.curve, 18);
+    mk('rect', { x: lx2, y: ly - 11, width: 10, height: 13, class: 'ad-band ad-band--key' }, lg);
+    T(lg, lx2 + 16, ly, r.predicted, 'ad-t ad-s13 ad-legend__t');
   }
 
   const fx = (tl, t0, withPoints) => {
@@ -554,14 +477,14 @@ function buildDqdv(svg, S, R, compact, vbH = 390) {
     W = 360;
     P1 = { X0: 40, X1: 352, Y0: 36, Y1: 150, tY: 18, yl: 16, xlY: 176, labY: 204, subY: 223, ls: 13 };
     P2 = { ...P1, Y0: 286, Y1: 400, tY: 268, xlY: 426, labY: 454, subY: 473 };
-    chipC = { cx: (P2.X0 + P2.X1) / 2, y: 500 };
+    chipC = { cx: W / 2, y: 500 };
     Hh = 530;
   } else {
     W = 720; Hh = vbH;
     const dy = vbH - 390; // taller mounts give the plots the extra height
     P1 = { X0: 50, X1: 330, Y0: 40, Y1: 226 + dy, tY: 18, yl: 30, xlY: 254 + dy, labY: 290 + dy, subY: 311 + dy, ls: 13 };
     P2 = { ...P1, X0: 420, X1: 700, yl: 400 };
-    chipC = { cx: (P2.X0 + P2.X1) / 2, y: 350 + dy };
+    chipC = { cx: W / 2, y: 350 + dy };
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
   const g = mk('g', {}, svg);
@@ -581,7 +504,7 @@ function buildDqdv(svg, S, R, compact, vbH = 390) {
   const fNoisy = (v) => Math.max(0, 0.03 + 0.24 * gauss(v, 0.3, 0.06) + 0.86 * gauss(v, 0.72, 0.04) + noise[Math.round(v * 200)]);
 
   [[P1, d.l1, d.s1], [P2, d.l2, d.s2]].forEach(([P, lab, sub], idx) => {
-    T(g, P.X0 - (compact ? 40 : 50) + (compact ? 0 : 0), P.tY, d.title, 'ad-t ad-s13 ad-plot-title');
+    T(g, compact ? 0 : P.X0 - 50, P.tY, d.title, 'ad-t ad-s13 ad-plot-title');
     axes(g, { ...P }, d.y, d.x, { grid: 3, xticks: 4 });
     const lg = mk('g', {}, g);
     const lx = compact ? 0 : P.X0 - 50;
@@ -593,7 +516,7 @@ function buildDqdv(svg, S, R, compact, vbH = 390) {
   // Left: reference + clean shifted curve
   R.reg(mk('path', { d: pathOf(curve(P1, fRef)), class: 'ad-trace ad-trace--ref' }, g), { show: s4, enter: 'fade', at: 0.2, dur: 0.5 });
   const refPk = [P1.X0 + 0.72 * (P1.X1 - P1.X0), P1.Y1 - 0.95 * (P1.Y1 - P1.Y0) * 0.92];
-  R.reg(T(g, refPk[0] + 10, refPk[1] + 8, d.ref, 'ad-m ad-s13 ad-reflabel'), { show: s4, enter: 'fade', at: 0.45, dur: 0.4 });
+  R.reg(T(g, refPk[0] - 12, refPk[1] + 5, d.ref, 'ad-m ad-s13 ad-reflabel', { 'text-anchor': 'end' }), { show: s4, enter: 'fade', at: 0.45, dur: 0.4 });
   R.reg(mk('path', { d: pathOf(curve(P1, fClean)), class: 'ad-trace ad-draw' }, g), { show: s4, enter: 'draw', at: 0.3, dur: 0.7 });
   const pkY = P1.Y1 - (0.03 + 0.6 + 0.22 * gauss(0.6, 0.27, 0.06)) * (P1.Y1 - P1.Y0) * 0.92;
   const pkX = P1.X0 + 0.6 * (P1.X1 - P1.X0);
@@ -614,19 +537,19 @@ function buildDqdv(svg, S, R, compact, vbH = 390) {
   mk('line', { x1: ex, x2: ex, y1: P2.Y0, y2: P2.Y1, class: 'ad-cut__l' }, x);
   R.reg(x, { show: s4, enter: 'pop', at: 1.05, dur: 0.4 });
 
-  // Arrow to the verifier and expert chip
-  const ax = compact ? chipC.cx : P2.X0 - 50 + 8;
+  // Both warning signs call for the same checks.
+  const ax = chipC.cx;
   const ay0 = P2.subY + 9;
-  const cw = textW(d.chip, 14) + 44;
-  const ccx = compact ? chipC.cx : P2.X0 - 50 + cw / 2;
-  const arr = mk('path', { d: `M${ax} ${ay0}V${chipC.y - 3}`, class: 'ad-arrow ad-draw' }, g);
+  const cw = textW(d.chip, compact ? 16 : 18) + 44;
+  const join = compact ? '' : `M${P1.X0 + 32} ${ay0}v10H${P2.X0 + 32}v-10`;
+  const arr = mk('path', { d: `${join}M${ax} ${ay0 + (compact ? 0 : 10)}V${chipC.y - 3}`, class: 'ad-arrow ad-draw' }, g);
   R.reg(arr, { show: s4, enter: 'draw', at: 0.95, dur: 0.25 });
   const head = mk('path', { d: `M${ax - 4} ${chipC.y - 8}L${ax} ${chipC.y - 3}L${ax + 4} ${chipC.y - 8}`, class: 'ad-arrow' }, g);
   R.reg(head, { show: s4, enter: 'fade', at: 1.15, dur: 0.2 });
   const cg = mk('g', { class: 'ad-vchip' }, g);
-  const ring = mk('rect', { x: ccx - cw / 2, y: chipC.y, width: cw, height: 28, rx: 14, class: 'ad-vchip__ring' }, cg);
-  mk('rect', { x: ccx - cw / 2 + 0.5, y: chipC.y + 0.5, width: cw - 1, height: 27, rx: 13.5, class: 'ad-vchip__box' }, cg);
-  const gx = ccx - cw / 2 + 16;
+  const ring = mk('rect', { x: ax - cw / 2, y: chipC.y, width: cw, height: 28, rx: 14, class: 'ad-vchip__ring' }, cg);
+  mk('rect', { x: ax - cw / 2 + 0.5, y: chipC.y + 0.5, width: cw - 1, height: 27, rx: 13.5, class: 'ad-vchip__box' }, cg);
+  const gx = ax - cw / 2 + 16;
   mk('circle', { cx: gx, cy: chipC.y + 10.5, r: 3, class: 'ad-vchip__g' }, cg);
   mk('path', { d: `M${gx - 5.5} ${chipC.y + 21}a5.5 5 0 0 1 11 0`, class: 'ad-vchip__g' }, cg);
   T(cg, gx + 12, chipC.y + 19, d.chip, 'ad-t ad-s14 ad-vchip__t');
@@ -637,12 +560,13 @@ function buildDqdv(svg, S, R, compact, vbH = 390) {
 /* =========================================================================
    Frame (app chrome + views) and notes
    ========================================================================= */
-function buildFrame(S, R, { compact, only, vbH, withFoot }) {
+function buildFrame(S, R, { compact, only, flowStep, vbH, withFoot }) {
   const frame = h('div', 'ad__frame');
   const bar = h('div', 'ad__bar', frame);
   if (!compact) h('span', 'ad__app mono', bar, S.app);
-  const tabs = h('div', 'ad__tabs', bar);
-  const tabEls = S.tabs.map((label) => h('span', 'ad__tab', tabs, label));
+  h('span', 'ad__view-label', bar, S.currentView);
+  const viewName = h('strong', 'ad__view-name', bar);
+  const showView = (key) => { viewName.textContent = S.views[key] || ''; };
   if (!compact) {
     const c = h('span', 'ad__cells mono', bar);
     h('span', 'ad__cells-k', c, S.cells);
@@ -651,10 +575,9 @@ function buildFrame(S, R, { compact, only, vbH, withFoot }) {
   const body = h('div', 'ad__body', frame);
   const views = {};
   let rate = null;
-  let tree = null;
   (only ? [only] : VIEWS).forEach((key) => {
     const svg = mk('svg', { class: `ad__view ad__view--${key}`, 'aria-hidden': 'true', preserveAspectRatio: 'xMidYMid meet', focusable: 'false' }, body);
-    if (key === 'tree') tree = buildTree(svg, S, R, compact, vbH);
+    if (key === 'tree') buildTree(svg, S, R, compact, vbH, flowStep);
     if (key === 'rate') rate = buildRate(svg, S, R, compact, compact ? undefined : vbH);
     if (key === 'dqdv') buildDqdv(svg, S, R, compact, compact ? undefined : vbH);
     views[key] = svg;
@@ -664,7 +587,7 @@ function buildFrame(S, R, { compact, only, vbH, withFoot }) {
     h('span', 'tag tag--illustration', foot, S.tag);
     h('span', 'ad__foot-t', foot, S.foot);
   }
-  return { frame, views, tabEls, rate, tree };
+  return { frame, views, showView, rate };
 }
 
 function noteLi(parent, step, n, i) {
@@ -707,7 +630,7 @@ export default {
     function applyState(R, refs, s) {
       const v = viewFor(s);
       VIEWS.forEach((k) => refs.views[k] && set(refs.views[k], k === v ? 1 : 0));
-      refs.tabEls.forEach((t, i) => t.classList.toggle('is-active', VIEWS[i] === v));
+      refs.showView(v);
       R.items.forEach((it) => {
         set(it.el, alphaOf(it, s));
         if (gsap) it.el.querySelectorAll?.('.ad-draw').forEach((p) => gsap.set(p, { clearProps: 'strokeDasharray,strokeDashoffset' }));
@@ -746,25 +669,25 @@ export default {
       VIEWS.forEach((k) => {
         const el = refs.views[k];
         if (!el || !switching) return;
-        if (k === v1) t.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: rm ? 0.3 : 0.5, ease: 'power2.out' }, v0 && !rm ? 0.12 : 0);
+        if (k === v1) t.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, v0 ? 0.12 : 0);
         else if (k === v0) t.to(el, { autoAlpha: 0, duration: 0.3, ease: 'power2.out' }, 0);
       });
-      refs.tabEls.forEach((tb, i) => tb.classList.toggle('is-active', VIEWS[i] === v1));
+      refs.showView(v1);
       R.items.forEach((it) => {
         const a0 = alphaOf(it, from), a1 = alphaOf(it, to);
         if (a0 === a1) return;
         if (a0 === 0) {
-          const at = rm || dir < 0 ? (rm ? 0 : 0.15) : it.at;
+          const at = dir < 0 ? 0.15 : it.at;
           if (isHTML(it.el)) t.set(it.el, { display: '' }, at);
-          if (rm || dir < 0) t.fromTo(it.el, { autoAlpha: 0 }, { autoAlpha: a1, duration: rm ? 0.3 : 0.45 }, at);
+          if (dir < 0) t.fromTo(it.el, { autoAlpha: 0 }, { autoAlpha: a1, duration: 0.45 }, at);
           else enterAnim(t, it, a1);
         } else if (a1 === 0) {
           t.to(it.el, { autoAlpha: 0, duration: isHTML(it.el) ? 0.2 : 0.3, ease: 'power2.out' }, 0);
           if (isHTML(it.el)) t.set(it.el, { display: 'none' }, 0.2);
         }
-        else t.to(it.el, { autoAlpha: a1, duration: 0.5, ease: 'power2.out' }, rm ? 0 : 0.2);
+        else t.to(it.el, { autoAlpha: a1, duration: 0.5, ease: 'power2.out' }, 0.2);
       });
-      if (dir > 0 && !rm) (R.trans[to] || []).forEach((fn) => fn(t));
+      if (dir > 0) (R.trans[to] || []).forEach((fn) => fn(t));
     }
 
     function stopIdle() {
@@ -786,13 +709,13 @@ export default {
       if (F.btn) F.btn.hidden = s !== 3;
       F.notes.forEach((row) => row.classList.toggle('is-current', row.dataset.step === String(s)));
       F.capStep.textContent = S.stepOf(s + 1, STEPS);
-      F.capTitle.textContent = S.steps[s].title;
-      F.capText.textContent = S.steps[s].text;
+      F.capTitle.textContent = translate(`demo.step${s + 1}.title`, lang);
+      F.capText.textContent = translate(`demo.step${s + 1}.text`, lang);
       F.ticks.forEach((tk, i) => { tk.classList.toggle('is-on', i <= s); tk.classList.toggle('is-cur', i === s); });
       if (!gsap) return;
       capTw?.kill(); capTw = null;
       gsap.killTweensOf([F.capTitle, F.capText]);
-      if (animate) capTw = gsap.fromTo([F.capTitle, F.capText], { autoAlpha: 0, y: rm ? 0 : 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.06 });
+      if (animate) capTw = gsap.fromTo([F.capTitle, F.capText], { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.06 });
       else gsap.set([F.capTitle, F.capText], { autoAlpha: 1, y: 0 });
     }
 
@@ -800,7 +723,7 @@ export default {
       tl?.kill(); tl = null;
       stopIdle();
       if (!F) return;
-      if (!animate || !gsap) {
+      if (!animate || !gsap || rm) {
         step = to;
         applyState(F.R, F.refs, to);
         caption(to, false);
@@ -817,7 +740,7 @@ export default {
     /* ---------- deck build ---------- */
     function buildDeck() {
       const S = STRINGS[lang];
-      root.setAttribute('aria-label', S.summary);
+      root.setAttribute('aria-label', translate('demo.summary', lang));
       const R = makeReg();
       const wrapEl = h('div', 'ad');
       const refs = buildFrame(S, R, { compact: false, withFoot: true, vbH });
@@ -826,6 +749,7 @@ export default {
       const rail = h('aside', 'ad__rail', wrapEl);
       const cap = h('div', 'viz-caption ad__cap', rail);
       cap.setAttribute('aria-live', 'polite');
+      cap.setAttribute('aria-atomic', 'true');
       const meta = h('div', 'ad__meta', cap);
       const capStep = h('span', 'viz-caption__step', meta);
       // Keep the real control outside the decorative SVG so Enter and Space work.
@@ -875,7 +799,7 @@ export default {
     /* ---------- flow build: six compact static figures ---------- */
     function buildFlow() {
       const S = STRINGS[lang];
-      root.setAttribute('aria-label', S.summary);
+      root.setAttribute('aria-label', translate('demo.summary', lang));
       const wrapEl = h('div', 'ad ad--flow');
       const head = h('div', 'ad__flowhead', wrapEl);
       h('span', 'tag tag--illustration', head, S.tag);
@@ -886,19 +810,12 @@ export default {
         const li = h('li', 'ad__flowstep', list);
         const cap = h('div', 'viz-caption', li);
         h('span', 'viz-caption__step', cap, S.stepOf(s + 1, STEPS));
-        h('span', 'viz-caption__title', cap, S.steps[s].title);
-        h('span', 'viz-caption__text', cap, S.steps[s].text);
+        h('span', 'viz-caption__title', cap, translate(`demo.step${s + 1}.title`, lang));
+        h('span', 'viz-caption__text', cap, translate(`demo.step${s + 1}.text`, lang));
         const R = makeReg();
         const v = viewFor(s);
-        const vbH = v === 'tree' ? (s < 2 ? 252 : s < 5 ? 382 : null) : null;
-        const refs = buildFrame(S, R, { compact: true, only: v, vbH });
+        const refs = buildFrame(S, R, { compact: true, only: v, flowStep: s });
         li.appendChild(refs.frame);
-        if (v === 'tree' && s === 5) {
-          // fit the viewBox to the content height measured from the options card
-          const svg = refs.views.tree;
-          const vb = svg.getAttribute('viewBox').split(' ');
-          svg.setAttribute('viewBox', `0 0 ${vb[2]} ${Math.ceil(refs.tree.height)}`);
-        }
         applyState(R, refs, s);
         if (S.notes[s].length) {
           const ol = h('ol', 'ad__log ad__log--flow', li);

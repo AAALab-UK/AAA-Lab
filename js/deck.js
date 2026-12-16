@@ -10,7 +10,7 @@
 // panel when it scrolls into view, and goTo() scrolls.
 
 const PANEL_MS = 900;      // panel transition
-const PANEL_MS_RM = 300;   // reduced motion crossfade
+const PANEL_MS_RM = 300;   // debounce gestures even without transitions
 const STEP_MS = 650;       // minimum time between two steps
 const STEP_MS_RM = 350;
 const WHEEL_QUIET_MS = 220; // a pause this long ends a wheel gesture
@@ -152,24 +152,19 @@ export function createDeck({
   }
 
   function enterItems(p, delay = 0.18) {
-    if (!gsap) return;
+    if (!gsap || reducedMotion) return;
     const items = p.el.querySelectorAll('[data-enter]');
     if (!items.length) return;
     gsap.killTweensOf(items);
-    if (reducedMotion) {
-      // opacity, not autoAlpha: items stay focusable while they fade in
-      gsap.fromTo(items, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'none', overwrite: true });
-    } else {
-      gsap.fromTo(items, { opacity: 0, y: 32 }, {
-        opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.07, delay, overwrite: true,
-        clearProps: 'transform',
-      });
-    }
+    gsap.fromTo(items, { opacity: 0, y: 32 }, {
+      opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.07, delay, overwrite: true,
+      clearProps: 'transform',
+    });
   }
 
   function callEnter(p, direction, s, immediate) {
     p.entered = true;
-    if (p.api && typeof p.api.enter === 'function') safe(() => p.api.enter({ direction, step: s, immediate }), `${p.id}.enter`);
+    if (p.api && typeof p.api.enter === 'function') safe(() => p.api.enter({ direction, step: s, immediate: immediate || reducedMotion }), `${p.id}.enter`);
   }
   function callLeave(p, direction) {
     if (p.api && typeof p.api.leave === 'function') safe(() => p.api.leave({ direction }), `${p.id}.leave`);
@@ -189,9 +184,11 @@ export function createDeck({
     if (s === step) return false;
     step = s;
     lock(immediate ? 0 : stepMs());
-    if (p.api && typeof p.api.goToStep === 'function') safe(() => p.api.goToStep(s, { direction, immediate }), `${p.id}.goToStep`);
+    if (p.api && typeof p.api.goToStep === 'function') safe(() => p.api.goToStep(s, { direction, immediate: immediate || reducedMotion }), `${p.id}.goToStep`);
     emit(direction);
-    if (source === 'key') focusTitle(p);
+    // Stepping with the arrow keys should not steal focus from a button
+    // that remains available on the next step.
+    if (source === 'key' && !p.el.querySelector('button:focus:not([hidden])')) focusTitle(p);
     return true;
   }
 
@@ -223,22 +220,18 @@ export function createDeck({
       focusTitle(to);
     };
 
-    if (gsap && !immediate) {
+    const animate = gsap && !immediate && !reducedMotion;
+    if (animate) {
       gsap.killTweensOf([from.el, to.el]);
-      if (reducedMotion) {
-        gsap.to(from.el, { autoAlpha: 0, duration: 0.3, ease: 'none', onComplete: () => gsap.set(from.el, { clearProps: PANEL_PROPS }) });
-        gsap.fromTo(to.el, { autoAlpha: 0, y: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'none', clearProps: 'transform', onUpdate: focusOnce, onComplete: focusOnce });
-      } else {
-        gsap.to(from.el, {
-          autoAlpha: 0, y: -48 * direction, duration: 0.75, ease: 'power2.inOut',
-          onComplete: () => gsap.set(from.el, { clearProps: PANEL_PROPS }),
-        });
-        gsap.fromTo(to.el, { autoAlpha: 0, y: 72 * direction }, {
-          autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', delay: 0.12, clearProps: 'transform',
-          onUpdate: focusOnce, onComplete: focusOnce,
-        });
-      }
-      enterItems(to, reducedMotion ? 0 : 0.28);
+      gsap.to(from.el, {
+        autoAlpha: 0, y: -48 * direction, duration: 0.75, ease: 'power2.inOut',
+        onComplete: () => gsap.set(from.el, { clearProps: PANEL_PROPS }),
+      });
+      gsap.fromTo(to.el, { autoAlpha: 0, y: 72 * direction }, {
+        autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', delay: 0.12, clearProps: 'transform',
+        onUpdate: focusOnce, onComplete: focusOnce,
+      });
+      enterItems(to, 0.28);
     } else if (gsap) {
       gsap.killTweensOf([from.el, to.el]);
       gsap.set(from.el, { clearProps: PANEL_PROPS });
@@ -248,8 +241,8 @@ export function createDeck({
     }
     callEnter(to, direction, s, immediate);
     emit(direction);
-    if (immediate || !gsap) focusOnce();
-    else if (wantFocus) setTimeout(() => { if (!focused && index === to.index) { gsap.set(to.el, { autoAlpha: 1 }); focusOnce(); } }, reducedMotion ? 400 : 1100); // safety net if a tween is interrupted
+    if (!animate) focusOnce();
+    else if (wantFocus) setTimeout(() => { if (!focused && index === to.index) { gsap.set(to.el, { autoAlpha: 1 }); focusOnce(); } }, 1100); // safety net if a tween is interrupted
     return true;
   }
 

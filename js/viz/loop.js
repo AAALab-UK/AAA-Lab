@@ -10,28 +10,28 @@
 
 const STRINGS = {
   en: {
-    summary: 'Agents propose explanations, predict outcomes, choose a test, obtain evidence, verify it and revise their records. A new physical experiment would require facility approval.',
+    summary: 'Agents propose explanations, predict outcomes, choose a test, obtain evidence, verify it and revise their records.',
     sub: 'Hypothesis under test',
     stations: ['Propose', 'Predict', 'Choose a test', 'Obtain evidence', 'Verify', 'Revise and remember'],
     captions: [
       ['Propose', 'The coordinator would use expert questions, papers and prior data to propose hypotheses.'],
       ['Predict', 'Each branch records its prediction and the evidence that would weaken it.'],
       ['Choose a test', 'Within an agreed budget, with the reason for choosing it over the alternatives.'],
-      ['Obtain evidence', 'Offline replay reveals only existing observations. New measurements require DIGIBAT approval and execution.'],
+      ['Obtain evidence', 'Replay a recorded result or request a new measurement from the DIGIBAT team.'],
       ['Verify', 'A separate verifier would check predictions against observations and refer ambiguous cases to an expert.'],
       ['Revise and remember', 'Propose a new hypothesis, request a control or stop. The lesson would be stored with its conditions and sources.'],
       ['Second lap, a new question', 'After review, a new observation can change the question itself.'],
     ],
   },
   zh: {
-    summary: '智能体提出解释、预测结果、选择测试、获取证据、核验并修订记录。开展新的实体实验需要设施方批准。',
+    summary: '智能体提出解释、预测结果、选择测试、获取证据、核验并修订记录。',
     sub: '待检验的假设',
     stations: ['提出假设', '预测', '选择测试', '获取证据', '核验', '修订并记忆'],
     captions: [
       ['提出假设', '协调智能体会结合专家问题、文献和已有数据提出假设。'],
       ['预测', '每个分支记录自己的预测，以及哪些证据会削弱这个解释。'],
       ['选择测试', '在约定预算内选择测试，并说明为何选它而非其他方案。'],
-      ['获取证据', '离线回放只能揭示已有观测。新的测量须由 DIGIBAT 审核批准并执行。'],
+      ['获取证据', '回放已有的实验结果，或向 DIGIBAT 团队申请新的测量。'],
       ['核验', '独立核验者会对照预测与观测，将有疑问的情况交给专家判断。'],
       ['修订并记忆', '提出新假设、要求对照实验或停止。经验会连同实验条件与来源一并保存。'],
       ['第二圈，新的问题', '新观测经过复核后，研究问题本身也可能随之改变。'],

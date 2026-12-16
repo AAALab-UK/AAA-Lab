@@ -47,7 +47,7 @@
       "name": "AAA Lab",
       "alternateName": "Agentic AI for Automated Laboratories",
       "url": "https://aaalab-uk.github.io/AAA-Lab/",
-      "description": "AAA Lab studies how AI agents can use evidence from past battery experiments to propose hypotheses, choose the next test and revise their explanations."
+      "description": "AAA Lab studies whether knowing why earlier battery tests were chosen helps AI agents design more informative experiments."
     }
   }
   </script>
@@ -123,7 +123,7 @@
         <div class="hero-copy">
           <p class="eyebrow" lang="en" data-i18n="home.brand.full">Agentic AI for Automated Laboratories</p>
           <h1 id="hero-title"><span data-i18n="home.hero.title1">From laboratory automation</span> <span data-i18n-html="home.hero.title2">to <em>autonomous scientific discovery</em></span></h1>
-          <p class="lead" data-i18n="home.hero.body">AAA Lab studies how AI agents can use evidence from past battery experiments to propose hypotheses, choose the next test and revise their explanations.</p>
+          <p class="lead" data-i18n="home.hero.body">Given the same battery results, can AI agents design more informative experiments if they also know why earlier tests were chosen?</p>
           <div class="actions">
             <a class="action primary" href="#research"><span data-i18n="home.hero.primary">Explore the research</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
             <a class="action" href="#experiments"><span data-i18n="home.hero.secondary">View the battery example</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
@@ -137,16 +137,18 @@
           <a class="action" href="#team"><span data-i18n="home.hero.teamLink">Meet the team</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
         </div>
       </div>
-      <div class="intro wrap">
+      <div class="intro wrap" id="case-preview">
         <div>
-          <p class="eyebrow" data-i18n="home.intro.kicker">Research question</p>
-          <h2 data-i18n="home.intro.title">Does knowing why a test was chosen help an agent choose the next one?</h2>
-          <a class="action" href="tour.html#rq" data-cross-page><span data-i18n="home.intro.link">Follow the research question</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
+          <p class="eyebrow" data-i18n="home.intro.kicker">Public battery data</p>
+          <h2 data-i18n="home.intro.title">259 cells. Which comparison is missing?</h2>
+          <a class="action" href="#experiments"><span data-i18n="home.intro.link">Explore the comparison</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
         </div>
         <div>
-          <p class="lead" data-i18n="home.intro.body">A disappointing battery test can mean several things. The material may have underperformed, the measurement may need checking, or the experiment may have changed too many factors at once. Each explanation calls for a different next step.</p>
-          <h3 data-i18n="home.intro.status">Current focus</h3>
-          <p data-i18n="home.intro.detail">Our first research setting is automated battery experimentation. We are designing ways to evaluate decisions offline before considering new experiments with the facility team.</p>
+          <p class="lead" data-i18n="home.intro.body">All 127 cells with Celgard separators contained 60 µL of electrolyte. All 132 cells with glass fibre separators contained 100 µL.</p>
+          <p data-i18n="home.intro.meaning">If the two groups differ in capacity, is it because of the separator, the amount of electrolyte, or both?</p>
+          <p class="footnote"><a href="https://doi.org/10.5281/zenodo.20532539"><span data-i18n="home.intro.source">Hunter et al., Discovery Benchmark v01</span><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-out"></use></svg></a></p>
+          <h3 data-i18n="home.intro.status">How we’ll assess AI agents</h3>
+          <p data-i18n="home.intro.detail">We’re designing a study using records from past battery experiments. Each agent will see only the data available at the time. We’ll ask it to recommend the next experiment and explain why.</p>
         </div>
       </div>
     </section>
@@ -155,37 +157,37 @@
       <div class="wrap">
         <p class="eyebrow" data-i18n="home.research.kicker">Research themes</p>
         <h2 id="research-title" data-i18n="home.research.title">How do agents learn to make scientific decisions?</h2>
-        <p class="lead" data-i18n="home.research.body">We study the choice of experiment, the experience behind that choice and the record needed to evaluate it.</p>
+        <a class="action" href="tour.html#rq" data-cross-page><span data-i18n="home.research.link">Explore the research question</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
         <div class="themes">
           <article>
             <span class="theme-index" aria-hidden="true">01</span>
-            <h3 data-i18n="home.research.a.title">Hypothesis-driven autonomous scientific discovery</h3>
-            <p data-i18n="home.research.a.body">Different agents explore competing explanations for the same observation. We ask when sharing verified evidence helps them find a test that distinguishes those explanations.</p>
+            <h3 data-i18n="home.research.a.title">Choosing experiments</h3>
+            <p data-i18n="home.research.a.question">Can independent agents design a test that better distinguishes competing explanations?</p>
             <details>
-              <summary><span data-i18n="home.intro.kicker">Research question</span></summary>
-              <p data-i18n="home.research.a.question">With the same budget, can independent branches design a more informative test than a single agent?</p>
+              <summary><span data-i18n="home.research.method">How we would test this</span></summary>
+              <p data-i18n="home.research.a.method">Compare independent branches with a single agent given the same evidence and total budget.</p>
             </details>
             <a class="action" href="tour.html#loop" data-cross-page><span data-i18n="home.research.a.link">Explore the discovery loop</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
           </article>
           <article>
             <span class="theme-index" aria-hidden="true">02</span>
-            <h3 data-i18n="home.research.b.title">Scientific agent memory and learning from experience</h3>
-            <p data-i18n="home.research.b.body">We give an agent a known materials target and withhold the route that achieved it. Earlier successes, setbacks and corrections may help it rediscover the result or lead it astray.</p>
+            <h3 data-i18n="home.research.b.title">Learning from failure</h3>
+            <p data-i18n="home.research.b.question">Can earlier failures help an agent reach a known target in fewer trials?</p>
             <details>
-              <summary><span data-i18n="home.intro.kicker">Research question</span></summary>
-              <p data-i18n="home.research.b.question">When should an agent repeat a test, and when would repetition waste a limited budget?</p>
+              <summary><span data-i18n="home.research.method">How we would test this</span></summary>
+              <p data-i18n="home.research.b.method">Withhold the successful route. Compare success rates and attempts with and without access to earlier failures.</p>
             </details>
             <a class="action" href="tour.html#memory" data-cross-page><span data-i18n="home.research.b.link">Examine a memory correction</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
           </article>
           <article>
             <span class="theme-index" aria-hidden="true">03</span>
-            <h3 data-i18n="home.research.c.title">Scientific discovery trajectories and benchmarks</h3>
-            <p data-i18n="home.research.c.body">A trajectory links the evidence available at a decision point to a prediction, a test, its outcome and a later revision. We study how to evaluate the quality of that sequence.</p>
+            <h3 data-i18n="home.research.c.title">Auditing decisions</h3>
+            <p data-i18n="home.research.c.question">When a measurement is corrected, can the agent find which conclusions need review?</p>
             <details>
-              <summary><span data-i18n="home.intro.kicker">Research question</span></summary>
-              <p data-i18n="home.research.c.question">Can a reviewer reconstruct a decision and identify which conclusions need checking after a correction?</p>
+              <summary><span data-i18n="home.research.method">How we would test this</span></summary>
+              <p data-i18n="home.research.c.method">Compare flagged claims with an expert-reviewed list. Count missed claims and false alarms.</p>
             </details>
-            <a class="action" href="tour.html#measure" data-cross-page><span data-i18n="home.research.c.link">See the comparison design</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+            <a class="action" href="#decision-example"><span data-i18n="home.research.c.link">Inspect a decision record</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
           </article>
         </div>
       </div>
@@ -194,28 +196,28 @@
     <section id="framework" class="tint chapter" aria-labelledby="framework-title">
       <div class="wrap">
         <p class="eyebrow" data-i18n="home.system.kicker">System design</p>
-        <h2 id="framework-title" data-i18n="home.system.title">From a question to a revised hypothesis</h2>
-        <p class="lead" data-i18n="home.system.facility">At DIGIBAT, an AI-assisted digital twin connects equipment with experimental records. AAA Lab studies how an agent can use such evidence to choose a test and revise a hypothesis.</p>
-        <ol class="cycle" aria-label="The coordinator opens independent hypothesis branches. Offline evidence or an authorised run goes through review. Verified observations inform the next round." data-i18n-attr="aria-label:home.system.alt">
+        <h2 id="framework-title" data-i18n="home.system.title">Proposed workflow</h2>
+        <p class="lead" data-i18n="home.system.facility">DIGIBAT’s AI-assisted digital twin connects equipment with experimental records. We propose a six-step process for choosing the next test from that evidence.</p>
+        <ol class="cycle" aria-label="The coordinator opens independent hypothesis branches. Evidence from past or new experiments goes through review. Verified observations inform the next round." data-i18n-attr="aria-label:home.system.alt">
           <li>
             <div class="step-mark"><span aria-hidden="true">01</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="M9 22h9l9-14h18M18 22h27M18 22l9 14h18"/><circle cx="7" cy="22" r="4"/><circle cx="47" cy="8" r="4"/><circle cx="47" cy="22" r="4"/><circle cx="47" cy="36" r="4"/></svg></div>
             <h3 data-i18n="home.system.1.title">Form competing hypotheses</h3>
-            <p data-i18n="home.system.1.body">A coordinating agent draws on papers, previous experiments and expert questions. It assigns each hypothesis a budget and a stopping rule.</p>
+            <p data-i18n="home.system.1.body">Each hypothesis gets a separate workspace, or branch. A coordinating agent sets a budget and a stopping rule for each branch.</p>
           </li>
           <li>
             <div class="step-mark"><span aria-hidden="true">02</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="M6 5v33h46M11 33l12-12 9 3"/><path stroke-dasharray="3 4" d="m32 24 14-14"/><circle cx="46" cy="10" r="5"/></svg></div>
             <h3 data-i18n="home.system.2.title">Predict before testing</h3>
-            <p data-i18n="home.system.2.body">Each branch records its prediction, the evidence it used and what would weaken its explanation. Separate working notes let branches explore independently.</p>
+            <p data-i18n="home.system.2.body">Each branch records its own prediction, supporting evidence and what would weaken its explanation.</p>
           </li>
           <li>
             <div class="step-mark"><span aria-hidden="true">03</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="m6 8 16 14L6 36M22 22h14m-5-5 5 5-5 5"/><circle cx="6" cy="8" r="3"/><circle cx="6" cy="36" r="3"/><circle cx="46" cy="22" r="6"/></svg></div>
             <h3 data-i18n="home.system.3.title">Choose a test</h3>
-            <p data-i18n="home.system.3.body">A branch compares feasible actions and records why it chose one. It can use specialist tools or follow a versioned procedure reviewed by an expert.</p>
+            <p data-i18n="home.system.3.body">Each branch compares feasible tests and records its choice and reasoning. Experts can review the procedures it follows.</p>
           </li>
           <li>
             <div class="step-mark"><span aria-hidden="true">04</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="M9 7h20v29H9zM14 14h10M14 20h10M14 26h6M42 7h8m-6 0v12l-7 13q-2 4 3 4h12q4 0 2-4l-6-13V7M41 26h10"/></svg></div>
             <h3 data-i18n="home.system.4.title">Replay or request a run</h3>
-            <p data-i18n="home.system.4.body">Offline replay reveals only existing observations. Any new physical experiment requires facility review and authorisation. The facility controls the equipment.</p>
+            <p data-i18n="home.system.4.body">An agent can replay a recorded result or request a new measurement from the DIGIBAT team.</p>
           </li>
           <li>
             <div class="step-mark"><span aria-hidden="true">05</span><svg viewBox="0 0 58 44" aria-hidden="true"><circle cx="22" cy="19" r="15"/><path d="m33 30 12 11M15 19l5 5 9-10"/></svg></div>
@@ -225,14 +227,14 @@
           <li>
             <div class="step-mark"><span aria-hidden="true">06</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="M14 13a17 17 0 1 1-2 16M14 5v9H5"/><circle cx="28" cy="22" r="5"/></svg></div>
             <h3 data-i18n="home.system.6.title">Revise and remember</h3>
-            <p data-i18n="home.system.6.body">A branch reports its findings and sources at a checkpoint. The coordinator shares verified observations, flags dependent claims and starts the next round.</p>
+            <p data-i18n="home.system.6.body">Branches report findings and sources. The coordinator shares verified observations and flags dependent claims for the next round.</p>
           </li>
         </ol>
         <div class="feedback"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-return"></use></svg><span data-i18n="home.system.return">Use the reviewed evidence to revisit the hypotheses.</span></div>
         <div class="more">
           <details>
             <summary><span data-i18n="home.system.audit">Inspect one branch</span></summary>
-            <p data-i18n="home.system.body">The design gives each hypothesis its own workspace. Researchers can inspect a single branch, trace its sources and see what changed after a review.</p>
+            <p data-i18n="home.system.body">Researchers could trace the sources behind a prediction and see what changed after review.</p>
             <p data-i18n="home.system.auditBody">A read-only assistant could explain a decision from the saved evidence and review history. The original record stays intact.</p>
           </details>
           <a class="action" href="tour.html#system" data-cross-page><span data-i18n="home.system.link">Explore the system design</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
@@ -242,13 +244,13 @@
 
     <section id="experiments" class="dark chapter" aria-labelledby="case-title">
       <div class="wrap">
-        <p class="eyebrow"><span data-i18n="home.case.kicker">Worked example · Public data</span> <span aria-hidden="true">/</span> Discovery Benchmark v01</p>
-        <h2 id="case-title" data-i18n-html="home.case.title">What changed when <em>the separator changed?</em></h2>
-        <p class="lead" data-i18n="home.case.lead">A separator keeps a battery’s electrodes apart. The electrolyte lets ions move between them. If the separator material and the amount of electrolyte change together, which one explains a difference in performance?</p>
+        <p class="eyebrow"><span data-i18n="home.case.kicker">Battery example · Public data</span> <span aria-hidden="true">/</span> Discovery Benchmark v01</p>
+        <h2 id="case-title" data-i18n-html="home.case.title">Does electrolyte volume <em>affect battery capacity?</em></h2>
+        <p class="lead" data-i18n="home.case.lead">A separator keeps the electrodes apart. The electrolyte carries ions between them. Would changing the volume from 60 to 100 µL affect how much charge a cell can deliver?</p>
         <div class="case-study">
           <div>
             <table aria-describedby="case-total case-source">
-              <caption class="sr" data-i18n="home.case.label">Observed combinations</caption>
+              <caption class="sr" data-i18n="home.case.label">Number of cells by separator type and electrolyte volume</caption>
               <thead><tr><th scope="col" data-i18n="home.case.heading">Separator / volume</th><th scope="col">60 µL</th><th scope="col">100 µL</th></tr></thead>
               <tbody>
                 <tr>
@@ -264,45 +266,79 @@
               </tbody>
             </table>
             <div class="case-total">
-              <strong id="case-total" data-i18n="home.case.total">259 cells with an identifier</strong>
+              <strong id="case-total" data-i18n="home.case.total">259 cells in total</strong>
               <a class="action" href="https://zenodo.org/records/20532539"><span data-i18n="home.case.dataset">Open the source dataset</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
             </div>
-            <p id="case-source" class="footnote" data-i18n="home.case.source">Counted from Hunter et al., Discovery Benchmark v01, “Automated cells”, columns Y and AC, for rows with a cell ID.</p>
-            <p class="footnote" data-i18n="home.case.note">The counts come from public records. The curves and agent decisions illustrate a possible investigation. The team has yet to select a pilot experiment.</p>
+            <p id="case-source" class="footnote" data-i18n="home.case.source">We counted cells with an ID using columns Y and AC of the “Automated cells” sheet in Hunter et al., Discovery Benchmark v01.</p>
+            <a class="action" href="tour.html#demo" data-cross-page><span data-i18n="home.case.link">See the example in six steps</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
           </div>
           <div class="case-reading">
-            <h3 data-i18n="home.case.gap">No matched comparison</h3>
-            <p data-i18n="home.case.gapBody">In these records, every Celgard cell uses 60 µL and every glass fibre cell uses 100 µL. This comparison alone cannot isolate the contribution of either factor.</p>
-            <h3 data-i18n="home.case.next">What could an agent do next?</h3>
-            <p data-i18n="home.case.nextBody">Look for comparable records with one factor held constant. If none are available, ask a battery scientist whether a matched comparison is feasible. Leave the effect unresolved until better evidence is available.</p>
-            <a class="action" href="tour.html#demo" data-cross-page><span data-i18n="home.case.link">Follow the six-step example</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+            <h3 data-i18n="home.case.gap">Why can’t we tell from this table?</h3>
+            <p data-i18n="home.case.gapBody">The cells with more electrolyte also used a different separator. A difference in capacity could be due to the electrolyte volume, the separator or both.</p>
+            <h3 data-i18n="home.case.decision">What should the agent look for?</h3>
+            <p data-i18n="home.case.decisionBody">The agent could search other records for cells with Celgard separators and 100 µL of electrolyte. If the other test conditions were similar, we could compare those cells with the 60 µL group in the table.</p>
+            <h3 data-i18n="home.case.next">What if there’s no match?</h3>
+            <p data-i18n="home.case.nextBody">We’d ask the facility team whether it could test cells with Celgard separators and vary only the amount of electrolyte. Until we have that comparison, we can’t say how volume affects capacity.</p>
+            <div class="actions">
+              <a class="action" href="#decision-example"><span data-i18n="home.case.record">Read the decision record</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+              <a class="action" href="#evaluation-plan"><span data-i18n="home.eval.kicker">Evaluation plan</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+            </div>
           </div>
         </div>
+        <article id="memory-example" aria-labelledby="memory-title">
+          <div>
+            <p class="eyebrow" data-i18n="home.memory.kicker">Illustrative lab note</p>
+            <h3 id="memory-title" data-i18n="home.memory.title">Why run the same test twice?</h3>
+            <p data-i18n="home.memory.setup">Two entries in a lab notebook list the same settings. Is one a duplicate, or did the researcher deliberately repeat the test?</p>
+            <blockquote data-i18n="home.memory.note">“We repeated the test with a fresh batch of cells to see if we’d get the same result.”</blockquote>
+          </div>
+          <div>
+            <h4 data-i18n="home.memory.with">If the agent can read the note</h4>
+            <p data-i18n="home.memory.withBody">It should keep both entries and compare the results from the two batches.</p>
+            <h4 data-i18n="home.memory.without">If the note is missing</h4>
+            <p data-i18n="home.memory.withoutBody">It should check the sample IDs and ask the researcher whether the repeat was intentional.</p>
+            <p class="footnote" data-i18n="home.memory.limit">If the sample IDs and measurements already explain the repeat, we can’t tell whether the note helped.</p>
+          </div>
+        </article>
         <details id="evaluation-plan" class="evaluation">
-          <summary><span class="eyebrow" data-i18n="home.eval.kicker">Evaluation plan</span><span data-i18n="home.eval.title">How will we know whether the agent helped?</span></summary>
+          <summary>
+            <span class="eyebrow" data-i18n="home.eval.kicker">Evaluation plan</span>
+            <span data-i18n="home.eval.title">How will we judge each recommendation?</span>
+            <span class="scoring" data-i18n="home.eval.scoring">Experts won’t know which method produced each recommendation. Can the proposed test tell competing explanations apart? If the evidence is incomplete, does the agent recognise what’s missing?</span>
+          </summary>
           <ol>
               <li>
                 <span class="number" aria-hidden="true">01</span>
-                <h4 data-i18n="home.eval.replay">Offline replay</h4>
-                <p data-i18n="home.eval.replayBody">Hide the outcome until the prediction is saved. Check whether the agent recognises when the data cannot answer its question.</p>
+                <h4 data-i18n="home.eval.replay">Can the agent predict a past result?</h4>
+                <p data-i18n="home.eval.replayBody">We’ll hide the result until the agent records its prediction. We’ll also check whether it recognises when the available data can’t answer the question.</p>
               </li>
               <li>
                 <span class="number" aria-hidden="true">02</span>
-                <h4 data-i18n="home.eval.rediscovery">Controlled rediscovery</h4>
-                <p data-i18n="home.eval.rediscoveryBody">Hide a successful route to a known target. Count how often an agent reaches the target within budget, including by a different valid route.</p>
+                <h4 data-i18n="home.eval.rediscovery">Can it reach a known target?</h4>
+                <p data-i18n="home.eval.rediscoveryBody">We’ll give the agent a target and hide the method that worked. We’ll count how often it reaches the target within budget. Any valid method counts.</p>
               </li>
               <li>
                 <span class="number" aria-hidden="true">03</span>
-                <h4 data-i18n="home.eval.trial">Prospective validation · Subject to approval</h4>
-                <p data-i18n="home.eval.trialBody">If the facility approves a study, compare a prediction with a fresh batch. Report invalid runs, cost and expert interventions alongside the outcome.</p>
+                <h4 data-i18n="home.eval.trial">Will a new batch match the prediction?</h4>
+                <p data-i18n="home.eval.trialBody">We’d compare a prediction made in advance with results from a new batch of cells. We’d report costs, invalid runs and any steps where experts intervened.</p>
               </li>
           </ol>
           <div class="comparison">
-            <h3 data-i18n="home.eval.control">What does memory add?</h3>
-            <p data-i18n="home.eval.compare">We plan to hold the model, tools and budget fixed. Group A sees successes. B also sees failures. C adds decision records and corrections. A single agent with the same full record provides a separate baseline.</p>
-            <p data-i18n="home.eval.compareEnd">Comparing C with B tests the value of decision records and corrections together. We plan to reserve entire batches for evaluation and hide method identities from expert reviewers.</p>
+            <h3 data-i18n="home.eval.control">Which records help agents choose a test?</h3>
+            <p data-i18n="home.eval.compare">We’ll use the same model, tools and budget for all three groups. We’ll set aside whole batches of cells for evaluation and also compare the groups with a single agent that can see the full record.</p>
+            <ul>
+              <li data-i18n="home.eval.groupA">Group A sees only successful experiments.</li>
+              <li data-i18n="home.eval.groupB">Group B also sees failed experiments.</li>
+              <li data-i18n="home.eval.groupC">Group C sees the same records as B, plus earlier decisions and corrections.</li>
+            </ul>
+            <p data-i18n="home.eval.compareEnd">Comparing B with A tells us whether failure records help. Comparing C with B tests the combined effect of decisions and corrections. It can’t tell us how much each contributes.</p>
+            <h3 data-i18n="home.eval.rationale">Does it help to know why a test was chosen?</h3>
+            <p data-i18n="home.eval.rationaleBody">In a separate comparison, both groups would see the same sample IDs, measurements and corrections available at the time of each decision. Only one group would see why researchers chose the earlier tests.</p>
           </div>
-          <a class="action" href="tour.html#evaluation" data-cross-page><span data-i18n="home.eval.link">Review the evaluation plan</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
+          <div class="actions">
+            <a class="action" href="tour.html#evaluation" data-cross-page><span data-i18n="home.eval.link">Review the evaluation plan</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
+            <a class="action" href="tour.html#measure" data-cross-page><span data-i18n="home.eval.measure">See how we’ll compare the groups</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
+          </div>
         </details>
       </div>
     </section>
@@ -323,7 +359,7 @@
               <span class="sr" data-i18n="home.team.sun.link">LinkedIn</span>
             </a>
             <p class="role"><span data-i18n="home.team.sun.role">Principal Investigator</span> <span class="role-en" lang="en">Principal Investigator</span></p>
-            <p class="affiliation" data-i18n="home.team.sun.affiliation">The University of Manchester · The University of Melbourne</p>
+            <p class="affiliation"><span data-i18n="home.uni.manchester">The University of Manchester</span><br><span data-i18n="home.uni.melbourne">The University of Melbourne</span></p>
             <p class="focus" data-i18n="home.team.sun.focus">AI agents, long-term memory and evidence-based scientific reasoning.</p>
           </li>
           <li data-member="feng">
@@ -366,10 +402,7 @@
             <p class="focus" data-i18n="home.team.xue.focus">AI agents, causal reasoning and machine learning for medical imaging.</p>
           </li>
         </ul>
-        <div class="affiliations">
-          <p class="eyebrow" data-i18n="home.team.institutions">Team affiliations</p>
-          <p class="footnote" data-i18n="home.team.caption">Roles refer to AAA Lab. Affiliations identify each researcher’s academic home.</p>
-        </div>
+        <p class="affiliations eyebrow" data-i18n="home.team.institutions">Team affiliations</p>
         <ul class="schools" id="institutions" role="list">
           <li>
             <img src="assets/institutions/manchester.gif" width="220" height="99" loading="lazy" decoding="async" alt="">
@@ -412,38 +445,37 @@
         <div class="resource-group">
           <h3 data-i18n="home.resources.trace">What would a decision record contain?</h3>
           <div>
-            <p data-i18n="home.resources.traceBody">The example links a hypothesis to evidence, an alternative action, a short justification and a review outcome. A reconstruction from historical data is labelled separately from a decision recorded during a study.</p>
-            <a class="action" href="#decision-example"><span data-i18n="home.resources.traceLink">View an illustrative record</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+            <p data-i18n="home.resources.traceBody">This example reconstructs a possible decision from public records. It shows what an agent might predict, choose and reconsider.</p>
             <details id="decision-example">
               <summary><span data-i18n="home.sample.title">Decision record · Illustration</span></summary>
               <dl>
                 <div>
                   <dt data-i18n="home.sample.hypothesis">Hypothesis</dt>
-                  <dd data-i18n="home.sample.hypothesisBody">Electrolyte volume may influence performance within a given separator type.</dd>
+                  <dd data-i18n="home.sample.hypothesisBody">Changing the amount of electrolyte may affect the capacity of cells with Celgard separators.</dd>
                 </div>
                 <div>
-                  <dt data-i18n="home.sample.prediction">Prediction to test</dt>
-                  <dd data-i18n="home.sample.predictionBody">If the volume matters under these conditions, comparable cells using the same separator should show a reproducible difference across volumes.</dd>
+                  <dt data-i18n="home.sample.prediction">What to predict</dt>
+                  <dd data-i18n="home.sample.predictionBody">Choose the same test stage for both groups. Before seeing the results, record the expected difference in specific discharge capacity and the threshold for a meaningful change. If the groups aren’t comparable, mark the prediction “Cannot assess”.</dd>
                 </div>
                 <div>
                   <dt data-i18n="home.sample.evidence">Evidence available</dt>
-                  <dd data-i18n="home.sample.evidenceBody">The public workbook contains two paired settings. Neither separator appears at both volumes.</dd>
+                  <dd data-i18n="home.sample.evidenceBody">In the public records, cells with Celgard separators all used 60 µL of electrolyte. Only cells with glass fibre separators used 100 µL.</dd>
                 </div>
                 <div>
                   <dt data-i18n="home.sample.decision">Decision and alternative</dt>
-                  <dd data-i18n="home.sample.decisionBody">Search for matched records first. Requesting a new comparison is an alternative if suitable records cannot be found.</dd>
+                  <dd data-i18n="home.sample.decisionBody">Search other records for cells with Celgard separators and 100 µL of electrolyte tested under similar conditions. If none match, ask the facility team whether it could compare both volumes using Celgard separators.</dd>
                 </div>
                 <div>
                   <dt data-i18n="home.sample.reason">Reason</dt>
-                  <dd data-i18n="home.sample.reasonBody">A matched comparison could reduce uncertainty without committing resources to a new experiment.</dd>
+                  <dd data-i18n="home.sample.reasonBody">If comparable records already exist, we could study the effect of electrolyte volume without running a new experiment.</dd>
                 </div>
                 <div>
                   <dt data-i18n="home.sample.review">Review outcome</dt>
-                  <dd data-i18n="home.sample.reviewBody">Evidence insufficient. No new measurement has been made in this example. The effect remains unresolved.</dd>
+                  <dd data-i18n="home.sample.reviewBody">The records don’t tell us whether electrolyte volume affects capacity.</dd>
                 </div>
                 <div>
                   <dt data-i18n="home.sample.next">Next review</dt>
-                  <dd data-i18n="home.sample.nextBody">Revisit the hypothesis if matched evidence becomes available. Preserve this decision and append the new review.</dd>
+                  <dd data-i18n="home.sample.nextBody">Review the question again when comparable data become available. Keep the original decision and add the new findings to the record.</dd>
                 </div>
               </dl>
             </details>
@@ -452,34 +484,34 @@
         <div class="resource-group">
           <div>
             <h3 data-i18n="home.resources.roadmap">Engineering roadmap</h3>
-            <p class="status" data-i18n="home.resources.status">Planned components</p>
+            <p class="status" data-i18n="home.resources.status">Planned deliverables</p>
           </div>
           <div>
             <dl class="roadmap">
               <div>
                 <dt data-i18n="home.resources.agent">Research agent</dt>
-                <dd data-i18n="home.resources.agentBody">Run an offline investigation and resume a hypothesis branch from a saved checkpoint.</dd>
+                <dd data-i18n="home.resources.agentBody">An offline replay that resumes a hypothesis branch from a saved checkpoint.</dd>
               </div>
               <div>
                 <dt data-i18n="home.resources.memory">Scientific memory</dt>
-                <dd data-i18n="home.resources.memoryBody">Retrieve past attempts with their conditions and flag conclusions that rely on corrected evidence.</dd>
+                <dd data-i18n="home.resources.memoryBody">A comparison showing which claims need review before and after an observation is corrected.</dd>
               </div>
               <div>
                 <dt data-i18n="home.resources.traceTool">Trajectory records</dt>
-                <dd data-i18n="home.resources.traceToolBody">Link a decision to a sample, a measurement, an expert review and the resulting change of plan.</dd>
+                <dd data-i18n="home.resources.traceToolBody">An example file linking a decision to the sample, measurement and expert review behind it.</dd>
               </div>
               <div>
                 <dt data-i18n="home.resources.bench">Evaluation tools</dt>
-                <dd data-i18n="home.resources.benchBody">Compare strategies under the same budget and export task definitions, data splits and scores.</dd>
+                <dd data-i18n="home.resources.benchBody">One reproducible evaluation task with a defined budget and scoring rule.</dd>
               </div>
               <div>
                 <dt data-i18n="home.resources.connect">Laboratory interface</dt>
-                <dd data-i18n="home.resources.connectBody">Route proposed experiments to facility staff for review and return authorised results to the relevant branch.</dd>
+                <dd data-i18n="home.resources.connectBody">A review guide describing how the facility team would assess a proposed experiment and record its decision.</dd>
               </div>
             </dl>
             <details>
               <summary><span data-i18n="home.resources.future">Future collaboration</span></summary>
-              <p data-i18n="home.resources.futureBody">We are exploring how external researchers might submit candidate experiments through their own agents. Each suggestion would need independent checks and facility review before any physical work.</p>
+              <p data-i18n="home.resources.futureBody">We are exploring how external researchers might submit candidate experiments through their own agents.</p>
             </details>
           </div>
         </div>
@@ -510,7 +542,7 @@
   <footer class="dark">
     <div class="wrap">
       <a class="wordmark" href="#overview" aria-label="AAA Lab home" data-i18n-attr="aria-label:home.nav.home"><img src="assets/brand/aaa-lab-on-dark.svg" alt="AAA Lab" width="673" height="104"><img src="assets/brand/aaa-lab-on-light.svg" alt="" width="673" height="104"></a>
-      <p data-i18n="home.footer.text">AAA Lab is a researcher-led collaboration. Project roles and research plans are described by the team.</p>
+      <p data-i18n="home.footer.text">AAA Lab is a researcher-led collaboration.</p>
       <a class="action" href="https://github.com/aaalab-uk/AAA-Lab"><span data-i18n="home.footer.source">Website source</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
       <a class="action" href="#overview"><span data-i18n="home.footer.top">Back to top</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-up"></use></svg></a>
     </div>

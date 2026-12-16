@@ -261,9 +261,6 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
 .reduced-motion .motion-toggle__icon--play { display: block; }
 .reduced-motion .motion-toggle__icon--pause { display: none; }
 .reduced-motion .motion-toggle { color: var(--accent); }
-/* OS asks for reduced motion, reader has not chosen yet: motion stays on,
-   the toggle is a little more noticeable (first visit only, no banner) */
-.motion-hint .motion-toggle { border-color: var(--accent-line); color: var(--accent); }
 .motion-toggle--labelled { padding: 0 var(--space-200); border-color: var(--stroke-2); }
 @media (max-width: 767.98px) { .nav__actions > .motion-toggle { display: none; } }
 .lang-toggle:active { transform: translateY(1px); }
@@ -370,6 +367,14 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
   .nav__link { padding-inline: var(--space-75); }
 }
 @media (min-width: 1360px) { .nav__link { padding-inline: var(--space-100); } }
+html:not(.is-deck) [data-reading-link] { display: none; }
+@media (max-width: 639.98px) {
+  .nav__actions [data-reading-link] { display: none; }
+}
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+  /* The brand also links home. Give reading mode priority in the full nav. */
+  .is-deck .nav__cta { display: none; }
+}
 
 /* Mobile menu: full height panel, staggered link entrance */
 .mobile-menu {
@@ -517,7 +522,6 @@ html.menu-open { overflow: hidden; }
 .panel__text > .section-label,
 .panel__head-stack > .section-label { max-width: none; }
 .panel-title { max-width: var(--measure-heading); }
-.panel__fine { margin-top: var(--space-75); }
 .panel__media { position: relative; min-width: 0; }
 .panel__media > .viz { position: relative; width: 100%; }
 
@@ -925,8 +929,20 @@ html.is-deck body {
   .is-deck .media-col__photo, .is-deck .text-photo { display: none; }
 }
 
-/* #demo: source line under the near full width mount */
-.panel__source { max-width: var(--measure-heading); }
+/* Keep the example controls in view without shrinking the diagram below. */
+.panel__source { max-width: var(--measure-heading); font-size: .8125rem; line-height: 1.45; }
+.demo-controls {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-75) var(--space-100);
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+.demo-controls .btn { min-height: 40px; }
+.demo-controls [aria-disabled="true"] { opacity: 1; color: var(--text-faint); border-color: var(--stroke-2); background: transparent; }
+.demo-controls__hint { grid-column: 1 / -1; text-align: center; }
 
 /* =========================================================================
    Tagline reveal (#rq): words light up in sequence when the panel enters
@@ -1075,7 +1091,6 @@ em.accent .tw.is-lit { color: var(--accent); }
   color: var(--text-muted);
 }
 .chip__dot { flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--mark-faint); }
-.chip__dot--accent { background: var(--accent); }
 
 /* =========================================================================
    Team and profile links
@@ -1168,8 +1183,7 @@ body { transition: opacity var(--dur-fast) var(--ease); }
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
 }
-/* No media query here on purpose: motion is on by default and only the
-   reader's choice (html.reduced-motion) turns it down, so CSS and JS agree. */
+/* The pre-paint script resolves URL, saved and system motion preferences. */
 
 /* =========================================================================
    #evaluation in deck mode: strip + stages must fit 1280 x 720
@@ -1216,11 +1230,11 @@ html:not(.is-deck) .panel-photo {
 }
 .is-deck #system[data-step-last] .chips { opacity: 1; transform: none; }
 .reduced-motion #system .chips { transition: none; }
-/* On short laptop screens keep the final three principles on a single row.
+/* On short laptop screens keep the final principles on a single row.
    Reserve the same space on the earlier steps to avoid shifting the diagram. */
 @media (min-width: 1024px) and (max-height: 700px) {
   .is-deck #system .panel__inner { row-gap: var(--space-100); }
-  .is-deck #system .chips { display: grid; grid-template-columns: .9fr 1fr 1.1fr; transform: none; }
+  .is-deck #system .chips { flex-wrap: nowrap; transform: none; }
   .is-deck #system .chip { font-size: .8125rem; line-height: 1rem; padding: .25rem .75rem; }
 }
 
@@ -1239,7 +1253,6 @@ html:not(.is-deck) .panel-photo {
 }
 @media (max-width: 1023.98px) and (min-width: 768px) {
   .is-deck .panel--wide .panel__head { grid-template-columns: 6fr 4fr; align-items: end; }
-  .is-deck .panel--demo .panel__head { grid-template-columns: 1fr; }
   .is-deck .panel--split .panel__text { gap: var(--space-75); }
   .is-deck .refs-head { display: flex; align-items: center; justify-content: space-between; }
   .is-deck .refs-head .section-label { width: auto; }
@@ -1254,6 +1267,14 @@ html:not(.is-deck) .panel-photo {
     top: 0;
     width: 96px;
   }
+}
+@media (min-width: 768px) {
+  .is-deck .panel--demo .panel__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: var(--space-300);
+  }
+  .demo-controls { justify-self: end; }
 }
 @media (max-height: 680px) {
   .is-deck .panel--hero .panel__inner { padding-top: var(--panel-pad-top); }

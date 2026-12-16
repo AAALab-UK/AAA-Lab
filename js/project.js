@@ -33,8 +33,9 @@ mast.addEventListener('focusout', event => {
 document.addEventListener('click', event => {
   if (!menu.contains(event.target)) setMenu(false);
   // Activating the same fragment twice does not dispatch hashchange.
-  if (event.target.closest('a[href="#decision-example"]')) {
-    document.getElementById('decision-example').open = true;
+  const link = event.target.closest('a[href^="#"]');
+  if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    expandTarget(link.hash);
   }
 });
 
@@ -58,18 +59,34 @@ function queueUpdate() {
   requestAnimationFrame(markSection);
 }
 
-function openFragment() {
-  const target = document.getElementById(location.hash.slice(1));
+function expandTarget(hash) {
+  const target = document.getElementById(hash.slice(1));
   if (target instanceof HTMLDetailsElement) target.open = true;
+}
+
+function openFragment() {
+  expandTarget(location.hash);
   queueUpdate();
 }
 
 // Keep the reader near the same paragraph even when translated blocks reflow.
 language.addEventListener('click', () => {
   const edge = mast.offsetHeight;
-  const anchor = [...document.querySelectorAll('main section, .intro, article, .cycle li, .case-study, .people li, .resource-group, details, dl > div')]
-    .filter(el => el.offsetHeight && el.getBoundingClientRect().top <= edge + 2)
-    .pop() || sections[0];
+  // A detail link can land below the header because it has scroll-margin.
+  // Use its own summary rather than the preceding resource group in that case.
+  const target = document.getElementById(location.hash.slice(1));
+  const box = target?.matches('details[open]') && target.querySelector('summary').getBoundingClientRect();
+  let anchor;
+  if (box && box.bottom > edge && box.top < window.innerHeight) {
+    // Some ways of focusing a sticky header first scroll the page up.
+    // Return the linked summary to its natural fragment offset in that case.
+    if (box.top > edge + 1) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    anchor = target;
+  } else {
+    anchor = [...document.querySelectorAll('main section, .intro, article, .cycle li, .case-study, .people li, .resource-group, details, dl > div')]
+      .filter(el => el.offsetHeight && el.getBoundingClientRect().top <= edge + 2)
+      .pop() || sections[0];
+  }
   translateAt(anchor);
   syncControls();
   queueUpdate();

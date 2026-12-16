@@ -97,17 +97,18 @@ export async function mountAll(deck, scope = document, opts = {}) {
   return Promise.all(roots.map(async (root) => {
     const res = await mountViz(root, { mode: deck.mode, ...opts });
     const panel = root.closest('[data-panel]');
-    if (res) deck.register(panel, res.instance);
-    else if (panel && !root.classList.contains('viz--backdrop')) panel.classList.add('no-viz');
+    if (res) {
+      deck.register(panel, res.instance);
+      if (res.name === 'agent-demo' && deck.mode === 'deck') initDemoControls(deck, panel);
+    } else if (panel && !root.classList.contains('viz--backdrop')) panel.classList.add('no-viz');
     return res;
   }));
 }
 
 /* ------------------------------------------------------------------------
-   Motion toggle (nav and mobile menu). Motion is on by default; the choice
-   is stored as localStorage motion = reduced and applied by reloading, so
-   every module re-inits cleanly in the chosen state. ?rm is dropped from the
-   URL on toggle so the stored choice wins.
+   Motion preference order matches the pre-paint script in tour.html:
+   URL override, explicit reader choice, then system preference. Reload on
+   change so even diagrams with their own animation loops reinitialise.
    ------------------------------------------------------------------------ */
 export function syncMotionToggles() {
   const reduced = isReducedMotion();
@@ -124,17 +125,26 @@ export function syncMotionToggles() {
 export function initMotionToggles() {
   syncMotionToggles();
   onLangChange(syncMotionToggles);
+  const rm = new URLSearchParams(location.search).get('rm');
+  if (rm !== '1' && rm !== '0') {
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => {
+      if (matches === isReducedMotion()) return;
+      try {
+        const choice = localStorage.getItem('motion');
+        if (choice === 'full' || choice === 'reduced') return;
+      } catch (e) { /* storage blocked: honour the system setting */ }
+      location.reload();
+    });
+  }
   document.querySelectorAll('[data-motion-toggle]').forEach((b) => b.addEventListener('click', () => {
     const next = isReducedMotion() ? 'full' : 'reduced';
-    try {
-      if (next === 'reduced') localStorage.setItem('motion', 'reduced');
-      else localStorage.setItem('motion', 'full'); // explicit choice: also ends the first visit hint
-    } catch (e) { /* storage blocked: fall back to the URL */ }
     const url = new URL(location.href);
-    url.searchParams.delete('rm');
-    let stored = null;
-    try { stored = localStorage.getItem('motion'); } catch (e) { /* ignore */ }
-    if (stored === null) url.searchParams.set('rm', next === 'reduced' ? '1' : '0');
+    try {
+      localStorage.setItem('motion', next);
+      url.searchParams.delete('rm');
+    } catch (e) {
+      url.searchParams.set('rm', next === 'reduced' ? '1' : '0');
+    }
     // Same URL (hash included) would only be a fragment navigation: reload
     if (url.href === location.href) location.reload(); else location.replace(url.href);
   }));
@@ -297,9 +307,24 @@ export function initNav() {
     onLangChange(setMenuLabel);
   }
 
+  // Use the actual panel rather than its nav group (e.g. #measure belongs
+  // to Evaluation). Keep a real URL for opening in a new tab or copying.
+  const readingLinks = document.querySelectorAll('[data-reading-link]');
+  readingLinks.forEach(link => link.addEventListener('click', () => closeMenu()));
+  function updateReadingLinks() {
+    const url = new URL(location.href);
+    url.searchParams.set('mode', 'flow');
+    url.searchParams.set('lang', getLang());
+    url.hash = deckRef.panel.id;
+    readingLinks.forEach(link => { link.href = url.href; });
+  }
+  onLangChange(updateReadingLinks);
+  updateReadingLinks();
+
   // Current section in the nav follows the deck
   const links = [...document.querySelectorAll('[data-nav-link]')];
   window.addEventListener('deck:change', (e) => {
+    updateReadingLinks();
     const panel = document.getElementById(e.detail.panel);
     const group = panel?.dataset.navGroup;
     links.forEach((a) => {
@@ -307,6 +332,34 @@ export function initNav() {
       else a.removeAttribute('aria-current');
     });
   });
+}
+
+// The case controls move within the diagram only. Leave the focused button
+// in the tab order at either end; the diagram announces the new caption.
+export function initDemoControls(deck, panel) {
+  const controls = panel?.querySelector('[data-demo-controls]');
+  if (!controls) return;
+  const prev = controls.querySelector('[data-demo-prev]');
+  const next = controls.querySelector('[data-demo-next]');
+  const status = controls.querySelector('[data-demo-status]');
+  function update() {
+    if (deck.panel.el !== panel) return;
+    const { step, panel: { steps } } = deck;
+    prev.setAttribute('aria-disabled', String(step === 0));
+    next.setAttribute('aria-disabled', String(step === steps - 1));
+    status.textContent = `${step + 1} / ${steps}`;
+    controls.hidden = false;
+  }
+  function move(delta) {
+    const target = deck.step + delta;
+    if (deck.panel.el === panel && target >= 0 && target < deck.panel.steps) {
+      deck.goTo(panel, target, { source: 'control' });
+    }
+  }
+  prev.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  window.addEventListener('deck:change', update);
+  update();
 }
 
 // In page links (#id) go through the deck: panel jump in deck mode, scroll in flow mode

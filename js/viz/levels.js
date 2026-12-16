@@ -3,8 +3,7 @@
 // stage with a small looping SVG vignette and its caption; completed levels
 // stay lit, levels above are dim. On the last step a bracket marks L1 to L3
 // as context and L4 as the project focus.
-// The closing line and the fine print live in the panel's text column
-// (index.html), so they are not repeated here.
+// The closing line lives in the panel's text column in tour.html.
 
 const STRINGS = {
   en: {
