@@ -147,6 +147,7 @@
             <a class="action" href="#team"><span data-i18n="home.hero.teamLink">Meet the team</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
           </div>
         </div>
+        <div class="photo-frame photo--hero" data-enter><img class="photo" src="assets/img/overview-hero.webp" width="2400" height="1350" fetchpriority="high" alt="Illustration: the parts of a coin cell separated in mid air, the white separator disc in the middle" data-i18n-attr="alt:home.img.hero" onerror="this.remove()"></div>
       </div>
     </section>
 
@@ -165,6 +166,7 @@
           <h3 data-i18n="home.intro.status">How we’ll assess AI agents</h3>
           <p data-i18n="home.intro.detail">We’re designing a study using records from past battery experiments. Each agent will see only the data available at the time. We’ll ask it to recommend the next experiment and explain why.</p>
         </div>
+        <div class="photo-frame photo--groups" data-enter><img class="photo" src="assets/img/overview-groups.webp" width="2100" height="616" loading="lazy" decoding="async" alt="Illustration: two groups of coin cells, one lit amber and one teal, with an empty gap between them" data-i18n-attr="alt:home.img.groups" onerror="this.remove()"></div>
       </div>
     </section>
 
@@ -270,6 +272,7 @@
           </details>
           <a class="action tour-call" href="./#system" data-cross-page><span class="tour-call-tag" data-i18n="home.nav.tour">Guided tour</span><span data-i18n="home.system.link">Explore the system design</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
         </div>
+        <div class="photo-frame photo--branch" data-enter><img class="photo" src="assets/img/overview-branch.webp" width="1200" height="1200" loading="lazy" decoding="async" alt="Illustration: a steel tube that splits into three branches, a magnifying glass over the middle one" data-i18n-attr="alt:home.img.branch" onerror="this.remove()"></div>
       </div>
     </section>
 
@@ -311,6 +314,7 @@
     <!-- 07 Battery example: reading the table -->
     <section id="case-reading" class="panel p-reading" data-panel data-nav-group="experiments" data-name-key="home.rail.reading">
       <div class="wrap">
+        <div class="photo-frame photo--drop" data-enter><img class="photo" src="assets/img/overview-drop.webp" width="2100" height="700" loading="lazy" decoding="async" alt="Illustration: a drop of liquid falling onto a white separator disc, beside a dry one" data-i18n-attr="alt:home.img.drop" onerror="this.remove()"></div>
         <div class="case-reading">
           <div data-enter>
             <h3 data-panel-title data-i18n="home.case.gap">Why can’t we tell from this table?</h3>
@@ -341,12 +345,15 @@
           <p data-i18n="home.memory.setup">Two entries in a lab notebook list the same settings. Is one a duplicate, or did the researcher deliberately repeat the test?</p>
           <blockquote data-i18n="home.memory.note">“We repeated the test with a fresh batch of cells to see if we’d get the same result.”</blockquote>
         </div>
-        <div data-enter>
-          <h4 data-i18n="home.memory.with">If the agent can read the note</h4>
-          <p data-i18n="home.memory.withBody">It should keep both entries and compare the results from the two batches.</p>
-          <h4 data-i18n="home.memory.without">If the note is missing</h4>
-          <p data-i18n="home.memory.withoutBody">It should check the sample IDs and ask the researcher whether the repeat was intentional.</p>
-          <p class="footnote" data-i18n="home.memory.limit">If the sample IDs and measurements already explain the repeat, we can’t tell whether the note helped.</p>
+        <div class="note-side">
+          <div data-enter>
+            <h4 data-i18n="home.memory.with">If the agent can read the note</h4>
+            <p data-i18n="home.memory.withBody">It should keep both entries and compare the results from the two batches.</p>
+            <h4 data-i18n="home.memory.without">If the note is missing</h4>
+            <p data-i18n="home.memory.withoutBody">It should check the sample IDs and ask the researcher whether the repeat was intentional.</p>
+            <p class="footnote" data-i18n="home.memory.limit">If the sample IDs and measurements already explain the repeat, we can’t tell whether the note helped.</p>
+          </div>
+          <div class="photo-frame photo--note" data-enter><img class="photo" src="assets/img/overview-note.webp" width="1200" height="800" loading="lazy" decoding="async" alt="Illustration: two identical coin cells in glass dishes, one with a blank paper tag" data-i18n-attr="alt:home.img.note" onerror="this.remove()"></div>
         </div>
       </div>
     </article>
@@ -521,6 +528,7 @@
             <p data-i18n="home.resources.dataBody">Hunter et al. released these battery records on Zenodo. We use them to illustrate a question about experimental design.</p>
           </div>
         </div>
+        <div class="photo-frame photo--archive" data-enter><img class="photo" src="assets/img/overview-archive.webp" width="1200" height="1200" loading="lazy" decoding="async" alt="Illustration: a steel drawer cabinet with one drawer open, holding rows of coin cells" data-i18n-attr="alt:home.img.archive" onerror="this.remove()"></div>
       </div>
     </section>
 
@@ -571,9 +579,12 @@
     <section id="roadmap" class="panel p-roadmap dense" data-panel data-nav-group="resources" data-name-key="home.resources.roadmap">
       <div class="wrap">
         <div class="resource-group">
-          <div data-enter>
-            <h3 data-panel-title data-i18n="home.resources.roadmap">Engineering roadmap</h3>
-            <p class="status" data-i18n="home.resources.status">Planned deliverables</p>
+          <div class="roadmap-side">
+            <div data-enter>
+              <h3 data-panel-title data-i18n="home.resources.roadmap">Engineering roadmap</h3>
+              <p class="status" data-i18n="home.resources.status">Planned deliverables</p>
+            </div>
+            <div class="photo-frame photo--parts" data-enter><img class="photo" src="assets/img/overview-parts.webp" width="1650" height="550" loading="lazy" decoding="async" alt="Illustration: machined parts laid out in a row, ready to assemble" data-i18n-attr="alt:home.img.parts" onerror="this.remove()"></div>
           </div>
           <div data-enter>
             <dl class="roadmap">

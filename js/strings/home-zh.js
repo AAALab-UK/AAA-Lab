@@ -213,5 +213,12 @@ export default {
   "home.system.return": "依据复核后的证据，重新审视假设。",
   "home.case.heading": "隔膜 / 用量",
   "home.rail.reading": "解读表格",
-  "home.rail.groups": "分组比较"
+  "home.rail.groups": "分组比较",
+  "home.img.hero": "示意图：悬在半空、逐层分开的扣式电池部件，中间是白色隔膜片",
+  "home.img.groups": "示意图：两组扣式电池，一组映着琥珀色的光，一组映着青色的光，中间留有空隙",
+  "home.img.branch": "示意图：一根分成三支的钢管，放大镜对着中间一支",
+  "home.img.drop": "示意图：一滴液体落在白色隔膜片上，旁边是一片干燥的隔膜片",
+  "home.img.note": "示意图：两个玻璃皿里各放着一枚相同的扣式电池，其中一个系着空白纸签",
+  "home.img.archive": "示意图：一个钢制抽屉柜，拉开的一层里排放着扣式电池",
+  "home.img.parts": "示意图：排成一行、等待组装的机加工零件"
 };

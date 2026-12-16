@@ -2,7 +2,9 @@
 // run=tour checks the research tour at the root (index.html); run=home checks
 // the lab overview (overview.html): a paged deck at deck sizes (one panel per
 // screen, the tour's engine and rail), the scrolling page below the threshold,
-// with ?mode=flow and with scripts disabled.
+// with ?mode=flow and with scripts disabled. Its seven photographs are checked
+// in every mode (markup, size, no dimming) and, in the deck, pixel by pixel:
+// no lit pixel within 24px of any text, link or button.
 const run = new URLSearchParams(location.search).get('run');
 const home = run === 'home';
 const preview = document.querySelector('#preview');
@@ -23,12 +25,18 @@ const profiles = [
   'https://github.com/YuyangXueEd',
 ];
 const sizes = [[360, 800], [390, 844], [640, 360], [768, 560], [1024, 640], [1024, 768], [1280, 720], [1363, 936], [1440, 900]];
-// The overview is also checked on the two large windows its panels must fit
-const homeSizes = [...sizes, [1920, 1080], [2133, 1012]];
+// The overview is also checked on the two large windows its panels must fit,
+// and on a wide, short one, where its first photograph comes nearest the header
+const homeSizes = [...sizes, [1280, 640], [1920, 1080], [2133, 1012]];
 // The overview's panels, in order. In the deck each one is a screen.
 const overviewPanels = ['overview', 'case-preview', 'research', 'framework', 'branch-audit', 'experiments',
   'case-reading', 'memory-example', 'evaluation-plan', 'evaluation-groups', 'team', 'institutions',
   'resources', 'decision-example', 'roadmap', 'related-research'];
+// The panels that carry a photograph (brief 4b), in order
+const photoPanels = ['overview', 'case-preview', 'branch-audit', 'case-reading', 'memory-example', 'resources', 'roadmap'];
+const pageColour = [9, 20, 25];
+const litLevel = 40;   // a pixel is lit when a channel exceeds this once the edge mask is applied
+const clearance = 24;  // px between a lit pixel and any text, link or button
 // The mode a window should get: the tour's rule (js/deck.js decideMode)
 function expectsDeck(w, staticOnly) {
   if (staticOnly) return false;
@@ -36,6 +44,12 @@ function expectsDeck(w, staticOnly) {
   return forced === 'deck' || (forced !== 'flow' && w.innerWidth >= 1024 && w.innerHeight >= 640);
 }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Wait for something the page does on its next frame. A window that is not
+// on screen gets about one frame a second, so a fixed short wait can miss it.
+const until = async (ready, limit = 1500) => {
+  const stop = performance.now() + limit;
+  while (!ready() && performance.now() < stop) await wait(25);
+};
 const all = (root, selector) => [...root.querySelectorAll(selector)];
 
 async function loadFrame(width, height, lang, staticOnly, forced) {
@@ -221,6 +235,7 @@ async function checkLanguageSwitch(w, doc, lang, check) {
   }
   await doc.fonts.ready;
   await wait(75);
+  await until(() => doc.querySelector('.nav-link[aria-current]')?.hash === '#team');
   const next = lang === 'zh' ? 'en' : 'zh';
   check(doc.documentElement.lang.startsWith(next), 'Language switch failed');
   const delta = Math.round(team.getBoundingClientRect().top - before);
@@ -317,7 +332,9 @@ function checkOverviewPanel(w, panel, state, check) {
     if (r.top < box.top - 1 || r.bottom > box.bottom + 1 || r.bottom > w.innerHeight + 1) {
       check(false, label + ' y=' + Math.round(r.top) + '…' + Math.round(r.bottom));
     }
-    if (r.right > now.left && r.left < now.right && r.bottom > now.top && r.top < now.bottom) {
+    // A photograph's box may pass under the rail name where the picture is
+    // dark: checkOverviewPhotos tests its lit pixels instead
+    if (!el.matches('.photo') && r.right > now.left && r.left < now.right && r.bottom > now.top && r.top < now.bottom) {
       check(false, label + ' under the rail name');
     }
   }
@@ -439,6 +456,152 @@ async function checkOverviewDeck(w, doc, lang, check) {
     else w.localStorage.setItem('lang', stored);
   }
   return 'Deck · ' + deck.panels.length + ' panels · ' + states + ' states' + (fits ? '' : ' · forced below the threshold, fit not required');
+}
+
+// The lit pixels of a photograph as the reader sees them: the file drawn in
+// the picture's box, faded by the edge mask (--fade-l/t/r/b in project.css)
+// over the page colour.
+function litPixels(w, image) {
+  const box = image.getBoundingClientRect();
+  const width = Math.round(box.width), height = Math.round(box.height);
+  const canvas = w.document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(image, 0, 0, width, height);
+  const data = context.getImageData(0, 0, width, height).data;
+  const style = w.getComputedStyle(image);
+  const fade = side => parseFloat(style.getPropertyValue('--fade-' + side)) / 100 || 0;
+  const ramp = (u, a, b) => Math.min(a > 0 ? Math.min(1, u / a) : 1, b > 0 ? Math.min(1, (1 - u) / b) : 1);
+  const lit = new Uint8Array(width * height);
+  let count = 0;
+  for (let y = 0; y < height; y++) {
+    const alphaY = ramp((y + 0.5) / height, fade('t'), fade('b'));
+    for (let x = 0; x < width; x++) {
+      const alpha = alphaY * ramp((x + 0.5) / width, fade('l'), fade('r'));
+      const i = (y * width + x) * 4;
+      let top = 0;
+      for (let k = 0; k < 3; k++) top = Math.max(top, pageColour[k] + (data[i + k] - pageColour[k]) * alpha);
+      if (top > litLevel) { lit[y * width + x] = 1; count++; }
+    }
+  }
+  return { box, width, height, lit, count };
+}
+
+// Every piece of visible text and every control of a panel and the header
+function textBoxes(w, roots) {
+  const boxes = [];
+  for (const root of roots) {
+    const walker = w.document.createTreeWalker(root, w.NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const el = node.parentElement;
+      if (!node.nodeValue.trim() || !el || el.closest('.sr, .skip, [hidden], svg')) continue;
+      const style = w.getComputedStyle(el);
+      if (style.visibility === 'hidden' || style.display === 'none') continue;
+      if (el.closest('details:not([open])') && !el.closest('summary')) continue;
+      const range = w.document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) if (r.width && r.height) boxes.push({ r, what: node.nodeValue.trim().slice(0, 28) });
+    }
+    for (const el of all(root, 'a, button, summary')) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height && w.getComputedStyle(el).visibility !== 'hidden') boxes.push({ r, what: el.textContent.trim().slice(0, 28) });
+    }
+  }
+  return boxes;
+}
+
+// Distance from the nearest lit pixel to the nearest box (looks 60px around each box)
+function nearestLit(map, boxes) {
+  const reach = 60;
+  let best = { distance: Infinity, what: '' };
+  for (const { r, what } of boxes) {
+    const x0 = Math.max(0, Math.floor(r.left - reach - map.box.left)), x1 = Math.min(map.width - 1, Math.ceil(r.right + reach - map.box.left));
+    const y0 = Math.max(0, Math.floor(r.top - reach - map.box.top)), y1 = Math.min(map.height - 1, Math.ceil(r.bottom + reach - map.box.top));
+    for (let y = y0; y <= y1; y++) {
+      const py = map.box.top + y + 0.5;
+      const dy = py < r.top ? r.top - py : py > r.bottom ? py - r.bottom : 0;
+      if (dy >= best.distance) continue;
+      for (let x = x0; x <= x1; x++) {
+        if (!map.lit[y * map.width + x]) continue;
+        const px = map.box.left + x + 0.5;
+        const dx = px < r.left ? r.left - px : px > r.right ? px - r.right : 0;
+        const distance = Math.hypot(dx, dy);
+        if (distance < best.distance) best = { distance, what };
+      }
+    }
+  }
+  return best;
+}
+
+// The overview's photographs. Everywhere: seven of them, described in the
+// page's language as illustrations, with the file's proportions, never dimmed.
+// Scrolling page: a block no taller than half the window. Deck at a fitting
+// size: the picture is large enough to read, no lit pixel lies within 24px of
+// any text or control or under the rail name, and a panel whose file is
+// missing still fits.
+async function checkOverviewPhotos(w, doc, lang, staticOnly, check) {
+  const images = all(doc, '.photo-frame > img.photo');
+  check(images.map(image => image.closest('[data-panel]')?.id).join() === photoPanels.join(),
+    'Photographs on ' + images.map(image => image.closest('[data-panel]')?.id).join());
+  const deck = expectsDeck(w, staticOnly) ? w.deck : null;
+  const fits = deck && w.innerWidth >= 1024 && w.innerHeight >= 640;
+  // The language the page is in now (the scrolling page's checks leave it translated)
+  const prefix = doc.documentElement.lang.startsWith('zh') ? '示意图：' : 'Illustration: ';
+  let shown = 0;
+  for (const [i, image] of images.entries()) {
+    const frame = image.parentElement, panel = image.closest('[data-panel]');
+    const label = '#' + panel.id + ' photograph';
+    check(image.alt.startsWith(prefix) && image.alt.length > prefix.length + 8, label + ' alt: ' + image.alt);
+    check(image.getAttribute('onerror') === 'this.remove()', label + ' has no fallback for a missing file');
+    // project.js makes a photograph eager when it releases it in the deck
+    if (!deck) check(i ? image.loading === 'lazy' && image.decoding === 'async' : image.loading !== 'lazy', label + ' loading: ' + image.loading);
+    if (deck) {
+      deck.goTo(panel.id, 0, { immediate: true });
+      deck.settleTransitions();
+      for (const item of all(panel, 'details')) item.open = true;
+    }
+    image.loading = 'eager';
+    try {
+      await image.decode();
+    } catch {
+      check(false, 'Cannot decode ' + image.src);
+      continue;
+    }
+    const ratio = image.naturalWidth / image.naturalHeight;
+    check(Math.abs(image.getAttribute('width') / image.getAttribute('height') / ratio - 1) < 0.01, label + ' width and height do not match the file');
+    const style = w.getComputedStyle(image), box = image.getBoundingClientRect();
+    check(box.width > 0 && box.height > 0, label + ' is not shown');
+    check(style.filter === 'none' && w.getComputedStyle(frame).filter === 'none' && style.mixBlendMode === 'normal', label + ' is filtered');
+    if (deck || staticOnly) check(style.opacity === '1' && w.getComputedStyle(frame).opacity === '1', label + ' is dimmed');
+    if (style.objectFit === 'contain') check(Math.abs(box.width / box.height / ratio - 1) < 0.02, label + ' is distorted');
+    if (!deck) {
+      check(box.height <= w.innerHeight * 0.5, label + ' is ' + Math.round(box.height) + 'px high in a ' + w.innerHeight + 'px window');
+      check(box.left >= -1 && box.right <= doc.documentElement.clientWidth + 1, label + ' leaves the page: ' + Math.round(box.left) + '…' + Math.round(box.right));
+    } else if (fits) {
+      const share = 100 * box.width * box.height / (w.innerWidth * w.innerHeight);
+      check(share >= 5, label + ' covers only ' + share.toFixed(1) + '% of the window');
+      const map = litPixels(w, image);
+      check(map.count > 0, label + ' has no lit pixel');
+      const near = nearestLit(map, textBoxes(w, [panel, doc.querySelector('.mast')]));
+      check(near.distance >= clearance, label + ' is lit ' + near.distance.toFixed(1) + 'px from "' + near.what + '"');
+      const name = nearestLit(map, [{ r: doc.querySelector('.rail__now').getBoundingClientRect(), what: 'rail name' }]);
+      check(name.distance > 0, label + ' is lit under the rail name');
+    }
+    if (deck) for (const item of all(panel, 'details')) item.open = item.hasAttribute('data-own-panel');
+    shown++;
+  }
+  if (fits) {
+    // A missing file: onerror removes the <img>, the frame leaves the layout
+    for (const image of images) {
+      const frame = image.parentElement, panel = image.closest('[data-panel]');
+      image.remove();
+      deck.goTo(panel.id, 0, { immediate: true });
+      check(w.getComputedStyle(frame).display === 'none', 'Empty photograph frame still laid out on #' + panel.id);
+      checkOverviewPanel(w, panel, 'photograph missing', check);
+    }
+  }
+  return shown + ' photographs';
 }
 
 // Homepage bookmarks: the tour forwards every overview-only id. The list in
@@ -569,6 +732,7 @@ async function batch() {
         }
       }
       if (!home && !staticOnly) detail = await checkTour(w, doc, check);
+      if (home) detail += ' · ' + await checkOverviewPhotos(w, doc, lang, staticOnly, check);
     } catch (error) {
       errors.add(error.message);
     } finally {

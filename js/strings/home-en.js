@@ -213,5 +213,12 @@ export default {
   "home.system.return": "Use the reviewed evidence to revisit the hypotheses.",
   "home.case.heading": "Separator / volume",
   "home.rail.reading": "Reading the table",
-  "home.rail.groups": "Comparison groups"
+  "home.rail.groups": "Comparison groups",
+  "home.img.hero": "Illustration: the parts of a coin cell separated in mid air, the white separator disc in the middle",
+  "home.img.groups": "Illustration: two groups of coin cells, one lit amber and one teal, with an empty gap between them",
+  "home.img.branch": "Illustration: a steel tube that splits into three branches, a magnifying glass over the middle one",
+  "home.img.drop": "Illustration: a drop of liquid falling onto a white separator disc, beside a dry one",
+  "home.img.note": "Illustration: two identical coin cells in glass dishes, one with a blank paper tag",
+  "home.img.archive": "Illustration: a steel drawer cabinet with one drawer open, holding rows of coin cells",
+  "home.img.parts": "Illustration: machined parts laid out in a row, ready to assemble"
 };

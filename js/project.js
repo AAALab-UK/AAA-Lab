@@ -129,6 +129,35 @@ function reserveDisclosures() {
   for (const item of all) item.style.minHeight = tallest.get(item.dataset.reserve || item) + 'px';
 }
 
+/* Photographs in the deck: every panel lies inside the window, so the
+   browser's own lazy loading would fetch all of them with the page.
+   project.css holds a lazy photograph back until its frame is armed: the
+   current panel's at once, the others one at a time after the page has
+   loaded, nearest panels first, so each is ready before the reader arrives. */
+function armPhoto(frame) {
+  if (!frame || frame.classList.contains('is-armed')) return null;
+  frame.classList.add('is-armed');
+  const image = frame.querySelector('img');
+  if (image) image.loading = 'eager';
+  return image;
+}
+function armCurrentPhoto() {
+  document.querySelectorAll('[data-panel].is-active .photo-frame').forEach(armPhoto);
+}
+function releasePhotos() {
+  const panels = [...document.querySelectorAll('[data-panel]')];
+  const distance = frame => Math.abs(panels.indexOf(frame.closest('[data-panel]')) - deck.index);
+  const next = () => {
+    const waiting = [...document.querySelectorAll('.photo-frame:not(.is-armed)')].sort((a, b) => distance(a) - distance(b));
+    if (!waiting.length) return;
+    const image = armPhoto(waiting[0]);
+    if (!image || image.complete) { next(); return; }
+    image.addEventListener('load', next, { once: true });
+    image.addEventListener('error', next, { once: true });
+  };
+  next();
+}
+
 function bootDeck() {
   deck = createDeck({ mode: 'deck', forcedMode: forced, reducedMotion, t });
   window.deck = deck;
@@ -142,6 +171,7 @@ function bootDeck() {
   window.addEventListener('deck:change', event => {
     const group = document.getElementById(event.detail.panel)?.dataset.navGroup;
     markLink(links.findIndex(link => link.hash === '#' + group));
+    armCurrentPhoto();
   });
   onLangChange(() => {
     deck.refreshLabels();
@@ -152,6 +182,9 @@ function bootDeck() {
   const target = location.hash;
   deck.start();
   expandTarget(target);
+  armCurrentPhoto();
+  if (document.readyState === 'complete') releasePhotos();
+  else window.addEventListener('load', releasePhotos, { once: true });
   window.addEventListener('hashchange', event => {
     const hash = new URL(event.newURL).hash;
     expandTarget(hash);
