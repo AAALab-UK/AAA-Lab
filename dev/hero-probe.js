@@ -1,4 +1,4 @@
-// Dev only: measures the hero composition on tour.html#top.
+// Dev only: measures the hero composition on the tour (index.html#top).
 // Usage in the console: await import('./dev/hero-probe.js').then(m => m.probe())
 // The photograph is sampled from a canvas copy of the image, mapped through
 // object-fit: cover and the computed object-position, and multiplied by the
@@ -117,6 +117,7 @@ export async function probe(threshold = 0.25) {
     areaPct: Math.round(visArea / (VW * VH) * 1000) / 10,
     halfPct: Math.round(halfArea / (VW * VH) * 1000) / 10,
     h1Lines: tops.size,
+    actionRows: new Set([...panel.querySelectorAll('.hero__actions > *')].map((el) => Math.round(el.getBoundingClientRect().top))).size,
     clearance: clearance === Infinity ? null : Math.round(clearance), worst,
     gripperInCrop: inCrop, gripperVisiblePct: gN ? Math.round(gHalf / gN * 100) : 0,
     gripper: `${Math.round(gx0)},${Math.round(gy0)}-${Math.round(gx1)},${Math.round(gy1)}`,
@@ -124,4 +125,4 @@ export async function probe(threshold = 0.25) {
     objectPosition: getComputedStyle(img).objectPosition,
   };
 }
-export const line = (r) => [r.vw + 'x' + r.vh, r.lang, 'box', r.box, 'area', r.areaPct + '%', '(half ' + r.halfPct + '%)', 'h1', r.h1Lines, 'clr', r.clearance, r.worst, 'grip', r.gripperInCrop, r.gripperVisiblePct + '%', 'lbl', r.labelHits, r.labelGap, r.objectPosition].join(' ');
+export const line = (r) => [r.vw + 'x' + r.vh, r.lang, 'box', r.box, 'area', r.areaPct + '%', '(half ' + r.halfPct + '%)', 'h1', r.h1Lines, 'rows', r.actionRows, 'clr', r.clearance, r.worst, 'grip', r.gripperInCrop, r.gripperVisiblePct + '%', 'lbl', r.labelHits, r.labelGap, r.objectPosition].join(' ');

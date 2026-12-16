@@ -58,24 +58,33 @@
   --danger: #FF6A55;
   --flag: #F5B860;
 
-  --bg: #000000;
-  --surface-1: #131209;
-  --surface-2: #181818;
-  --surface-3: #1F1F1F;
-  --stroke-1: #272727;
-  --stroke-2: #313131;
+  /* One dark surface for both pages: the deep teal night of the AAA Lab
+     brand. overview.html (css/project.css --night) uses the same --bg. */
+  --bg: #091419;
+  --surface-1: #0b1d25;
+  --surface-2: #122831;
+  --surface-3: #193039;
+  --stroke-1: #2d3c43;
+  --stroke-2: #40515a;
 
-  --text: #F4F2EC;
-  --text-muted: #9B9B9B;
-  --text-faint: #888888;  /* 5.92:1 on --bg, 4.65:1 on --surface-3: the floor for real text */
-  --mark-faint: #6B6B6B;  /* non-text marks only (dots, rail ticks) */
+  --text: #F4F2EC;        /* 16.7:1 on --bg */
+  --text-muted: #b7c2c4;  /* 10.2:1 on --bg, 7.6:1 on --surface-3 */
+  --text-faint: #98aaae;  /* 7.7:1 on --bg, 5.7:1 on --surface-3: the floor for real text */
+  --mark-faint: #6B6B6B;  /* non-text marks only (dots, rail ticks), 3.5:1 on --bg */
+  --mark-rest: var(--mark-faint);  /* rail tick not yet visited: 3.5:1 on --bg */
+  --mark-past: var(--text-faint);  /* rail tick already visited: 7.7:1 on --bg */
+  --heading-from: #FFFFFF; /* hero heading gradient, left */
+  --heading-to: #9B9B9B;   /* hero heading gradient, right (6.7:1 on --bg) */
 
   /* Derived (alpha versions of the tokens above, for overlays and states) */
   --text-dim: rgb(244 242 236 / 0.3);      /* tagline reveal resting tone */
   --accent-soft: rgb(245 184 96 / 0.14);   /* accent tint for chips, hovers */
   --accent-line: rgb(245 184 96 / 0.4);    /* accent hairlines */
-  --bg-translucent: rgb(0 0 0 / 0.6);      /* floating nav */
-  --bg-veil: rgb(0 0 0 / 0.92);            /* mobile menu panel */
+  --accent-dim: rgb(245 184 96 / 0.3);     /* rq words before they light up */
+  --bg-translucent: rgb(9 20 25 / 0.87);   /* floating nav (--bg at 87%) */
+  --bg-veil: rgb(9 20 25 / 0.97);          /* mobile menu panel (--bg at 97%) */
+  --bg-backing: rgb(9 20 25 / 0.95);       /* rail label, step and ticks: holds text 4.5:1 and marks 3:1 over pure white or black; invisible on the plain page */
+  --shade: rgb(0 0 0 / 0.18);              /* loading skeleton on a filled button */
   --focus-ring: var(--accent);
 
   /* ---------- Font families ---------- */

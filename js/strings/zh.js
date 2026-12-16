@@ -1,4 +1,4 @@
-// AAA Lab · Research tour · zh · tour.html
+// AAA Lab · Research tour · zh · index.html
 export default {
   'meta.title': 'AAA Lab 研究导览 · 电池实验中的科研智能体',
   'meta.description': '跟随 AAA Lab 的研究导览，了解科研智能体如何比较假设、借鉴电池实验经验，并判断下一步需要什么证据。',
@@ -26,6 +26,8 @@ export default {
   'nav.menuOpen': '打开菜单',
   'nav.menuClose': '关闭菜单',
   'nav.reading': '连续阅读',
+  'nav.overview': '团队与资源',
+  'a11y.leaves': '（打开项目概览页面）',
   'demo.prev': '上一步',
   'demo.next': '下一步',
   'demo.hint': '也可滚动或按 ↑ ↓ 逐步查看。',
@@ -150,9 +152,10 @@ export default {
 
   // New keys for the project navigation, team cards and interactive example.
   'cta.home': '项目概览',
-  'cta.start': '开始导览',
+  'cta.research': '了解研究方向',  // hero primary, starts the tour (owner's homepage wording)
+  'cta.example': '查看电池案例',
   'cta.demo': '查看案例',
-  'cta.team': '了解团队',
+  'cta.team': '研究团队',
   'cta.resources': '浏览研究资源',
   'cta.profile': '访问个人主页',
   'collab.r1.name': 'Jingyu Sun',

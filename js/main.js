@@ -1,4 +1,4 @@
-// main.js: boot for tour.html
+// main.js: boot for the research tour (index.html)
 // Deck controller, navigation, language toggle, foundation panels (#rq,
 // #evaluation) and the viz loader (brief section 6).
 //
@@ -106,36 +106,26 @@ export async function mountAll(deck, scope = document, opts = {}) {
 }
 
 /* ------------------------------------------------------------------------
-   Motion preference order matches the pre-paint script in tour.html:
-   URL override, explicit reader choice, then system preference. Reload on
-   change so even diagrams with their own animation loops reinitialise.
+   Motion is on by default, matching the pre-paint script in index.html:
+   ?rm=1 or a stored "reduced" choice turns it down, ?rm=0 clears the stored
+   choice. The system setting only adds html.motion-hint (the toggle is
+   outlined); it never turns animation off and its changes are not followed.
+   The toggle keeps one label, "Reduce motion", and aria-pressed carries the
+   state (pressed = reduced). Reload on change so even diagrams with their
+   own animation loops reinitialise.
    ------------------------------------------------------------------------ */
 export function syncMotionToggles() {
   const reduced = isReducedMotion();
-  const key = reduced ? 'motion.play' : 'motion.reduce';
   document.querySelectorAll('[data-motion-toggle]').forEach((b) => {
     b.setAttribute('aria-pressed', String(reduced));
-    b.setAttribute('data-i18n-attr', `aria-label:${key};title:${key}`);
-    b.setAttribute('aria-label', t(key));
-    b.setAttribute('title', t(key));
-    const txt = b.querySelector('.motion-toggle__text');
-    if (txt) { txt.dataset.i18n = key; txt.textContent = t(key); }
+    b.setAttribute('data-i18n-attr', 'aria-label:motion.reduce;title:motion.reduce');
+    b.setAttribute('aria-label', t('motion.reduce'));
+    b.setAttribute('title', t('motion.reduce'));
   });
 }
 export function initMotionToggles() {
   syncMotionToggles();
   onLangChange(syncMotionToggles);
-  const rm = new URLSearchParams(location.search).get('rm');
-  if (rm !== '1' && rm !== '0') {
-    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => {
-      if (matches === isReducedMotion()) return;
-      try {
-        const choice = localStorage.getItem('motion');
-        if (choice === 'full' || choice === 'reduced') return;
-      } catch (e) { /* storage blocked: honour the system setting */ }
-      location.reload();
-    });
-  }
   document.querySelectorAll('[data-motion-toggle]').forEach((b) => b.addEventListener('click', () => {
     const next = isReducedMotion() ? 'full' : 'reduced';
     const url = new URL(location.href);

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AAA Lab – AI agents for automated battery research with DIGIBAT</title>
+  <meta name="description" content="AAA Lab studies how AI agents use evidence from battery experiments to choose the next test. Explore our research with DIGIBAT, our team and the public data behind the example.">
+  <meta name="theme-color" content="#091419">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://aaalab-uk.github.io/AAA-Lab/overview.html">
+  <link rel="alternate" hreflang="en" href="https://aaalab-uk.github.io/AAA-Lab/overview.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=zh">
+  <link rel="alternate" hreflang="x-default" href="https://aaalab-uk.github.io/AAA-Lab/overview.html">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AAA Lab">
+  <meta property="og:url" content="https://aaalab-uk.github.io/AAA-Lab/overview.html">
+  <meta property="og:title" content="AAA Lab · Agentic AI for Automated Laboratories">
+  <meta property="og:description" content="AAA Lab studies how AI agents use evidence from battery experiments to choose the next test. Explore our research with DIGIBAT, our team and the public data behind the example.">
+  <meta property="og:image" content="https://aaalab-uk.github.io/AAA-Lab/assets/brand/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AAA Lab logo and an illustration of a gripper lifting a coin cell.">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AAA Lab · Agentic AI for Automated Laboratories">
+  <meta name="twitter:description" content="AAA Lab studies how AI agents use evidence from battery experiments to choose the next test. Explore our research with DIGIBAT, our team and the public data behind the example.">
+  <meta name="twitter:image" content="https://aaalab-uk.github.io/AAA-Lab/assets/brand/og.png">
+  <meta name="twitter:image:alt" content="AAA Lab logo and an illustration of a gripper lifting a coin cell.">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/favicon-180.png">
+  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Newsreader-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Newsreader-Italic-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://aaalab-uk.github.io/AAA-Lab/overview.html#page",
+    "url": "https://aaalab-uk.github.io/AAA-Lab/overview.html",
+    "name": "AAA Lab – AI agents for automated battery research with DIGIBAT",
+    "description": "AAA Lab studies how AI agents use evidence from battery experiments to choose the next test. Explore our research with DIGIBAT, our team and the public data behind the example.",
+    "inLanguage": ["en", "zh-Hans"],
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "AAA Lab",
+      "url": "https://aaalab-uk.github.io/AAA-Lab/"
+    },
+    "mainEntity": {
+      "@type": "ResearchProject",
+      "@id": "https://aaalab-uk.github.io/AAA-Lab/#project",
+      "name": "AAA Lab",
+      "alternateName": "Agentic AI for Automated Laboratories",
+      "url": "https://aaalab-uk.github.io/AAA-Lab/",
+      "description": "AAA Lab studies whether knowing why earlier battery tests were chosen helps AI agents design more informative experiments."
+    }
+  }
+  </script>
+  <script>
+    // Runs before the first paint: mark scripts as on, pick the language early
+    // so Chinese readers never see an English flash, choose the paged deck or
+    // the scrolling page, and honour the reader's motion choice. Same rules
+    // and flags as the tour (index.html): deck from 1024 x 640 up, ?mode=flow
+    // or ?mode=deck to force one; motion on unless the reader turned it off
+    // (?rm=1, or the choice the tour's motion button saved), ?rm=0 asks for
+    // full motion. The system motion setting is not consulted.
+    (() => {
+      const html = document.documentElement;
+      const q = new URLSearchParams(location.search);
+      let lang = q.get('lang');
+      let motion = null;
+      try {
+        if (lang !== 'zh' && lang !== 'en') lang = localStorage.getItem('lang');
+        motion = localStorage.getItem('motion');
+      } catch {}
+      const rm = q.get('rm');
+      if (rm === '1' || (rm !== '0' && motion === 'reduced')) html.classList.add('reduced-motion');
+      if (lang === 'zh') { html.lang = 'zh-Hans'; html.classList.add('i18n-pending'); }
+      let mode = q.get('mode');
+      if (mode !== 'deck' && mode !== 'flow') mode = innerWidth >= 1024 && innerHeight >= 640 ? 'deck' : 'flow';
+      html.classList.add(mode === 'deck' ? 'is-deck' : 'is-flow');
+      // If project.js never boots, fall back to the plain scrolling page
+      setTimeout(() => {
+        if (html.classList.contains('booted')) return;
+        html.lang = 'en';
+        html.classList.remove('is-deck', 'i18n-pending');
+        html.classList.add('is-flow');
+      }, 3000);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/project.css">
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/Observer.min.js" defer></script>
+  <script type="module" src="js/project.js"></script>
+</head>
+<body data-page="project" id="top">
+  <a href="#main" class="skip" data-i18n="home.nav.skip">Skip to main content</a>
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><path d="M7 7h9a6 6 0 0 1 0 12H9M11 2 6 7l5 5"/></symbol>
+  </svg>
+  <header class="mast" data-header>
+    <nav class="wrap" aria-label="Project navigation" data-i18n-attr="aria-label:home.nav.label">
+      <a class="wordmark" href="#overview" aria-label="AAA Lab home" data-i18n-attr="aria-label:home.nav.home"><img src="assets/brand/aaa-lab-on-dark.svg" alt="AAA Lab" width="673" height="104"><img src="assets/brand/aaa-lab-on-light.svg" alt="" width="673" height="104"></a>
+      <a class="tour-link" href="./#top" data-cross-page><span data-i18n="home.nav.tour">Guided tour</span><svg class="ico" width="16" height="16" aria-hidden="true"><use href="#i-next"></use></svg></a>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sections" aria-label="Open menu" data-i18n-attr="aria-label:home.nav.open"><span></span><span></span></button>
+      <div class="sections" id="sections">
+        <a class="nav-link" href="#overview" aria-current="location"><span data-i18n="home.nav.overview">Overview</span></a>
+        <a class="nav-link" href="#research"><span data-i18n="home.nav.research">Research</span></a>
+        <a class="nav-link" href="#framework"><span data-i18n="home.nav.framework">System</span></a>
+        <a class="nav-link" href="#experiments"><span data-i18n="home.nav.experiments">Experiments</span></a>
+        <a class="nav-link" href="#team"><span data-i18n="home.nav.team">Team</span></a>
+        <a class="nav-link" href="#resources"><span data-i18n="home.nav.resources">Resources</span></a>
+      </div>
+      <button class="lang" type="button" lang="zh-Hans" data-lang-toggle aria-label="Switch to Simplified Chinese" data-i18n="home.nav.language" data-i18n-attr="aria-label:home.nav.switch">中文</button>
+    </nav>
+  </header>
+
+  <!-- Progress rail (deck mode only; built and updated by js/deck.js). Same markup as the tour. -->
+  <nav class="rail" data-rail data-i18n-attr="aria-label:rail.label" aria-label="Panels" hidden>
+    <ol class="rail__list" role="list" data-rail-list></ol>
+    <p class="rail__now caption-4 mono" aria-live="polite"><span class="rail__name" data-rail-name></span><span class="rail__step" data-rail-step></span></p>
+  </nav>
+
+  <!-- Sixteen panels. On a desktop sized window js/deck.js shows one per
+       screen; on small screens, with ?mode=flow or without scripts they are
+       the blocks of an ordinary scrolling page, in this order. -->
+  <main id="main" class="deck" data-deck tabindex="-1">
+    <!-- 01 Overview -->
+    <section id="overview" class="panel p-hero" data-panel data-nav-group="overview" data-name-key="home.nav.overview" aria-labelledby="hero-title">
+      <div class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow" data-enter data-i18n="home.hero.collabLabel">Research collaboration</p>
+          <h1 id="hero-title" lang="en" data-enter data-panel-title><span data-i18n="home.brand.name">AAA Lab</span> <em class="accent" data-i18n="home.brand.full">Agentic AI for Automated Laboratories</em></h1>
+          <p class="lead" data-enter data-i18n="home.hero.collaboration">AAA Lab brings together researchers at the University of Manchester and the DIGIBAT team at Imperial College London.</p>
+          <div class="actions" data-enter>
+            <a class="action primary" href="./#top" data-cross-page><span data-i18n="home.resources.tour">Read the guided tour</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+            <a class="action" href="#research"><span data-i18n="home.hero.primary">Explore the research</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+            <a class="action" href="#experiments"><span data-i18n="home.hero.secondary">View the battery example</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+            <a class="action" href="#team"><span data-i18n="home.hero.teamLink">Meet the team</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Public battery data -->
+    <section id="case-preview" class="panel chapter ends p-intro" data-panel data-nav-group="overview" data-name-key="home.intro.kicker">
+      <div class="intro wrap">
+        <div data-enter>
+          <p class="eyebrow" data-i18n="home.intro.kicker">Public battery data</p>
+          <h2 data-panel-title data-i18n="home.intro.title">259 cells. Which comparison is missing?</h2>
+          <a class="action" href="#experiments"><span data-i18n="home.intro.link">Explore the comparison</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+        </div>
+        <div data-enter>
+          <p class="lead" data-i18n="home.intro.body">All 127 cells with Celgard separators contained 60 µL of electrolyte. All 132 cells with glass fibre separators contained 100 µL.</p>
+          <p data-i18n="home.intro.meaning">If the two groups differ in capacity, is it because of the separator, the amount of electrolyte, or both?</p>
+          <p class="footnote"><a href="https://doi.org/10.5281/zenodo.20532539"><span data-i18n="home.intro.source">Hunter et al., Discovery Benchmark v01</span><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-out"></use></svg></a></p>
+          <h3 data-i18n="home.intro.status">How we’ll assess AI agents</h3>
+          <p data-i18n="home.intro.detail">We’re designing a study using records from past battery experiments. Each agent will see only the data available at the time. We’ll ask it to recommend the next experiment and explain why.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Research themes -->
+    <section id="research" class="panel chapter ends p-research dense" data-panel data-nav-group="research" data-name-key="home.nav.research" aria-labelledby="research-title">
+      <div class="wrap">
+        <div class="head split" data-enter>
+          <div>
+            <p class="eyebrow" data-i18n="home.research.kicker">Research themes</p>
+            <h2 id="research-title" data-panel-title data-i18n="home.research.title">How do agents learn to make scientific decisions?</h2>
+          </div>
+          <a class="action tour-call" href="./#rq" data-cross-page><span class="tour-call-tag" data-i18n="home.nav.tour">Guided tour</span><span data-i18n="home.research.link">Explore the research question</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+        </div>
+        <div class="themes">
+          <article data-enter>
+            <span class="theme-index" aria-hidden="true">01</span>
+            <h3 data-i18n="home.research.a.title">Choosing experiments</h3>
+            <p data-i18n="home.research.a.question">Can independent agents design a test that better distinguishes competing explanations?</p>
+            <details data-reserve="themes">
+              <summary><span data-i18n="home.research.method">How we would test this</span></summary>
+              <p data-i18n="home.research.a.method">Compare independent branches with a single agent given the same evidence and total budget.</p>
+            </details>
+            <a class="action tour-call" href="./#loop" data-cross-page><span class="tour-call-tag" data-i18n="home.nav.tour">Guided tour</span><span data-i18n="home.research.a.link">Explore the discovery loop</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+          </article>
+          <article data-enter>
+            <span class="theme-index" aria-hidden="true">02</span>
+            <h3 data-i18n="home.research.b.title">Learning from failure</h3>
+            <p data-i18n="home.research.b.question">Can earlier failures help an agent reach a known target in fewer trials?</p>
+            <details data-reserve="themes">
+              <summary><span data-i18n="home.research.method">How we would test this</span></summary>
+              <p data-i18n="home.research.b.method">Withhold the successful route. Compare success rates and attempts with and without access to earlier failures.</p>
+            </details>
+            <a class="action tour-call" href="./#memory" data-cross-page><span class="tour-call-tag" data-i18n="home.nav.tour">Guided tour</span><span data-i18n="home.research.b.link">Examine a memory correction</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+          </article>
+          <article data-enter>
+            <span class="theme-index" aria-hidden="true">03</span>
+            <h3 data-i18n="home.research.c.title">Auditing decisions</h3>
+            <p data-i18n="home.research.c.question">When a measurement is corrected, can the agent find which conclusions need review?</p>
+            <details data-reserve="themes">
+              <summary><span data-i18n="home.research.method">How we would test this</span></summary>
+              <p data-i18n="home.research.c.method">Compare flagged claims with an expert-reviewed list. Count missed claims and false alarms.</p>
+            </details>
+            <a class="action" href="#decision-example"><span data-i18n="home.research.c.link">Inspect a decision record</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Proposed workflow -->
+    <section id="framework" class="panel chapter p-workflow dense" data-panel data-nav-group="framework" data-name-key="home.system.title" aria-labelledby="framework-title">
+      <div class="wrap">
+        <div class="head split" data-enter>
+          <div>
+            <p class="eyebrow" data-i18n="home.system.kicker">System design</p>
+            <h2 id="framework-title" data-panel-title data-i18n="home.system.title">Proposed workflow</h2>
+          </div>
+          <p class="lead" data-i18n="home.system.facility">DIGIBAT’s AI-assisted digital twin connects equipment with experimental records. We propose a six-step process for choosing the next test from that evidence.</p>
+        </div>
+        <ol class="cycle" aria-label="The coordinator opens independent hypothesis branches. Evidence from past or new experiments goes through review. Verified observations inform the next round." data-i18n-attr="aria-label:home.system.alt">
+          <li data-enter>
+            <div class="step-mark"><span aria-hidden="true">01</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="M9 22h9l9-14h18M18 22h27M18 22l9 14h18"/><circle cx="7" cy="22" r="4"/><circle cx="47" cy="8" r="4"/><circle cx="47" cy="22" r="4"/><circle cx="47" cy="36" r="4"/></svg></div>
+            <h3 data-i18n="home.system.1.title">Form competing hypotheses</h3>
+            <p data-i18n="home.system.1.body">Each hypothesis gets a separate workspace, or branch. A coordinating agent sets a budget and a stopping rule for each branch.</p>
+          </li>
+          <li data-enter>
+            <div class="step-mark"><span aria-hidden="true">02</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="M6 5v33h46M11 33l12-12 9 3"/><path stroke-dasharray="3 4" d="m32 24 14-14"/><circle cx="46" cy="10" r="5"/></svg></div>
+            <h3 data-i18n="home.system.2.title">Predict before testing</h3>
+            <p data-i18n="home.system.2.body">Each branch records its own prediction, supporting evidence and what would weaken its explanation.</p>
+          </li>
+          <li data-enter>
+            <div class="step-mark"><span aria-hidden="true">03</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="m6 8 16 14L6 36M22 22h14m-5-5 5 5-5 5"/><circle cx="6" cy="8" r="3"/><circle cx="6" cy="36" r="3"/><circle cx="46" cy="22" r="6"/></svg></div>
+            <h3 data-i18n="home.system.3.title">Choose a test</h3>
+            <p data-i18n="home.system.3.body">Each branch compares feasible tests and records its choice and reasoning. Experts can review the procedures it follows.</p>
+          </li>
+          <li data-enter>
+            <div class="step-mark"><span aria-hidden="true">04</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="M9 7h20v29H9zM14 14h10M14 20h10M14 26h6M42 7h8m-6 0v12l-7 13q-2 4 3 4h12q4 0 2-4l-6-13V7M41 26h10"/></svg></div>
+            <h3 data-i18n="home.system.4.title">Replay or request a run</h3>
+            <p data-i18n="home.system.4.body">An agent can replay a recorded result or request a new measurement from the DIGIBAT team.</p>
+          </li>
+          <li data-enter>
+            <div class="step-mark"><span aria-hidden="true">05</span><svg viewBox="0 0 58 44" aria-hidden="true"><circle cx="22" cy="19" r="15"/><path d="m33 30 12 11M15 19l5 5 9-10"/></svg></div>
+            <h3 data-i18n="home.system.5.title">Check the evidence</h3>
+            <p data-i18n="home.system.5.body">An independent verifier checks the record. Experts can challenge a measurement, override a recommendation or leave the question open.</p>
+          </li>
+          <li data-enter>
+            <div class="step-mark"><span aria-hidden="true">06</span><svg viewBox="0 0 58 44" aria-hidden="true"><path d="M14 13a17 17 0 1 1-2 16M14 5v9H5"/><circle cx="28" cy="22" r="5"/></svg></div>
+            <h3 data-i18n="home.system.6.title">Revise and remember</h3>
+            <p data-i18n="home.system.6.body">Branches report findings and sources. The coordinator shares verified observations and flags dependent claims for the next round.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 05 Back to the hypotheses; inspect one branch -->
+    <section id="branch-audit" class="panel ends p-audit" data-panel data-nav-group="framework" data-name-key="home.system.audit">
+      <div class="wrap">
+        <div class="feedback" data-enter data-panel-title><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-return"></use></svg><span data-i18n="home.system.return">Use the reviewed evidence to revisit the hypotheses.</span></div>
+        <div class="more" data-enter>
+          <details data-reserve data-own-panel>
+            <summary><span data-i18n="home.system.audit">Inspect one branch</span></summary>
+            <p data-i18n="home.system.body">Researchers could trace the sources behind a prediction and see what changed after review.</p>
+            <p data-i18n="home.system.auditBody">A read-only assistant could explain a decision from the saved evidence and review history. The original record stays intact.</p>
+          </details>
+          <a class="action tour-call" href="./#system" data-cross-page><span class="tour-call-tag" data-i18n="home.nav.tour">Guided tour</span><span data-i18n="home.system.link">Explore the system design</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Battery example: the public counts -->
+    <section id="experiments" class="panel chapter p-case dense" data-panel data-nav-group="experiments" data-name-key="home.nav.experiments" aria-labelledby="case-title">
+      <div class="case-study wrap">
+        <div class="head" data-enter>
+          <p class="eyebrow"><span data-i18n="home.case.kicker">Battery example · Public data</span> <span aria-hidden="true">/</span> Discovery Benchmark v01</p>
+          <h2 id="case-title" data-panel-title data-i18n-html="home.case.title">Does electrolyte volume <em class="accent">affect battery capacity?</em></h2>
+          <p class="lead" data-i18n="home.case.lead">A separator keeps the electrodes apart. The electrolyte carries ions between them. Would changing the volume from 60 to 100 µL affect how much charge a cell can deliver?</p>
+        </div>
+        <div class="case-table" data-enter>
+          <table aria-describedby="case-total case-source">
+            <caption class="sr" data-i18n="home.case.label">Number of cells by separator type and electrolyte volume</caption>
+            <thead><tr><th scope="col" data-i18n="home.case.heading">Separator / volume</th><th scope="col">60 µL</th><th scope="col">100 µL</th></tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-i18n="home.case.row1">Celgard</th>
+                <td><strong>127</strong> <span data-i18n="home.case.unit">cells</span></td>
+                <td class="missing" data-i18n="home.case.missing">No records</td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="home.case.row2">Glass fibre</th>
+                <td class="missing" data-i18n="home.case.missing">No records</td>
+                <td><strong>132</strong> <span data-i18n="home.case.unit">cells</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="case-total">
+            <strong id="case-total" data-i18n="home.case.total">259 cells in total</strong>
+            <a class="action" href="https://zenodo.org/records/20532539"><span data-i18n="home.case.dataset">Open the source dataset</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
+          </div>
+          <p id="case-source" class="footnote" data-i18n="home.case.source">We counted cells with an ID using columns Y and AC of the “Automated cells” sheet in Hunter et al., Discovery Benchmark v01.</p>
+          <a class="action tour-call" href="./#demo" data-cross-page><span class="tour-call-tag" data-i18n="home.nav.tour">Guided tour</span><span data-i18n="home.case.link">See the example in six steps</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 Battery example: reading the table -->
+    <section id="case-reading" class="panel p-reading" data-panel data-nav-group="experiments" data-name-key="home.rail.reading">
+      <div class="wrap">
+        <div class="case-reading">
+          <div data-enter>
+            <h3 data-panel-title data-i18n="home.case.gap">Why can’t we tell from this table?</h3>
+            <p data-i18n="home.case.gapBody">The cells with more electrolyte also used a different separator. A difference in capacity could be due to the electrolyte volume, the separator or both.</p>
+          </div>
+          <div data-enter>
+            <h3 data-i18n="home.case.decision">What should the agent look for?</h3>
+            <p data-i18n="home.case.decisionBody">The agent could search other records for cells with Celgard separators and 100 µL of electrolyte. If the other test conditions were similar, we could compare those cells with the 60 µL group in the table.</p>
+          </div>
+          <div data-enter>
+            <h3 data-i18n="home.case.next">What if there’s no match?</h3>
+            <p data-i18n="home.case.nextBody">We’d ask the facility team whether it could test cells with Celgard separators and vary only the amount of electrolyte. Until we have that comparison, we can’t say how volume affects capacity.</p>
+          </div>
+        </div>
+        <div class="actions" data-enter>
+          <a class="action" href="#decision-example"><span data-i18n="home.case.record">Read the decision record</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+          <a class="action" href="#evaluation-plan"><span data-i18n="home.eval.kicker">Evaluation plan</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-down"></use></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 Illustrative lab note -->
+    <article id="memory-example" class="panel p-note" data-panel data-nav-group="experiments" data-name-key="home.memory.kicker" aria-labelledby="memory-title">
+      <div class="note wrap">
+        <div data-enter>
+          <p class="eyebrow" data-i18n="home.memory.kicker">Illustrative lab note</p>
+          <h3 id="memory-title" data-panel-title data-i18n="home.memory.title">Why run the same test twice?</h3>
+          <p data-i18n="home.memory.setup">Two entries in a lab notebook list the same settings. Is one a duplicate, or did the researcher deliberately repeat the test?</p>
+          <blockquote data-i18n="home.memory.note">“We repeated the test with a fresh batch of cells to see if we’d get the same result.”</blockquote>
+        </div>
+        <div data-enter>
+          <h4 data-i18n="home.memory.with">If the agent can read the note</h4>
+          <p data-i18n="home.memory.withBody">It should keep both entries and compare the results from the two batches.</p>
+          <h4 data-i18n="home.memory.without">If the note is missing</h4>
+          <p data-i18n="home.memory.withoutBody">It should check the sample IDs and ask the researcher whether the repeat was intentional.</p>
+          <p class="footnote" data-i18n="home.memory.limit">If the sample IDs and measurements already explain the repeat, we can’t tell whether the note helped.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 09 Evaluation plan: the three checks -->
+    <section id="evaluation-plan" class="panel p-eval dense" data-panel data-nav-group="experiments" data-name-key="home.eval.kicker">
+      <div class="wrap">
+        <p class="eyebrow" data-panel-title data-enter data-i18n="home.eval.kicker">Evaluation plan</p>
+        <details class="evaluation" data-reserve data-own-panel data-enter>
+          <summary>
+            <span data-i18n="home.eval.title">How will we judge each recommendation?</span>
+            <span class="scoring" data-i18n="home.eval.scoring">Experts won’t know which method produced each recommendation. Can the proposed test tell competing explanations apart? If the evidence is incomplete, does the agent recognise what’s missing?</span>
+          </summary>
+          <ol>
+            <li>
+              <span class="number" aria-hidden="true">01</span>
+              <h4 data-i18n="home.eval.replay">Can the agent predict a past result?</h4>
+              <p data-i18n="home.eval.replayBody">We’ll hide the result until the agent records its prediction. We’ll also check whether it recognises when the available data can’t answer the question.</p>
+            </li>
+            <li>
+              <span class="number" aria-hidden="true">02</span>
+              <h4 data-i18n="home.eval.rediscovery">Can it reach a known target?</h4>
+              <p data-i18n="home.eval.rediscoveryBody">We’ll give the agent a target and hide the method that worked. We’ll count how often it reaches the target within budget. Any valid method counts.</p>
+            </li>
+            <li>
+              <span class="number" aria-hidden="true">03</span>
+              <h4 data-i18n="home.eval.trial">Will a new batch match the prediction?</h4>
+              <p data-i18n="home.eval.trialBody">We’d compare a prediction made in advance with results from a new batch of cells. We’d report costs, invalid runs and any steps where experts intervened.</p>
+            </li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- 10 Evaluation plan: the comparison groups. Part of the evaluation
+         plan: on the scrolling page it shows while that disclosure is open. -->
+    <section id="evaluation-groups" class="panel ends p-groups" data-panel data-nav-group="experiments" data-name-key="home.rail.groups" data-needs="evaluation-plan">
+      <div class="wrap">
+        <div class="comparison">
+          <div data-enter>
+            <h3 data-panel-title data-i18n="home.eval.control">Which records help agents choose a test?</h3>
+            <p data-i18n="home.eval.compare">We’ll use the same model, tools and budget for all three groups. We’ll set aside whole batches of cells for evaluation and also compare the groups with a single agent that can see the full record.</p>
+            <ul>
+              <li data-i18n="home.eval.groupA">Group A sees only successful experiments.</li>
+              <li data-i18n="home.eval.groupB">Group B also sees failed experiments.</li>
+              <li data-i18n="home.eval.groupC">Group C sees the same records as B, plus earlier decisions and corrections.</li>
+            </ul>
+            <p data-i18n="home.eval.compareEnd">Comparing B with A tells us whether failure records help. Comparing C with B tests the combined effect of decisions and corrections. It can’t tell us how much each contributes.</p>
+          </div>
+          <div data-enter>
+            <h3 data-i18n="home.eval.rationale">Does it help to know why a test was chosen?</h3>
+            <p data-i18n="home.eval.rationaleBody">In a separate comparison, both groups would see the same sample IDs, measurements and corrections available at the time of each decision. Only one group would see why researchers chose the earlier tests.</p>
+            <div class="actions">
+              <a class="action tour-call" href="./#evaluation" data-cross-page><span class="tour-call-tag" data-i18n="home.nav.tour">Guided tour</span><span data-i18n="home.eval.link">Review the evaluation plan</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+              <a class="action tour-call" href="./#measure" data-cross-page><span class="tour-call-tag" data-i18n="home.nav.tour">Guided tour</span><span data-i18n="home.eval.measure">See how we’ll compare the groups</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 Research team -->
+    <section id="team" class="panel chapter p-team dense" data-panel data-nav-group="team" data-name-key="home.nav.team" aria-labelledby="team-title">
+      <div class="wrap">
+        <div class="head split" data-enter>
+          <div>
+            <p class="eyebrow" data-i18n="home.team.kicker">People</p>
+            <h2 id="team-title" data-panel-title data-i18n="home.team.title">Research team</h2>
+          </div>
+          <p class="lead" data-i18n="home.team.body">Our team brings together research in AI agents, scientific memory, battery materials and laboratory automation.</p>
+        </div>
+        <ul class="people">
+          <li data-member="sun" data-enter>
+            <a href="https://www.linkedin.com/in/jingyu-sun-6747741b5/" class="profile">
+              <picture>
+                <source type="image/webp" srcset="assets/team/jingyu-sun-180.webp 180w, assets/team/jingyu-sun-360.webp 360w" sizes="(max-width: 600px) 120px, 144px">
+                <img src="assets/team/jingyu-sun.jpg" width="144" height="144" loading="lazy" decoding="async" alt="">
+              </picture>
+              <h3><span data-i18n="home.team.sun.name">Jingyu Sun</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></h3>
+              <span class="sr" data-i18n="home.team.sun.link">LinkedIn</span>
+            </a>
+            <p class="role"><span data-i18n="home.team.sun.role">Principal Investigator</span> <span class="role-en" lang="en">Principal Investigator</span></p>
+            <p class="affiliation"><span data-i18n="home.uni.manchester">The University of Manchester</span><br><span data-i18n="home.uni.melbourne">The University of Melbourne</span></p>
+            <p class="focus" data-i18n="home.team.sun.focus">AI agents, long-term memory and evidence-based scientific reasoning.</p>
+          </li>
+          <li data-member="feng" data-enter>
+            <a href="https://profiles.imperial.ac.uk/j.feng19" class="profile">
+              <picture>
+                <source type="image/webp" srcset="assets/team/jingyu-feng-180.webp 180w, assets/team/jingyu-feng-360.webp 360w" sizes="(max-width: 600px) 120px, 144px">
+                <img src="assets/team/jingyu-feng.jpg" width="144" height="144" loading="lazy" decoding="async" alt="">
+              </picture>
+              <h3><span data-i18n="home.team.feng.name">Dr Jingyu Feng</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></h3>
+              <span class="sr" data-i18n="home.team.feng.link">Imperial profile</span>
+            </a>
+            <p class="role"><span data-i18n="home.team.feng.role">Project Lead</span> <span class="role-en" lang="en">Project Lead</span></p>
+            <p class="affiliation" data-i18n="home.team.feng.affiliation">DIGIBAT · Imperial College London</p>
+            <p class="focus" data-i18n="home.team.feng.focus">Battery materials, automated experiments and digital twins for battery research.</p>
+          </li>
+          <li data-member="zhou" data-enter>
+            <a href="https://www.hongpengzhou.com/" class="profile">
+              <picture>
+                <source type="image/webp" srcset="assets/team/hongpeng-zhou-180.webp 180w, assets/team/hongpeng-zhou-360.webp 360w" sizes="(max-width: 600px) 120px, 144px">
+                <img src="assets/team/hongpeng-zhou.jpg" width="144" height="144" loading="lazy" decoding="async" alt="">
+              </picture>
+              <h3><span data-i18n="home.team.zhou.name">Dr Hongpeng Zhou</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></h3>
+              <span class="sr" data-i18n="home.team.zhou.link">Personal website</span>
+            </a>
+            <p class="role"><span data-i18n="home.team.zhou.role">Project Lead</span> <span class="role-en" lang="en">Project Lead</span></p>
+            <p class="affiliation" data-i18n="home.team.zhou.affiliation">The University of Manchester</p>
+            <p class="focus" data-i18n="home.team.zhou.focus">AI agents, interpretable machine learning and AI for the life sciences.</p>
+          </li>
+          <li data-member="xue" data-enter>
+            <a href="https://github.com/YuyangXueEd" class="profile">
+              <picture>
+                <source type="image/webp" srcset="assets/team/yuyang-xue-180.webp 180w, assets/team/yuyang-xue-360.webp 360w" sizes="(max-width: 600px) 120px, 144px">
+                <img src="assets/team/yuyang-xue.jpg" width="144" height="144" loading="lazy" decoding="async" alt="">
+              </picture>
+              <h3><span data-i18n="home.team.xue.name">Dr Yuyang Xue</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></h3>
+              <span class="sr" data-i18n="home.team.xue.link">GitHub profile</span>
+            </a>
+            <p class="role"><span data-i18n="home.team.xue.role">Co-Investigator</span> <span class="role-en" lang="en">Co-Investigator</span></p>
+            <p class="affiliation" data-i18n="home.team.xue.affiliation">The University of Edinburgh</p>
+            <p class="focus" data-i18n="home.team.xue.focus">AI agents, causal reasoning and machine learning for medical imaging.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 12 Team affiliations and enquiries -->
+    <section id="institutions" class="panel ends p-schools" data-panel data-nav-group="team" data-name-key="home.team.institutions">
+      <div class="wrap">
+        <p class="affiliations eyebrow" data-panel-title data-enter data-i18n="home.team.institutions">Team affiliations</p>
+        <ul class="schools" role="list" data-enter>
+          <li>
+            <span class="plate"><img src="assets/institutions/manchester.gif" width="220" height="99" loading="lazy" decoding="async" alt=""></span>
+            <span data-i18n="home.uni.manchester">The University of Manchester</span>
+          </li>
+          <li>
+            <span class="plate"><img class="crest" src="assets/institutions/melbourne.svg" width="111" height="111" loading="lazy" decoding="async" alt=""></span>
+            <span data-i18n="home.uni.melbourne">The University of Melbourne</span>
+          </li>
+          <li>
+            <span class="plate"><img src="assets/institutions/imperial.png" width="228" height="103" loading="lazy" decoding="async" alt=""></span>
+            <span data-i18n="home.uni.imperial">Imperial College London</span>
+          </li>
+          <li>
+            <span class="plate"><img src="assets/institutions/edinburgh.png" width="234" height="56" loading="lazy" decoding="async" alt=""></span>
+            <span data-i18n="home.uni.edinburgh">The University of Edinburgh</span>
+          </li>
+        </ul>
+        <div class="contact" data-enter>
+          <h3 data-i18n="home.team.contact">Research enquiries</h3>
+          <p data-i18n="home.team.enquiries">To discuss a research question or a related dataset, contact Jingyu Sun through LinkedIn.</p>
+          <a class="action" href="https://www.linkedin.com/in/jingyu-sun-6747741b5/"><span data-i18n="home.team.cta">Contact Jingyu Sun</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 Resources: facility and public data -->
+    <section id="resources" class="panel chapter p-resources" data-panel data-nav-group="resources" data-name-key="home.nav.resources" aria-labelledby="resources-title">
+      <div class="wrap">
+        <div class="head" data-enter>
+          <p class="eyebrow" data-i18n="home.resources.kicker">Research resources</p>
+          <h2 id="resources-title" data-panel-title data-i18n="home.resources.title">Data, methods and project documents</h2>
+        </div>
+        <div class="resource-group" data-enter>
+          <h3 data-i18n="home.resources.external">Facility and public data</h3>
+          <div>
+            <a class="action" href="https://www.imperial.ac.uk/digibat/"><span data-i18n="home.resources.facility">DIGIBAT at Imperial College London</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
+            <p data-i18n="home.resources.facilityBody">Explore the automated energy research facility and its work on battery experiments.</p>
+            <a class="action" href="https://doi.org/10.5281/zenodo.20532539"><span data-i18n="home.resources.data">Discovery Benchmark · v01</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
+            <p data-i18n="home.resources.dataBody">Hunter et al. released these battery records on Zenodo. We use them to illustrate a question about experimental design.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 Resources: the decision record -->
+    <section id="decision-example" class="panel p-record dense" data-panel data-nav-group="resources" data-name-key="home.sample.title">
+      <div class="wrap">
+        <div class="resource-group">
+          <h3 data-panel-title data-enter data-i18n="home.resources.trace">What would a decision record contain?</h3>
+          <p data-enter data-i18n="home.resources.traceBody">This example reconstructs a possible decision from public records. It shows what an agent might predict, choose and reconsider.</p>
+          <details data-reserve data-own-panel data-enter>
+            <summary><span data-i18n="home.sample.title">Decision record · Illustration</span></summary>
+            <dl>
+              <div>
+                <dt data-i18n="home.sample.hypothesis">Hypothesis</dt>
+                <dd data-i18n="home.sample.hypothesisBody">Changing the amount of electrolyte may affect the capacity of cells with Celgard separators.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.sample.prediction">What to predict</dt>
+                <dd data-i18n="home.sample.predictionBody">Choose the same test stage for both groups. Before seeing the results, record the expected difference in specific discharge capacity and the threshold for a meaningful change. If the groups aren’t comparable, mark the prediction “Cannot assess”.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.sample.evidence">Evidence available</dt>
+                <dd data-i18n="home.sample.evidenceBody">In the public records, cells with Celgard separators all used 60 µL of electrolyte. Only cells with glass fibre separators used 100 µL.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.sample.decision">Decision and alternative</dt>
+                <dd data-i18n="home.sample.decisionBody">Search other records for cells with Celgard separators and 100 µL of electrolyte tested under similar conditions. If none match, ask the facility team whether it could compare both volumes using Celgard separators.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.sample.reason">Reason</dt>
+                <dd data-i18n="home.sample.reasonBody">If comparable records already exist, we could study the effect of electrolyte volume without running a new experiment.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.sample.review">Review outcome</dt>
+                <dd data-i18n="home.sample.reviewBody">The records don’t tell us whether electrolyte volume affects capacity.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.sample.next">Next review</dt>
+                <dd data-i18n="home.sample.nextBody">Review the question again when comparable data become available. Keep the original decision and add the new findings to the record.</dd>
+              </div>
+            </dl>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15 Resources: engineering roadmap -->
+    <section id="roadmap" class="panel p-roadmap dense" data-panel data-nav-group="resources" data-name-key="home.resources.roadmap">
+      <div class="wrap">
+        <div class="resource-group">
+          <div data-enter>
+            <h3 data-panel-title data-i18n="home.resources.roadmap">Engineering roadmap</h3>
+            <p class="status" data-i18n="home.resources.status">Planned deliverables</p>
+          </div>
+          <div data-enter>
+            <dl class="roadmap">
+              <div>
+                <dt data-i18n="home.resources.agent">Research agent</dt>
+                <dd data-i18n="home.resources.agentBody">An offline replay that resumes a hypothesis branch from a saved checkpoint.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.resources.memory">Scientific memory</dt>
+                <dd data-i18n="home.resources.memoryBody">A comparison showing which claims need review before and after an observation is corrected.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.resources.traceTool">Trajectory records</dt>
+                <dd data-i18n="home.resources.traceToolBody">An example file linking a decision to the sample, measurement and expert review behind it.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.resources.bench">Evaluation tools</dt>
+                <dd data-i18n="home.resources.benchBody">One reproducible evaluation task with a defined budget and scoring rule.</dd>
+              </div>
+              <div>
+                <dt data-i18n="home.resources.connect">Laboratory interface</dt>
+                <dd data-i18n="home.resources.connectBody">A review guide describing how the facility team would assess a proposed experiment and record its decision.</dd>
+              </div>
+            </dl>
+            <details data-reserve>
+              <summary><span data-i18n="home.resources.future">Future collaboration</span></summary>
+              <p data-i18n="home.resources.futureBody">We are exploring how external researchers might submit candidate experiments through their own agents.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16 Related research, project archive, the way into the tour, footer -->
+    <section id="related-research" class="panel p-end dense" data-panel data-nav-group="resources" data-name-key="home.resources.publications">
+      <div class="wrap">
+        <div class="resource-group" data-enter>
+          <h3 data-panel-title data-i18n="home.resources.publications">Related research</h3>
+          <ol class="papers">
+            <li><a class="action" href="https://doi.org/10.1038/s41586-026-10644-y"><span data-i18n="home.resources.paper1">Co-Scientist · Generating and comparing scientific hypotheses</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a></li>
+            <li><a class="action" href="https://doi.org/10.1038/nature17439"><span data-i18n="home.resources.paper2">Learning from failed materials syntheses</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a></li>
+            <li><a class="action" href="https://arxiv.org/abs/2609.18598"><span data-i18n="home.resources.paper3">SynAgent · Hypothesis-driven materials synthesis · Preprint</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a></li>
+            <li><a class="action" href="https://proceedings.mlr.press/v306/malik26a.html"><span data-i18n="home.resources.paper4">MADE · Evaluating materials discovery under a fixed budget</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a></li>
+            <li><a class="action" href="https://arxiv.org/abs/2609.09203"><span data-i18n="home.resources.paper5">OpenDiscoveryTrace · Evaluating research workflows · Preprint</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a></li>
+          </ol>
+        </div>
+        <div class="resource-group" id="archive" data-enter>
+          <h3 data-i18n="home.resources.archive">Project archive</h3>
+          <div>
+            <a class="action" href="assets/DIGIBAT_Research_Proposal_Jingyu_Sun.pdf" target="_blank" rel="noopener"><span data-i18n="home.resources.pdf">Original research proposal · 14 December 2026 · PDF</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg><span class="sr" data-i18n="home.nav.new">Opens in a new tab</span></a>
+            <p data-i18n="home.resources.archiveBody">This document records the initial ideas that led to the collaboration. The project overview describes our current research questions.</p>
+          </div>
+        </div>
+        <div class="actions closing" data-enter>
+          <a class="action primary" href="./#top" data-cross-page><span data-i18n="home.resources.tour">Read the guided tour</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+          <a class="action" href="./?mode=flow&amp;rm=1#top" data-cross-page><span data-i18n="home.resources.flow">Continuous reading · Reduced motion</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-next"></use></svg></a>
+        </div>
+        <footer data-enter>
+          <a class="wordmark" href="#overview" aria-label="AAA Lab home" data-i18n-attr="aria-label:home.nav.home"><img src="assets/brand/aaa-lab-on-dark.svg" alt="AAA Lab" width="673" height="104"><img src="assets/brand/aaa-lab-on-light.svg" alt="" width="673" height="104"></a>
+          <p data-i18n="home.footer.text">AAA Lab is a researcher-led collaboration.</p>
+          <a class="action" href="https://github.com/aaalab-uk/AAA-Lab"><span data-i18n="home.footer.source">Website source</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>
+          <a class="action" href="#overview"><span data-i18n="home.footer.top">Back to top</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-up"></use></svg></a>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

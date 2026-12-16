@@ -76,7 +76,7 @@ export default {
   "home.system.alt": "主智能体为不同假设建立独立分支。来自以往实验或新实验的观测经过核验后，用于下一轮探索。",
   "home.system.link": "查看系统设计导览",
   "home.case.kicker": "电池案例 · 公开数据",
-  "home.case.title": "电解液用量会<em>影响电池容量吗？</em>",
+  "home.case.title": "电解液用量会<em class=\"accent\">影响电池容量吗？</em>",
   "home.case.lead": "隔膜将正负极分开，电解液让离子在两极之间移动。把电解液从 60 µL 增至 100 µL，电池能放出的电荷量会变吗？",
   "home.case.label": "按隔膜材料和电解液用量统计的电池数量",
   "home.case.col1": "隔膜",
@@ -211,5 +211,7 @@ export default {
   "home.hero.collabLabel": "研究合作",
   "home.hero.teamLink": "研究团队",
   "home.system.return": "依据复核后的证据，重新审视假设。",
-  "home.case.heading": "隔膜 / 用量"
+  "home.case.heading": "隔膜 / 用量",
+  "home.rail.reading": "解读表格",
+  "home.rail.groups": "分组比较"
 };

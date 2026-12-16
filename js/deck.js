@@ -296,16 +296,40 @@ export function createDeck({
   /* ------------------------------ input ------------------------------ */
   let wheelObs = null;
   let touchObs = null;
-  // A synthetic click (Observer's allowClicks re-dispatch) on the target of a
-  // native click from the last 1.5 s is a duplicate of that tap. Native
-  // clicks, and synthetic ones with no recent native click, pass.
-  const CLICK_DEDUPE_MS = 1500;
-  let lastNative = { t: -Infinity, el: null };
-  function dropDuplicateClick(e, now = performance.now()) {
+  // Observer's allowClicks re-dispatches the click of a touch tap when no
+  // native click arrived within 300 ms of release. That check is real time,
+  // so a tap whose native click handler runs long (the language switch takes
+  // about half a second) also gets a synthetic copy. The guard drops exactly
+  // that copy and nothing else:
+  //   armed only by a trusted click that follows a touch press (pointer type
+  //   touch or pen, or touchstart), never by mouse or keyboard activation
+  //   (a keyboard click has detail 0); one arm per press;
+  //   disarmed by the next press of any kind and after one drop;
+  //   an untrusted click dispatched synchronously inside the trusted click's
+  //   own dispatch (a handler calling .click() on a child) passes, because
+  //   that trusted event is still in flight (eventPhase is not NONE);
+  //   the copy must land on the tapped element, an ancestor or a descendant.
+  let touchPress = false;
+  let armed = null; // { event, el }
+  function notePress(e) {
+    armed = null;
+    touchPress = e.type === 'touchstart' || (e.pointerType !== undefined && e.pointerType !== 'mouse');
+  }
+  function dropDuplicateClick(e) {
     const el = e.target;
-    if (e.isTrusted) { lastNative = { t: now, el }; return false; }
-    const near = lastNative.el && el && (lastNative.el === el || lastNative.el.contains?.(el) || el.contains?.(lastNative.el));
-    return Boolean(near && now - lastNative.t < CLICK_DEDUPE_MS);
+    if (e.isTrusted) {
+      const keyboard = e.detail === 0;
+      const mouse = e.pointerType === 'mouse';
+      armed = touchPress && !keyboard && !mouse ? { event: e, el } : null;
+      touchPress = false;
+      return false;
+    }
+    if (!armed || !el) return false;
+    if (armed.event.eventPhase !== 0) return false; // nested in the tap's own dispatch
+    const near = armed.el === el || armed.el.contains?.(el) || el.contains?.(armed.el);
+    if (!near) return false;
+    armed = null;
+    return true;
   }
   function bindInput() {
     const Observer = window.Observer;
@@ -349,12 +373,14 @@ export function createDeck({
         // when no native click arrived within 300 ms. That check is real
         // time, so a native click whose handler runs long (the language
         // switch takes about half a second) would get a second, synthetic
-        // click: dropDuplicateClick below removes it.
+        // click: dropDuplicateClick above removes it.
         allowClicks: true,
         onPress: () => { swiped = false; },
         onUp: () => { if (!swiped) { swiped = true; next('touch'); } },   // finger moved up: forward
         onDown: () => { if (!swiped) { swiped = true; prev('touch'); } }, // finger moved down: back
       });
+      window.addEventListener('pointerdown', notePress, { capture: true, passive: true });
+      window.addEventListener('touchstart', notePress, { capture: true, passive: true });
       window.addEventListener('click', (e) => { if (dropDuplicateClick(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     } else {
       window.addEventListener('wheel', (e) => {
@@ -514,7 +540,7 @@ export function createDeck({
     indexOf,
     refreshLabels,
     settleTransitions,
-    dropDuplicateClick, // exposed for dev/touch-test.js
+    dropDuplicateClick, notePress, // exposed for dev/touch-test.js
     pause() { paused = true; wheelObs?.disable(); touchObs?.disable(); },
     resume() { paused = false; wheelObs?.enable(); touchObs?.enable(); },
     start,

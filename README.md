@@ -6,10 +6,10 @@ AAA Lab brings together researchers at the University of Manchester and the DIGI
 
 | Explore the website | English | 简体中文 |
 | --- | --- | --- |
-| Research questions and team | [Project overview](https://aaalab-uk.github.io/AAA-Lab/?lang=en) | [项目概览](https://aaalab-uk.github.io/AAA-Lab/?lang=zh) |
-| How agents choose experiments | [Guided tour](https://aaalab-uk.github.io/AAA-Lab/tour.html?lang=en) | [研究导览](https://aaalab-uk.github.io/AAA-Lab/tour.html?lang=zh) |
-| A decision in six steps | [Battery example](https://aaalab-uk.github.io/AAA-Lab/tour.html?lang=en#demo) | [电池案例](https://aaalab-uk.github.io/AAA-Lab/tour.html?lang=zh#demo) |
-| How we plan to assess agents | [Evaluation plan](https://aaalab-uk.github.io/AAA-Lab/?lang=en#evaluation-plan) | [评测计划](https://aaalab-uk.github.io/AAA-Lab/?lang=zh#evaluation-plan) |
+| How agents choose experiments | [Guided tour](https://aaalab-uk.github.io/AAA-Lab/?lang=en) | [研究导览](https://aaalab-uk.github.io/AAA-Lab/?lang=zh) |
+| A decision in six steps | [Battery example](https://aaalab-uk.github.io/AAA-Lab/?lang=en#demo) | [电池案例](https://aaalab-uk.github.io/AAA-Lab/?lang=zh#demo) |
+| Research questions and team | [Project overview](https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=en) | [项目概览](https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=zh) |
+| How we plan to assess agents | [Evaluation plan](https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=en#evaluation-plan) | [评测计划](https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=zh#evaluation-plan) |
 
 ## Which comparison is missing?
 
@@ -22,15 +22,15 @@ Does the amount of electrolyte affect battery capacity? We counted 259 cells wit
 
 The cells with more electrolyte also used a different separator. Either change could explain a difference in capacity.
 
-In the [worked example](https://aaalab-uk.github.io/AAA-Lab/?lang=en#experiments), the agent looks for **cells with Celgard separators and 100 µL of electrolyte** in other records. If the other conditions match, it can compare them with the 127 cells in the first row.
+In the [worked example](https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=en#experiments), the agent looks for **cells with Celgard separators and 100 µL of electrolyte** in other records. If the other conditions match, it can compare them with the 127 cells in the first row.
 
 ## Why record the reason for a test?
 
-Two entries with the same settings look like duplicates. In our [lab notebook example](https://aaalab-uk.github.io/AAA-Lab/?lang=en#memory-example), a note explains that the researcher tested a fresh batch to see if the result held up. Both entries matter.
+Two entries with the same settings look like duplicates. In our [lab notebook example](https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=en#memory-example), a note explains that the researcher tested a fresh batch to see if the result held up. Both entries matter.
 
 Would that note change an agent’s decision? We plan to give two groups of agents the same measurements and corrections. Only one group will see why researchers chose each test.
 
-[Meet the team](https://aaalab-uk.github.io/AAA-Lab/?lang=en#team) · [Browse research resources](https://aaalab-uk.github.io/AAA-Lab/?lang=en#resources) · [Read the original proposal (PDF)](assets/DIGIBAT_Research_Proposal_Jingyu_Sun.pdf)
+[Meet the team](https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=en#team) · [Browse research resources](https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=en#resources) · [Read the original proposal (PDF)](assets/DIGIBAT_Research_Proposal_Jingyu_Sun.pdf)
 
 ---
 
@@ -53,8 +53,8 @@ python -m http.server 5173 --bind 127.0.0.1
 
 | Local preview | English | 简体中文 |
 | --- | --- | --- |
-| Homepage | [Overview](http://localhost:5173/?lang=en) | [项目概览](http://localhost:5173/?lang=zh) |
-| Tour | [Guided tour](http://localhost:5173/tour.html?lang=en) | [研究导览](http://localhost:5173/tour.html?lang=zh) |
+| Tour (home page) | [Guided tour](http://localhost:5173/?lang=en) | [研究导览](http://localhost:5173/?lang=zh) |
+| Overview | [Overview](http://localhost:5173/overview.html?lang=en) | [项目概览](http://localhost:5173/overview.html?lang=zh) |
 
 If port 5173 is busy, use a free port in the command and links.
 
@@ -76,7 +76,7 @@ Use the wheel, swipes, ↑ / ↓ or Page Up / Page Down. Scroll to the edge of a
 | `rm=1` | Reduces motion. |
 | `rm=0` | Requests full motion and clears the saved motion preference. |
 
-Motion defaults to the saved choice or system preference. Put options before the fragment, as in [this Chinese reading view](http://localhost:5173/tour.html?lang=zh&mode=flow&rm=1#demo).
+Motion is on by default. `?rm=1` or the motion button turns it down and the choice is saved; `?rm=0` clears it. A system request for reduced motion only highlights the button. Put options before the fragment, as in [this Chinese reading view](http://localhost:5173/?lang=zh&mode=flow&rm=1#demo).
 
 </details>
 
@@ -84,9 +84,10 @@ Motion defaults to the saved choice or system preference. Put options before the
 
 | Task | Files |
 | --- | --- |
-| Edit the scrolling homepage | [index.html](index.html), [css/project.css](css/project.css), [js/project.js](js/project.js) |
-| Edit the tour and its controls | [tour.html](tour.html), [css/base.css](css/base.css), [js/main.js](js/main.js), [js/deck.js](js/deck.js) |
-| Translate homepage content | [home-en.js](js/strings/home-en.js), [home-zh.js](js/strings/home-zh.js) |
+| Edit the tour (the home page) and its controls | [index.html](index.html), [css/base.css](css/base.css), [js/main.js](js/main.js), [js/deck.js](js/deck.js) |
+| Edit the scrolling overview | [overview.html](overview.html), [css/project.css](css/project.css), [js/project.js](js/project.js) |
+| Change colours for both pages | [css/tokens.css](css/tokens.css) |
+| Translate overview content | [home-en.js](js/strings/home-en.js), [home-zh.js](js/strings/home-zh.js) |
 | Translate tour content | [en.js](js/strings/en.js), [zh.js](js/strings/zh.js) |
 | Change shared colours and type | [css/tokens.css](css/tokens.css) |
 | Edit an interactive diagram | Match its `data-viz` name to files in [js/viz/](js/viz/) and [css/viz/](css/viz/) |
@@ -113,10 +114,10 @@ The [script](tools/build-cjk-subset.py) scans both pages, Chinese translations a
 <details>
 <summary><strong>Preserve bookmarks, diagrams and page metadata</strong></summary>
 
-- Preserve `#overview`, `#research`, `#framework`, `#experiments`, `#team` and `#resources` on the homepage. Load the tour controller only on `tour.html`.
+- Preserve `#overview`, `#research`, `#framework`, `#experiments`, `#team` and `#resources` on the overview page. Load the tour controller only on `index.html`.
 - A link to `#decision-example` or `#evaluation-plan` opens the corresponding section. Test language switching with both open. The final tour panel links to `#archive`.
-- Use `data-cross-page` for links between pages and plain fragments within a page. Keep asset paths relative so they work under `/AAA-Lab/`.
-- The homepage keeps `#top`. JavaScript forwards the other 14 legacy bookmarks to the tour, preserving the query string. Test [the old system link](http://localhost:5173/?lang=zh#system) and keep `#publications` for Research themes.
+- Use `data-cross-page` for links between pages and plain fragments within a page. Links that leave the tour also carry `data-leaves` and the out arrow. Keep asset paths relative so they work under `/AAA-Lab/`.
+- The tour is the home page. Its head forwards bookmarks to overview sections (the `OVERVIEW_IDS` list in [index.html](index.html)) to `overview.html`, preserving the query string and hash. Update that list when an overview id changes; the tour regression checks it. `#top` stays in the tour. Test [an old overview link](http://localhost:5173/?lang=zh#team) and [an old tour link](http://localhost:5173/tour.html?lang=zh#demo); `tour.html` only redirects to the root.
 - Check the labels, accessible summaries and steps of all nine diagrams in both languages. The research question and evaluation stages use [js/main.js](js/main.js).
 - Keep titles, descriptions, canonical and alternate URLs, social cards, JSON-LD and [sitemap.xml](sitemap.xml) consistent. Use each page’s actual modification date for both language entries.
 
@@ -128,7 +129,7 @@ Open both local test pages. The browser runs the checks automatically.
 
 | Browser checks | Expected result | Coverage |
 | --- | --- | --- |
-| [Homepage](http://localhost:5173/dev/regression.html?run=home) | 20/20 | Six sections, language switching, links and images |
+| [Overview](http://localhost:5173/dev/regression.html?run=home) | 20/20 | Six sections, language switching, links and images |
 | [Tour](http://localhost:5173/dev/regression.html?run=tour) | 24/24 | Nine diagrams, forward and reverse navigation, forced Deck and Flow layouts |
 
 Each suite covers nine screen sizes in both languages and two English cases without JavaScript. The tour adds four forced layout checks.
@@ -144,7 +145,7 @@ Each suite covers nine screen sizes in both languages and two English cases with
 
 Use the [diagram harness](http://localhost:5173/dev/harness.html?viz=loop&lang=zh&mode=deck&rm=1) to isolate a diagram. Check it again in the full tour.
 
-Run individual commands in the browser console on the [local tour in Deck mode](http://localhost:5173/tour.html?mode=deck).
+Run individual commands in the browser console on the [local tour in Deck mode](http://localhost:5173/?mode=deck).
 
 ```js
 // Layout in both languages
@@ -176,9 +177,9 @@ Share local and live links in both languages with the test results. **Get explic
 <details>
 <summary><strong>Published files and asset permissions</strong></summary>
 
-The workflow copies `index.html`, `tour.html`, `404.html`, `sitemap.xml`, `.nojekyll`, `assets/`, `css/`, `js/` and `vendor/` into `_site/`. The README, `dev/` and `tools/` stay in the repository.
+The workflow copies `index.html`, `overview.html`, `tour.html`, `404.html`, `sitemap.xml`, `.nojekyll`, `assets/`, `css/`, `js/` and `vendor/` into `_site/`. The README, `dev/` and `tools/` stay in the repository.
 
-Keep the four approved [university logos](https://aaalab-uk.github.io/AAA-Lab/?lang=en#institutions) on white with their original proportions and margins. Captions identify each affiliation, so the logo images use empty alt text.
+Keep the four approved [university logos](https://aaalab-uk.github.io/AAA-Lab/overview.html?lang=en#institutions) on white with their original proportions and margins. Captions identify each affiliation, so the logo images use empty alt text.
 
 Use only approved assets. Portraits and logos have separate permissions from the code. Preserve the notices in [assets/fonts/](assets/fonts/) and the [GSAP and Observer documentation](vendor/README.md).
 

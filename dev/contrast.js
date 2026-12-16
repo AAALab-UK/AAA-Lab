@@ -1,4 +1,4 @@
-// Dev only: contrast audit of rendered text in tour.html in deck mode.
+// Dev only: contrast audit of rendered text in the tour (index.html) in deck mode.
 // Usage: await import('./dev/contrast.js').then(m => m.contrast({ steps: 'all' }))
 // For every leaf text element in each panel (at each step, or the first and
 // last), blends its colour through the opacity of every ancestor onto the

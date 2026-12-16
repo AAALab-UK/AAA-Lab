@@ -1,4 +1,4 @@
-// AAA Lab · Research tour · en · tour.html
+// AAA Lab · Research tour · en · index.html
 export default {
   'meta.title': 'AAA Lab research tour · AI agents for battery experiments',
   'meta.description': 'Explore how AAA Lab studies AI agents that compare hypotheses, learn from earlier battery experiments and decide what evidence to seek next.',
@@ -26,6 +26,8 @@ export default {
   'nav.menuOpen': 'Open menu',
   'nav.menuClose': 'Close menu',
   'nav.reading': 'Reading mode',
+  'nav.overview': 'Team and resources',
+  'a11y.leaves': '(opens the project overview page)',
   'demo.prev': 'Previous',
   'demo.next': 'Next',
   'demo.hint': 'Scroll or use ↑ ↓ to step through the example.',
@@ -150,7 +152,8 @@ export default {
 
   // New keys for the project navigation, team cards and interactive example.
   'cta.home': 'Project overview',
-  'cta.start': 'Start the tour',
+  'cta.research': 'Explore the research',  // hero primary, starts the tour (owner's homepage wording)
+  'cta.example': 'View the battery example',
   'cta.demo': 'Explore the example',
   'cta.team': 'Meet the team',
   'cta.resources': 'Browse resources',

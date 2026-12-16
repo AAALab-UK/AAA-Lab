@@ -1,11 +1,16 @@
 // Local, same-origin regression checks. Leave reader preferences intact.
+// run=tour checks the research tour at the root (index.html); run=home checks
+// the lab overview (overview.html): a paged deck at deck sizes (one panel per
+// screen, the tour's engine and rail), the scrolling page below the threshold,
+// with ?mode=flow and with scripts disabled.
 const run = new URLSearchParams(location.search).get('run');
 const home = run === 'home';
 const preview = document.querySelector('#preview');
 const status = document.querySelector('#status');
 const results = document.querySelector('#results');
 const root = new URL('../', location.href);
-const tour = new URL('tour.html', root);
+const tour = root;
+const overview = new URL('overview.html', root);
 const sections = ['overview', 'research', 'framework', 'experiments', 'team', 'resources'];
 const steps = {
   top: 1, question: 2, ladder: 4, record: 2, rq: 1, loop: 7, demo: 6, system: 7,
@@ -18,6 +23,18 @@ const profiles = [
   'https://github.com/YuyangXueEd',
 ];
 const sizes = [[360, 800], [390, 844], [640, 360], [768, 560], [1024, 640], [1024, 768], [1280, 720], [1363, 936], [1440, 900]];
+// The overview is also checked on the two large windows its panels must fit
+const homeSizes = [...sizes, [1920, 1080], [2133, 1012]];
+// The overview's panels, in order. In the deck each one is a screen.
+const overviewPanels = ['overview', 'case-preview', 'research', 'framework', 'branch-audit', 'experiments',
+  'case-reading', 'memory-example', 'evaluation-plan', 'evaluation-groups', 'team', 'institutions',
+  'resources', 'decision-example', 'roadmap', 'related-research'];
+// The mode a window should get: the tour's rule (js/deck.js decideMode)
+function expectsDeck(w, staticOnly) {
+  if (staticOnly) return false;
+  const forced = new URL(w.location.href).searchParams.get('mode');
+  return forced === 'deck' || (forced !== 'flow' && w.innerWidth >= 1024 && w.innerHeight >= 640);
+}
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const all = (root, selector) => [...root.querySelectorAll(selector)];
 
@@ -28,7 +45,7 @@ async function loadFrame(width, height, lang, staticOnly, forced) {
   frame.title = 'Page under test';
   frame.style.transform = 'scale(' + preview.clientWidth / Math.max(width, height) + ')';
   if (staticOnly) frame.setAttribute('sandbox', 'allow-same-origin');
-  const url = new URL(home ? root : tour);
+  const url = new URL(home ? overview : tour);
   if (!staticOnly) {
     url.searchParams.set('lang', lang);
     if (forced) url.searchParams.set('mode', forced);
@@ -58,22 +75,30 @@ function checkLinks(doc, lang, staticOnly, check) {
   const cross = all(doc, 'a[data-cross-page]').map(a => new URL(a.href));
   const destinations = home ? Object.keys(steps) : [...sections, 'archive'];
   for (const url of cross) {
-    check(url.origin === root.origin && url.pathname === (home ? tour : root).pathname &&
+    check(url.origin === root.origin && url.pathname === (home ? tour : overview).pathname &&
       destinations.includes(url.hash.slice(1)), 'Incorrect cross-page link ' + url.href);
     if (!staticOnly) check(url.searchParams.get('lang') === lang, 'Language lost in ' + url.href);
   }
-  for (const id of home ? ['top', 'rq', 'loop', 'memory', 'measure', 'system', 'demo', 'evaluation'] : ['overview', 'resources', 'archive']) {
+  for (const id of home ? ['top', 'rq', 'loop', 'memory', 'measure', 'system', 'demo', 'evaluation'] : ['overview', 'research', 'team', 'resources', 'archive']) {
     check(cross.some(url => url.hash === '#' + id), 'Missing cross-page link to #' + id);
   }
   if (home) {
     check(cross.some(url => url.searchParams.get('mode') === 'flow' && url.searchParams.get('rm') === '1'),
       'Reading link must open Flow with reduced motion');
     check(doc.querySelector('#archive a[href$=".pdf"]'), 'Missing proposal archive');
+    // The case's two onward links sit on its second panel, "Reading the table"
     for (const id of ['evaluation-plan', 'decision-example']) {
-      check(doc.querySelector('#experiments a[href="#' + id + '"]'), 'Case missing link to #' + id);
+      check(doc.querySelector('#case-reading a[href="#' + id + '"]'), 'Case missing link to #' + id);
     }
   } else {
     check(doc.querySelector('#references [data-cross-page]')?.hash === '#archive', 'Wrong archive destination');
+    // Every link that leaves the tour is marked as leaving
+    for (const a of all(doc, 'a[data-cross-page]')) {
+      check(a.matches('[data-leaves]') && a.querySelector('.out-icon'), 'Unmarked link out of the tour ' + a.getAttribute('href'));
+    }
+    // The amber primary style is reserved for the hero's way into the tour
+    const primary = all(doc, 'a.btn--primary');
+    check(primary.length === 1 && primary[0].getAttribute('href') === '#question', 'Primary links ' + primary.map(a => a.getAttribute('href')));
   }
   const cards = all(doc, home ? '#team [data-member]' : '#collaboration [data-person]');
   check(cards.length === profiles.length, 'Expected four team cards');
@@ -129,10 +154,40 @@ function checkPage(w, doc, lang, staticOnly, check) {
   checkLinks(doc, lang, staticOnly, check);
   checkThemes(doc, lang, check);
   if (home) {
-    check(!w.deck && !html.classList.contains('is-deck'), 'Deck mounted on project page');
+    const ids = all(doc, '[data-panel]').map(el => el.id);
+    check(ids.join() === overviewPanels.join(), 'Panel order ' + ids.join());
+    if (expectsDeck(w, staticOnly)) {
+      // Deck sizes: one panel per screen, the document itself never scrolls
+      check(w.deck?.mode === 'deck' && html.classList.contains('is-deck'), 'No deck at a deck size');
+      check(html.scrollHeight <= w.innerHeight + 1, 'Deck page scrolls: ' + html.scrollHeight + ' > ' + w.innerHeight);
+    } else {
+      // Below the threshold, with ?mode=flow and without scripts: the scrolling page
+      check(!w.deck && !html.classList.contains('is-deck'), 'Deck mounted on the scrolling page');
+      check(html.scrollHeight > w.innerHeight, 'Page does not scroll');
+      check(w.getComputedStyle(doc.querySelector('[data-rail]')).display === 'none', 'Rail shown on the scrolling page');
+    }
+    if (staticOnly) {
+      // Without scripts every panel is laid out; the comparison groups belong
+      // to the evaluation plan and show once that disclosure is open
+      const plan = doc.querySelector('#evaluation-plan details');
+      for (const panel of all(doc, '[data-panel]')) {
+        if (panel.dataset.needs) check(!panel.offsetHeight && !plan.open, 'Dependent panel #' + panel.id + ' shown while the plan is closed');
+        else check(panel.offsetHeight > 0 && w.getComputedStyle(panel).visibility === 'visible', 'Missing static panel #' + panel.id);
+      }
+      plan.open = true;
+      check(doc.getElementById('evaluation-groups').offsetHeight > 0, 'Comparison groups missing with the plan open');
+      plan.open = false;
+      // The hero's CSS entrance runs without scripts too: judge its end state
+      for (const animation of doc.getAnimations()) animation.finish();
+      for (const el of all(doc, '[data-enter]')) {
+        check(w.getComputedStyle(el).opacity === '1', 'Block hidden without scripts in #' + el.closest('[data-panel]')?.id);
+      }
+    } else if (!w.location.search.includes('rm=') && w.localStorage.getItem('motion') !== 'reduced') {
+      // Motion is on by default, whatever the system setting
+      check(!html.classList.contains('reduced-motion'), 'Motion off without ?rm=1 or a stored choice');
+    }
     check(parseFloat(w.getComputedStyle(doc.querySelector('.hero-copy .eyebrow')).fontSize) >= 13,
       'Project name under 13px');
-    check(html.scrollHeight > w.innerHeight, 'Page does not scroll');
     for (const id of sections) {
       const section = doc.getElementById(id);
       check(section && section.offsetHeight && section.textContent.trim(), 'Missing or hidden #' + id);
@@ -176,18 +231,24 @@ async function checkLanguageSwitch(w, doc, lang, check) {
 
   // The two disclosures can stay open together. Translating content above
   // the decision should leave the reader at the same line in either language.
+  // Each link target is a panel now; its disclosure is the details inside.
   const record = doc.getElementById('decision-example');
   const plan = doc.getElementById('evaluation-plan');
+  const groups = doc.getElementById('evaluation-groups');
+  const disclosure = target => target.querySelector('details');
+  check(!disclosure(plan).open && !groups.offsetHeight, 'Comparison groups shown while the evaluation plan is closed');
   for (const target of [plan, record]) {
-    doc.querySelector('#experiments a[href="#' + target.id + '"]').click();
+    doc.querySelector('#case-reading a[href="#' + target.id + '"]').click();
     await wait(60);
-    check(w.location.hash === '#' + target.id && target.open, 'Failed to open #' + target.id);
+    check(w.location.hash === '#' + target.id && disclosure(target).open, 'Failed to open #' + target.id);
   }
-  record.open = false;
-  doc.querySelector('#experiments a[href="#decision-example"]').click();
+  check(groups.offsetHeight > 0, 'Comparison groups missing with the evaluation plan open');
+  disclosure(record).open = false;
+  doc.querySelector('#case-reading a[href="#decision-example"]').click();
   await wait(65);
   const y = record.getBoundingClientRect().top;
-  check(y >= 0 && y < w.innerHeight / 2, 'Decision summary off screen at ' + Math.round(y));
+  check(y >= 0 && y < w.innerHeight / 2, 'Decision record off screen at ' + Math.round(y));
+  check(disclosure(record).open, 'Decision record closed after its link');
   try {
     for (const expected of [lang, next]) {
       // A focus change to the sticky language control can scroll the page
@@ -197,7 +258,7 @@ async function checkLanguageSwitch(w, doc, lang, check) {
       await doc.fonts.ready;
       await wait(85);
       check(doc.documentElement.lang.startsWith(expected), 'Record language switch failed');
-      check(plan.open && record.open, 'Translation closed a disclosure');
+      check(disclosure(plan).open && disclosure(record).open, 'Translation closed a disclosure');
       const shift = Math.round(record.getBoundingClientRect().top - y);
       check(Math.abs(shift) < 3, 'Decision shifted by ' + shift + 'px in ' + expected);
     }
@@ -235,6 +296,166 @@ function checkPanel(w, panel, inDeck, check) {
   return bottom > w.innerHeight;
 }
 
+// One overview panel in the deck: nothing scrolls inside it, and every visible
+// piece of text, control and image sits inside the panel box, inside the
+// viewport and clear of the rail's current panel name.
+function checkOverviewPanel(w, panel, state, check) {
+  const doc = w.document;
+  const box = panel.getBoundingClientRect();
+  const now = doc.querySelector('.rail__now').getBoundingClientRect();
+  check(panel.scrollHeight <= panel.clientHeight + 1,
+    '#' + panel.id + ' scrolls inside (' + state + '): ' + panel.scrollHeight + ' > ' + panel.clientHeight);
+  for (const el of all(panel, 'h1, h2, h3, p, li, a, summary, dt, dd, th, td, img, blockquote')) {
+    if (el.closest('.sr')) continue;
+    if (el.closest('details:not([open])') && !el.closest('summary')) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || w.getComputedStyle(el).visibility === 'hidden') continue;
+    const label = '#' + panel.id + ' ' + (el.classList[0] || el.tagName) + ' (' + state + ')';
+    if (r.left < box.left - 1 || r.right > box.right + 1 || r.right > w.innerWidth + 1) {
+      check(false, label + ' x=' + Math.round(r.left) + '…' + Math.round(r.right));
+    }
+    if (r.top < box.top - 1 || r.bottom > box.bottom + 1 || r.bottom > w.innerHeight + 1) {
+      check(false, label + ' y=' + Math.round(r.top) + '…' + Math.round(r.bottom));
+    }
+    if (r.right > now.left && r.left < now.right && r.bottom > now.top && r.top < now.bottom) {
+      check(false, label + ' under the rail name');
+    }
+  }
+}
+
+// The overview as a deck. A deck forced below the threshold (?mode=deck on a
+// small window) is not expected to fit: there a panel may scroll inside.
+async function checkOverviewDeck(w, doc, lang, check) {
+  const deck = w.deck;
+  if (!deck) throw new Error('Missing window.deck');
+  const fits = w.innerWidth >= 1024 && w.innerHeight >= 640;
+  const go = target => deck.goTo(target, 0, { immediate: true });
+  check(deck.panels.map(panel => panel.id).join() === overviewPanels.join(), 'Deck panels ' + deck.panels.map(panel => panel.id).join());
+  check(deck.panels.every(panel => panel.steps === 1), 'Unexpected steps on the overview');
+
+  // The rail: one labelled tick per panel, the tour's markup
+  const rail = doc.querySelector('[data-rail]');
+  const ticks = all(rail, '.rail__tick');
+  check(!rail.hidden && ticks.length === deck.panels.length, ticks.length + ' rail ticks for ' + deck.panels.length + ' panels');
+  check(ticks.every(tick => tick.getAttribute('aria-label')?.trim() && tick.querySelector('.rail__label')?.textContent.trim()),
+    'Rail tick without a label');
+
+  // Every id opens the panel that holds it; the hash, the header's section
+  // pill, the rail and the inert state of the other panels follow.
+  const targets = all(doc, '[id]').filter(el => !el.closest('svg') && el.closest('[data-panel]'));
+  for (const el of targets) {
+    const panel = el.closest('[data-panel]');
+    go(panel === deck.panels[0].el ? 1 : 0);
+    go(el.id);
+    check(deck.panel.el === panel && panel.classList.contains('is-active'), '#' + el.id + ' opened #' + deck.panel.id);
+    check(w.location.hash === (deck.index ? '#' + panel.id : ''), 'Hash ' + w.location.hash + ' on #' + panel.id);
+    check(doc.querySelector('.nav-link[aria-current]')?.hash === '#' + panel.dataset.navGroup, 'Wrong header section on #' + panel.id);
+    check(all(doc, '[data-panel]').every(other => other.inert === (other !== panel)), 'A hidden panel is reachable from #' + panel.id);
+    check(ticks.filter(tick => tick.getAttribute('aria-current') === 'step').length === 1 &&
+      ticks[deck.index].getAttribute('aria-current') === 'step', 'Rail out of step on #' + panel.id);
+    check(doc.querySelector('[data-rail-name]').textContent === ticks[deck.index].querySelector('.rail__label').textContent,
+      'Rail name out of step on #' + panel.id);
+  }
+  go(0);
+  ticks[7].click();
+  check(deck.index === 7 && w.location.hash === '#' + overviewPanels[7], 'Rail click landed on #' + deck.panel.id);
+  deck.settleTransitions();
+
+  // Fit: every panel with all disclosures closed, then each disclosure open
+  // in turn. A disclosure keeps the room its open content needs, so opening
+  // it must not move anything else on the panel.
+  const disclosures = all(doc, 'details');
+  const saved = disclosures.map(item => item.open);
+  let states = 0;
+  const inspect = (panel, state) => {
+    go(panel.id);
+    states++;
+    if (fits) return checkOverviewPanel(w, panel.el, state, check);
+    // Forced deck on a small window: content may scroll, never clip
+    check(panel.el.scrollHeight <= panel.el.clientHeight + 2 || ['auto', 'scroll'].includes(w.getComputedStyle(panel.el).overflowY),
+      '#' + panel.id + ' is clipped (' + state + ')');
+  };
+  disclosures.forEach(item => { item.open = false; });
+  for (const panel of deck.panels) inspect(panel, 'disclosures closed');
+  for (const item of disclosures) {
+    const panel = deck.panels[deck.indexOf(item)];
+    const name = item.querySelector('summary').textContent.trim().replace(/\s+/g, ' ').slice(0, 32);
+    go(panel.id);
+    const marks = all(panel.el, 'h1, h2, h3, p, a, li, summary, table, img').filter(el => !item.contains(el) || el.matches('summary'));
+    const place = () => marks.map(el => Math.round(el.getBoundingClientRect().top)).join();
+    const before = place();
+    item.open = true;
+    if (fits) check(place() === before, 'Opening "' + name + '" moved content on #' + panel.id);
+    inspect(panel, 'open: ' + name);
+    item.open = false;
+  }
+  disclosures.forEach((item, i) => { item.open = saved[i]; });
+
+  // In-page links open the panel that holds their target, and its disclosure
+  for (const id of ['evaluation-plan', 'decision-example']) {
+    const item = doc.getElementById(id).querySelector('details');
+    item.open = false;
+    go('case-reading');
+    doc.querySelector('#case-reading a[href="#' + id + '"]').click();
+    check(deck.panel.id === id && w.location.hash === '#' + id && item.open, 'Link failed to open #' + id);
+    deck.settleTransitions();
+  }
+  for (const link of all(doc, '.mast .nav-link')) {
+    go(link.hash === '#overview' ? 'team' : 'overview');
+    link.click();
+    check(deck.panel.id === link.hash.slice(1) && link.getAttribute('aria-current') === 'location', 'Header link ' + link.hash + ' landed on #' + deck.panel.id);
+    deck.settleTransitions();
+  }
+
+  // Translating in place keeps the panel, the hash and the open disclosures,
+  // renames the rail and still fits.
+  const stored = w.localStorage.getItem('lang');
+  const next = lang === 'zh' ? 'en' : 'zh';
+  const toggle = async () => {
+    doc.querySelector('[data-lang-toggle]').click();
+    await doc.fonts.ready;
+    await wait(250);
+  };
+  try {
+    go('team');
+    const name = doc.querySelector('[data-rail-name]').textContent;
+    await toggle();
+    check(doc.documentElement.lang.startsWith(next), 'Language switch failed');
+    check(deck.panel.id === 'team' && w.location.hash === '#team', 'Language switch left #team for #' + deck.panel.id);
+    check(doc.querySelector('.nav-link[aria-current]')?.hash === '#team', 'Wrong active section');
+    check(doc.querySelector('[data-rail-name]').textContent !== name, 'Rail name not translated');
+    checkLinks(doc, next, false, check);
+    checkThemes(doc, next, check);
+    disclosures.forEach(item => { item.open = true; });
+    for (const panel of deck.panels) inspect(panel, next + ', disclosures open');
+    go('decision-example');
+    await toggle();
+    check(doc.documentElement.lang.startsWith(lang), 'Record language switch failed');
+    check(deck.panel.id === 'decision-example' && disclosures.every(item => item.open), 'Translation closed a disclosure or left the panel');
+    for (const panel of deck.panels) inspect(panel, lang + ', disclosures open');
+    disclosures.forEach((item, i) => { item.open = saved[i]; });
+  } finally {
+    if (stored === null) w.localStorage.removeItem('lang');
+    else w.localStorage.setItem('lang', stored);
+  }
+  return 'Deck · ' + deck.panels.length + ' panels · ' + states + ' states' + (fits ? '' : ' · forced below the threshold, fit not required');
+}
+
+// Homepage bookmarks: the tour forwards every overview-only id. The list in
+// index.html must equal the ids of overview.html that the tour lacks (SVG
+// icon symbols excluded).
+let overviewIds = null;
+async function checkForwarding(w, check) {
+  if (!overviewIds) {
+    const html = await fetch(overview, { cache: 'no-store' }).then(r => r.text());
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    overviewIds = all(doc, '[id]').map(el => el.id).filter(id => !doc.getElementById(id).closest('svg'));
+  }
+  const expected = overviewIds.filter(id => !w.document.getElementById(id)).sort();
+  const listed = [...(w.OVERVIEW_IDS || [])].sort();
+  check(expected.join() === listed.join(), 'Forwarded ids ' + listed.join() + ' differ from ' + expected.join());
+}
+
 async function checkTour(w, doc, check) {
   const deck = w.deck;
   if (!deck) throw new Error('Missing window.deck');
@@ -245,7 +466,11 @@ async function checkTour(w, doc, check) {
   check(nav.scrollWidth <= nav.clientWidth + 1, 'Tour navigation overflows');
   if (w.location.search.includes('rm=1')) {
     check(doc.documentElement.classList.contains('reduced-motion'), 'Reduced motion override ignored');
+  } else if (!w.location.search.includes('rm=') && w.localStorage.getItem('motion') !== 'reduced') {
+    // Motion is on by default, whatever the system setting
+    check(!doc.documentElement.classList.contains('reduced-motion'), 'Motion off without ?rm=1 or a stored choice');
   }
+  await checkForwarding(w, check);
   const ready = all(doc, '[data-viz-state="ready"]');
   check(ready.length === 9, 'Only ' + ready.length + ' of 9 diagrams ready');
   const gaps = all(doc, '#demo .ad-node--gap .ad-node__count');
@@ -318,11 +543,9 @@ async function checkTour(w, doc, check) {
 }
 
 async function batch() {
-  const cases = sizes.flatMap(([width, height]) => ['en', 'zh'].map(lang => [width, height, lang, false]));
-  if (!home) {
-    for (const lang of ['en', 'zh']) {
-      cases.push([768, 560, lang, false, 'deck'], [1440, 900, lang, false, 'flow']);
-    }
+  const cases = (home ? homeSizes : sizes).flatMap(([width, height]) => ['en', 'zh'].map(lang => [width, height, lang, false]));
+  for (const lang of ['en', 'zh']) {
+    cases.push([768, 560, lang, false, 'deck'], [1440, 900, lang, false, 'flow']);
   }
   cases.push([390, 844, 'en', true], [1280, 720, 'en', true]);
   let failed = 0;
@@ -332,13 +555,19 @@ async function batch() {
     status.textContent = 'Running ' + (results.children.length + 1) + '/' + cases.length + ' · ' + title;
     const errors = new Set();
     const check = (ok, issue) => { if (!ok) errors.add(issue); };
-    let detail = home ? '6 sections' : '15 static panels';
+    let detail = home ? '16 static panels' : '15 static panels';
     try {
       const { w, doc } = await loadFrame(width, height, lang, staticOnly, forced);
       check(w.innerWidth === width && w.innerHeight === height, 'Frame dimensions differ from request');
       checkPage(w, doc, lang, staticOnly, check);
       await checkTeamImages(doc, check);
-      if (home && !staticOnly) await checkLanguageSwitch(w, doc, lang, check);
+      if (home && !staticOnly) {
+        if (expectsDeck(w, false)) detail = await checkOverviewDeck(w, doc, lang, check);
+        else {
+          await checkLanguageSwitch(w, doc, lang, check);
+          detail = 'Flow · 6 sections · 16 panels';
+        }
+      }
       if (!home && !staticOnly) detail = await checkTour(w, doc, check);
     } catch (error) {
       errors.add(error.message);

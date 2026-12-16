@@ -76,7 +76,7 @@ export default {
   "home.system.alt": "The coordinator opens independent hypothesis branches. Evidence from past or new experiments goes through review. Verified observations inform the next round.",
   "home.system.link": "Explore the system design",
   "home.case.kicker": "Battery example · Public data",
-  "home.case.title": "Does electrolyte volume <em>affect battery capacity?</em>",
+  "home.case.title": "Does electrolyte volume <em class=\"accent\">affect battery capacity?</em>",
   "home.case.lead": "A separator keeps the electrodes apart. The electrolyte carries ions between them. Would changing the volume from 60 to 100 µL affect how much charge a cell can deliver?",
   "home.case.label": "Number of cells by separator type and electrolyte volume",
   "home.case.col1": "Separator",
@@ -211,5 +211,7 @@ export default {
   "home.hero.collabLabel": "Research collaboration",
   "home.hero.teamLink": "Meet the team",
   "home.system.return": "Use the reviewed evidence to revisit the hypotheses.",
-  "home.case.heading": "Separator / volume"
+  "home.case.heading": "Separator / volume",
+  "home.rail.reading": "Reading the table",
+  "home.rail.groups": "Comparison groups"
 };

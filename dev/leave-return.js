@@ -1,4 +1,4 @@
-// Dev only: on tour.html in deck mode, check that a return to the hero keeps its measured
+// Dev only: on the tour (index.html) in deck mode, check that a return to the hero keeps its measured
 // layout (inline custom properties on #top survive panel transitions).
 // Usage: await import('./dev/leave-return.js').then(m => m.run())
 // Shims requestAnimationFrame with a timer so GSAP runs in a hidden pane.

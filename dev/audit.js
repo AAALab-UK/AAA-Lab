@@ -1,4 +1,4 @@
-// Dev only: fit audit for the deck. Load in the console on tour.html:
+// Dev only: fit audit for the deck. Load in the console on the tour (index.html):
 //   await import('./dev/audit.js').then(m => m.both())
 // Reports, per panel, the vertical extent of the text content, the title size
 // and line count, and the mount size (it removes .no-viz so missing modules

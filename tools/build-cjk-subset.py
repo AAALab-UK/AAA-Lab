@@ -30,7 +30,7 @@ OUT = ROOT / "assets" / "fonts" / "NotoSerifSC-500-subset.woff2"
 # Files whose Chinese characters must be covered
 SOURCES = [
     ROOT / "index.html",
-    ROOT / "tour.html",
+    ROOT / "overview.html",
     *sorted((ROOT / "js" / "strings").glob("*zh.js")),
     *sorted((ROOT / "js" / "viz").glob("*.js")),
 ]

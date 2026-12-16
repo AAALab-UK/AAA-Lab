@@ -21,7 +21,7 @@
       margin: 0;
       display: grid;
       place-items: center;
-      background: #091419;
+      background: var(--bg, #091419);
       color: var(--text, #f4f2ec);
       font-family: var(--font-sans, system-ui);
     }
@@ -43,12 +43,12 @@
     <h1>Page not found<span lang="zh-Hans">未找到此页面</span></h1>
     <nav aria-label="AAA Lab">
       <div>
-        <a href="./?lang=en">Project overview</a>
-        <a href="tour.html?lang=en">Research tour</a>
+        <a href="./?lang=en">Research tour</a>
+        <a href="overview.html?lang=en">Project overview</a>
       </div>
       <div lang="zh-Hans">
-        <a href="./?lang=zh">项目概览</a>
-        <a href="tour.html?lang=zh">研究导览</a>
+        <a href="./?lang=zh">研究导览</a>
+        <a href="overview.html?lang=zh">项目概览</a>
       </div>
     </nav>
   </main>

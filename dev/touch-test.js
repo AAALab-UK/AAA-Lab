@@ -1,4 +1,4 @@
-// Dev only: synthetic touch checks in a touch-capable browser on tour.html?mode=deck.
+// Dev only: synthetic touch checks in a touch-capable browser on ./?mode=deck.
 // Usage: await import('./dev/touch-test.js').then(m => m.run())
 // Chrome's Observer listens to pointer events (pointerType "touch"), so the
 // gestures are synthetic PointerEvents. A synthetic tap never produces a
@@ -107,19 +107,48 @@ async function gestures(counts) {
   await run1('start tour, tap + native click', start, { nativeClick: true });
   res.cases = cases;
   // The duplicate guard, with stand-in events (a real native click is
-  // isTrusted, which a script cannot produce)
-  const d = window.deck.dropDuplicateClick;
-  if (d && lang && start) {
+  // isTrusted, which a script cannot produce). eventPhase 0 = dispatch done,
+  // 2 = still dispatching (a handler is running).
+  const d = window.deck.dropDuplicateClick, press = window.deck.notePress;
+  if (d && press && lang && start) {
     const btn = lang, child = lang.firstElementChild || lang, other = start;
-    const t0 = performance.now() + 1e6; // clear of any real clicks above
-    res.guard = [
-      ['native click on toggle', d({ isTrusted: true, target: btn }, t0), false],
-      ['re-dispatch 550 ms later, same toggle', d({ isTrusted: false, target: btn }, t0 + 550), true],
-      ['re-dispatch on a child of the toggle', d({ isTrusted: false, target: child }, t0 + 600), true],
-      ['synthetic click on another control', d({ isTrusted: false, target: other }, t0 + 600), false],
-      ['re-dispatch 1.6 s later', d({ isTrusted: false, target: btn }, t0 + 1600), false],
-      ['a later native click (2 s)', d({ isTrusted: true, target: btn }, t0 + 2000), false],
-    ].map(([label, got, want]) => `${label}: ${got ? 'dropped' : 'passed'} ${got === want ? 'OK' : 'WRONG'}`);
+    const container = lang.parentElement;
+    const touch = () => press({ type: 'pointerdown', pointerType: 'touch' });
+    const mouse = () => press({ type: 'pointerdown', pointerType: 'mouse' });
+    const native = (target, extra = {}) => ({ isTrusted: true, target, detail: 1, pointerType: 'touch', eventPhase: 0, ...extra });
+    const synth = (target) => ({ isTrusted: false, target });
+    const rows = [];
+    const check = (label, got, want) => rows.push(`${label}: ${got ? 'dropped' : 'passed'} ${got === want ? 'OK' : 'WRONG'}`);
+    // (1) desktop mouse: a real click on a container whose handler clicks a child
+    mouse();
+    let outer = native(container, { pointerType: 'mouse', eventPhase: 2 });
+    check('mouse click, handler clicks a child (in dispatch)', (d(outer), d(synth(child))), false);
+    outer.eventPhase = 0;
+    check('mouse click, child clicked after dispatch', d(synth(child)), false);
+    // (1b) the same with a touch tap: nested click inside the tap's own dispatch
+    touch();
+    outer = native(container, { eventPhase: 2 });
+    check('tap on container, handler clicks a child (in dispatch)', (d(outer), d(synth(child))), false);
+    // (2) clean tap, then a second tap with slight movement (re-dispatch only)
+    touch(); d(native(btn));
+    touch();
+    check('second tap within 1.5 s, re-dispatch only', d(synth(btn)), false);
+    // the original double toggle: native click (handler ~500 ms), then the copy
+    touch(); d(native(btn));
+    check('tap + long native click, then re-dispatch', d(synth(btn)), true);
+    check('a second re-dispatch after one drop', d(synth(btn)), false);
+    touch(); d(native(btn));
+    check('re-dispatch on a child of the toggle', d(synth(child)), true);
+    touch(); d(native(btn));
+    check('synthetic click on another control', d(synth(other)), false);
+    // keyboard Enter or Space (detail 0), then a programmatic click
+    touch(); d(native(btn, { detail: 0, pointerType: '' }));
+    check('keyboard activation, then programmatic click', d(synth(btn)), false);
+    press({ type: 'keydown' }); d(native(btn, { detail: 0, pointerType: '' }));
+    check('keyboard only, then programmatic click', d(synth(btn)), false);
+    touch(); d(native(btn, { eventPhase: 0 }));
+    res.guard = rows;
+    press({ type: 'pointerdown', pointerType: 'mouse' }); // leave the guard disarmed
   }
   return res;
 }

@@ -43,18 +43,6 @@ html {
   color-scheme: dark;
   hanging-punctuation: first last;
 }
-body[data-page="tour"] {
-  --bg: #091419;
-  --bg-veil: rgb(9 20 25 / 0.97);
-  --bg-translucent: rgb(9 20 25 / 0.87);
-  --stroke-1: #2d3c43;
-  --stroke-2: #40515a;
-  --surface-1: #0b1d25;
-  --surface-2: #122831;
-  --surface-3: #193039;
-  --text-muted: #b7c2c4;
-  --text-faint: #98aaae;
-}
 body {
   min-height: 100vh;
   background: var(--bg);
@@ -222,7 +210,7 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
   position: absolute;
   inset: var(--space-75) var(--space-100);
   border-radius: var(--radius-full);
-  background: rgb(0 0 0 / 0.18);
+  background: var(--shade);
   animation: skeleton 1.4s var(--ease) infinite;
 }
 @keyframes skeleton { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.8; } }
@@ -261,6 +249,9 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
 .reduced-motion .motion-toggle__icon--play { display: block; }
 .reduced-motion .motion-toggle__icon--pause { display: none; }
 .reduced-motion .motion-toggle { color: var(--accent); }
+/* The system asks for reduced motion but motion stays on until the reader
+   chooses: outline the toggle so it is easy to find */
+.motion-hint .motion-toggle { border-color: var(--accent-line); color: var(--accent); }
 .motion-toggle--labelled { padding: 0 var(--space-200); border-color: var(--stroke-2); }
 @media (max-width: 767.98px) { .nav__actions > .motion-toggle { display: none; } }
 .lang-toggle:active { transform: translateY(1px); }
@@ -336,7 +327,13 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
 .nav__link:active { transform: translateY(1px); }
 .nav__link:focus-visible { border-radius: var(--radius-full); }
 .nav__actions { display: flex; align-items: center; gap: var(--space-50); margin-left: var(--space-50); }
-.nav__cta { display: none; }
+/* Links that leave the tour for overview.html carry an out arrow */
+[data-leaves] { display: inline-flex; align-items: center; gap: var(--space-50); }
+.out-icon { flex: none; width: 0.875em; height: 0.875em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav__leave { margin-left: var(--space-100); padding-left: var(--space-100); border-left: 1px solid var(--stroke-2); }
+.mobile-menu__leave { margin-top: var(--space-200); }
+/* One quiet way out to the overview while the full link list is hidden */
+.nav__out { display: none; }
 .nav__toggle {
   position: relative;
   width: 36px; height: 36px;
@@ -360,7 +357,7 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
 .nav__toggle-line:nth-child(2) { transform: translateY(3px); }
 .nav__toggle[aria-expanded="true"] .nav__toggle-line:nth-child(1) { transform: rotate(45deg); }
 .nav__toggle[aria-expanded="true"] .nav__toggle-line:nth-child(2) { transform: rotate(-45deg); }
-@media (min-width: 640px) { .nav__cta { display: inline-flex; } }
+@media (min-width: 640px) and (max-width: 1199.98px) { .nav__out { display: inline-flex; } }
 @media (min-width: 1200px) {
   .nav__links { display: flex; }
   .nav__toggle { display: none; }
@@ -370,10 +367,6 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
 html:not(.is-deck) [data-reading-link] { display: none; }
 @media (max-width: 639.98px) {
   .nav__actions [data-reading-link] { display: none; }
-}
-@media (min-width: 1200px) and (max-width: 1439.98px) {
-  /* The brand also links home. Give reading mode priority in the full nav. */
-  .is-deck .nav__cta { display: none; }
 }
 
 /* Mobile menu: full height panel, staggered link entrance */
@@ -449,7 +442,22 @@ html.menu-open { overflow: hidden; }
 .rail:not([hidden]) { display: flex; }
 .rail__list { pointer-events: auto; }
 /* No transform on .rail: .rail__now is fixed to the viewport corner */
-.rail__list { display: grid; gap: 0; justify-items: end; }
+.rail__list { position: relative; display: grid; gap: 0; justify-items: end; }
+/* Guaranteed backing behind the tick marks, whatever photograph lies under
+   the rail: a narrow capsule of --bg-backing. On a plain panel it is the
+   page colour and does not show. */
+.rail__list::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--space-100));
+  bottom: calc(-1 * var(--space-100));
+  right: calc(-1 * var(--space-100));
+  width: calc(var(--space-100) * 2 + var(--space-200));
+  border-radius: var(--radius-full);
+  background: var(--bg-backing);
+  pointer-events: none;
+}
 .rail__tick {
   position: relative;
   display: flex;
@@ -463,13 +471,13 @@ html.menu-open { overflow: hidden; }
   content: "";
   width: var(--space-100);
   height: 1px;
-  background: var(--stroke-2);
+  background: var(--mark-rest); /* not yet visited: 3:1 or more, the tick is the button's only mark */
   transform-origin: right center;
   transition: background-color var(--dur-fast) var(--ease), transform var(--dur-base) var(--ease);
 }
 .rail__tick:hover::after { background: var(--text-muted); transform: scaleX(1.5); }
 .rail__tick[aria-current="step"]::after { background: var(--accent); transform: scaleX(2); }
-.rail__tick.is-past::after { background: var(--mark-faint); }
+.rail__tick.is-past::after { background: var(--mark-past); }
 .rail__label {
   position: absolute;
   right: calc(100% + var(--space-75));
@@ -489,10 +497,14 @@ html.menu-open { overflow: hidden; }
 .rail__tick:focus-visible .rail__label { opacity: 1; transform: translate(0, -50%); }
 .rail__now {
   position: fixed;
-  right: var(--space-300);
-  bottom: var(--space-300);
+  /* The text stays where it was; the padding is the backing pill around it */
+  right: calc(var(--space-300) - var(--space-100));
+  bottom: calc(var(--space-300) - var(--space-50));
   display: flex;
   gap: var(--space-100);
+  padding: var(--space-50) var(--space-100);
+  border-radius: var(--radius-full);
+  background: var(--bg-backing);
   color: var(--text-faint);
   pointer-events: none;
 }
@@ -695,7 +707,9 @@ html.is-deck body {
   /* The text under the headline stays in the left 46 percent, clear of the
      photograph's lit area */
   .panel--hero .hero__sub, .panel--hero .hero__byline { max-width: min(var(--measure), 46%); }
-  .panel--hero .hero__actions { max-width: 46%; }
+  /* The three hero buttons may run to the photo box's left edge, where its
+     mask is still fully transparent (the left fade runs 14% of the box) */
+  .panel--hero .hero__actions { max-width: 50%; column-gap: var(--space-100); }
 }
 .is-deck .panel--hero .panel__inner { gap: 0; }
 /* Deck, wide screens: the text sits in the upper part of the panel so the
@@ -730,7 +744,7 @@ html.is-deck body {
 .hero__title {
   max-width: var(--measure-hero);
   width: fit-content;
-  background: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
+  background: linear-gradient(90deg, var(--heading-from) 0%, var(--heading-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -740,6 +754,8 @@ html.is-deck body {
 .hero__line { display: block; }
 .hero__sub { max-width: var(--measure); margin-top: var(--space-300); }
 .hero__actions { margin-top: var(--space-500); display: flex; flex-wrap: wrap; gap: var(--space-200); align-items: center; }
+/* Reading mode is the phone layout: each hero button is a 44px touch target */
+.is-flow .hero__actions .btn { min-height: 44px; }
 .hero__byline { max-width: var(--measure); margin-top: var(--space-600); }
 @media (max-height: 800px) {
   .is-deck .hero__actions { margin-top: var(--space-400); }
@@ -954,7 +970,7 @@ html.is-deck body {
 }
 .tw { color: var(--text-dim); -webkit-text-fill-color: currentColor; transition: color var(--dur-base) var(--ease); }
 .tw.is-lit { color: var(--text); }
-em.accent .tw { color: rgb(245 184 96 / 0.3); }
+em.accent .tw { color: var(--accent-dim); }
 em.accent .tw.is-lit { color: var(--accent); }
 
 /* =========================================================================
