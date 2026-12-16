@@ -2,16 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://aaalab-uk.github.io/AAA-Lab/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://aaalab-uk.github.io/AAA-Lab/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://aaalab-uk.github.io/AAA-Lab/?lang=zh"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://aaalab-uk.github.io/AAA-Lab/"/>
   </url>
   <url>
     <loc>https://aaalab-uk.github.io/AAA-Lab/?lang=zh</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://aaalab-uk.github.io/AAA-Lab/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://aaalab-uk.github.io/AAA-Lab/?lang=zh"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://aaalab-uk.github.io/AAA-Lab/"/>
+  </url>
+  <url>
+    <loc>https://aaalab-uk.github.io/AAA-Lab/tour.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aaalab-uk.github.io/AAA-Lab/tour.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://aaalab-uk.github.io/AAA-Lab/tour.html?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aaalab-uk.github.io/AAA-Lab/tour.html"/>
+  </url>
+  <url>
+    <loc>https://aaalab-uk.github.io/AAA-Lab/tour.html?lang=zh</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aaalab-uk.github.io/AAA-Lab/tour.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://aaalab-uk.github.io/AAA-Lab/tour.html?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aaalab-uk.github.io/AAA-Lab/tour.html"/>
   </url>
 </urlset>

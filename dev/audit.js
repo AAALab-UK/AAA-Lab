@@ -1,5 +1,5 @@
-// Dev only: fit audit for the deck. Load in the console on index.html:
-//   await import('/dev/audit.js').then(m => m.both())
+// Dev only: fit audit for the deck. Load in the console on tour.html:
+//   await import('./dev/audit.js').then(m => m.both())
 // Reports, per panel, the vertical extent of the text content, the title size
 // and line count, and the mount size (it removes .no-viz so missing modules
 // still report the box their mount would get).
@@ -29,7 +29,9 @@ export async function audit({ withViz = true } = {}) {
     const lines = Math.round(h.getBoundingClientRect().height / lh);
     const m = p.querySelector('.panel__media .viz');
     const mr = m && m.getBoundingClientRect();
-    const over = maxB > H - 8 || minT < 56;
+    const scroll = ['auto', 'scroll'].includes(getComputedStyle(p).overflowY)
+      ? Math.max(0, p.scrollHeight - p.clientHeight) : 0;
+    const over = maxB > H + scroll - 8 || minT < 56;
     // Any intersection between a photograph and a text box is a failure
     // (faded mask regions are not exempt)
     const hits = [];
@@ -46,15 +48,23 @@ export async function audit({ withViz = true } = {}) {
       });
       photos.push(`${p.id} photo ${Math.round(a.left)},${Math.round(a.top)} ${Math.round(a.width)}x${Math.round(a.height)}`);
     });
-    out.push(`${p.id}: ${Math.round(minT)}-${Math.round(maxB)}/${H}${over ? ' OVER' : ''} title ${fs}px x${lines}${mr ? ` mount ${Math.round(mr.width)}x${Math.round(mr.height)}` : ''}${hits.length ? ` PHOTO-TEXT FAIL [${hits.join(', ')}]` : ''}${designed.length ? ` photo-under-text by design: ${designed.length} boxes` : ''}`);
+    out.push(`${p.id}: ${Math.round(minT)}-${Math.round(maxB)}/${H}${scroll ? ` scroll +${scroll}px` : ''}${over ? ' OVER' : ''} title ${fs}px x${lines}${mr ? ` mount ${Math.round(mr.width)}x${Math.round(mr.height)}` : ''}${hits.length ? ` PHOTO-TEXT FAIL [${hits.join(', ')}]` : ''}${designed.length ? ` photo-under-text by design: ${designed.length} boxes` : ''}`);
   }
   return out.join('\n') + '\n' + photos.join('\n');
 }
 export async function both() {
-  const i18n = await import('/js/i18n.js');
-  let r = `EN ${innerWidth}x${innerHeight}\n${await audit()}`;
-  i18n.setLang('zh'); await document.fonts.ready; await sleep(400);
-  r += `\nZH\n${await audit()}`;
-  i18n.setLang('en');
-  return r;
+  const { setLang, getLang } = await import('../js/i18n.js');
+  const original = getLang(), { index, step } = window.deck;
+  const reports = [];
+  try {
+    for (const lang of ['en', 'zh']) {
+      if (getLang() !== lang) setLang(lang, { persist: false });
+      await document.fonts.ready; await sleep(400);
+      reports.push(`${lang.toUpperCase()} ${innerWidth}x${innerHeight}\n${await audit()}`);
+    }
+    return reports.join('\n');
+  } finally {
+    if (getLang() !== original) setLang(original, { persist: false });
+    window.deck.goTo(index, step, { immediate: true });
+  }
 }

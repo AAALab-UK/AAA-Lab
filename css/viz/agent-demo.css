@@ -14,9 +14,14 @@
   height: 100%;
   min-height: 0;
 }
+.viz[data-viz="agent-demo"] .ad:not(.ad--flow) {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
+}
 
 /* ---------- Frame ---------- */
 .viz[data-viz="agent-demo"] .ad__frame {
+  container: demo-frame / inline-size;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 0;
@@ -71,6 +76,14 @@
 }
 .viz[data-viz="agent-demo"] .ad__tab.is-active { color: var(--text); background: var(--surface-3); }
 .viz[data-viz="agent-demo"] .ad__tab.is-active::after { transform: scaleX(1); }
+@container demo-frame (width < 575px) {
+  .viz[data-viz="agent-demo"] .ad__app { display: none; }
+  .viz[data-viz="agent-demo"] .ad__bar { padding-inline: var(--space-75); gap: var(--space-75); }
+  .viz[data-viz="agent-demo"] .ad__tab { padding-inline: var(--space-50); font-size: var(--text-xs); }
+}
+@container demo-frame (width < 365px) {
+  .viz[data-viz="agent-demo"] .ad__cells { display: none; }
+}
 
 .viz[data-viz="agent-demo"] .ad__body {
   position: relative;
@@ -101,13 +114,20 @@
 
 /* ---------- Rail: caption + notes ---------- */
 .viz[data-viz="agent-demo"] .ad__rail {
+  container: demo-notes / size;
   display: flex;
   flex-direction: column;
   gap: var(--space-200);
   min-height: 0;
-  overflow: hidden;
 }
 .viz[data-viz="agent-demo"] .ad__cap { max-width: none; }
+.viz[data-viz="agent-demo"] .ad__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  gap: var(--space-50);
+}
 .viz[data-viz="agent-demo"] .ad__ticks { display: flex; gap: var(--space-50); margin-bottom: var(--space-50); }
 .viz[data-viz="agent-demo"] .ad__tick {
   flex: 0 0 var(--space-300);
@@ -182,6 +202,19 @@
 .viz[data-viz="agent-demo"] .ad__entry--ok .ad__txt,
 .viz[data-viz="agent-demo"] .ad__entry--flag .ad__txt { color: var(--text); }
 
+/* A short stage shows the notes for this step. Moving back restores the
+   corresponding notes, and continuous reading always includes every entry. */
+@container demo-notes (height < 490px) or (width < 325px) {
+  .viz[data-viz="agent-demo"] .ad__entry:not(.is-current) { display: none; }
+}
+@container demo-notes (height < 370px) {
+  .viz[data-viz="agent-demo"] .ad__cap,
+  .viz[data-viz="agent-demo"] .ad__notes { gap: var(--space-50); }
+  .viz[data-viz="agent-demo"] .ad__cap .viz-caption__title { font-size: var(--text-base); line-height: 1.25; }
+  .viz[data-viz="agent-demo"] .ad__cap .viz-caption__text { font-size: 13px; line-height: 1.35; }
+  .viz[data-viz="agent-demo"] .ad__txt { line-height: 16px; }
+}
+
 /* ---------- SVG text ---------- */
 .viz[data-viz="agent-demo"] .ad-t { font-family: var(--font-sans); fill: var(--text); }
 .viz[data-viz="agent-demo"] .ad-m { font-family: var(--font-mono); letter-spacing: 0.02em; fill: var(--text-muted); }
@@ -207,11 +240,10 @@
 .viz[data-viz="agent-demo"] .ad-node__count { fill: var(--text-muted); }
 .viz[data-viz="agent-demo"] .ad-node--gap .ad-node__box { fill: var(--bg); stroke: var(--text-faint); stroke-dasharray: 3 3; }
 .viz[data-viz="agent-demo"] .ad-node--gap .ad-node__name { fill: var(--text-muted); }
-.viz[data-viz="agent-demo"] .ad-node--gap .ad-node__count { fill: var(--text-faint); }
+.viz[data-viz="agent-demo"] .ad-node--gap .ad-node__count { fill: var(--accent); font-family: var(--font-sans); }
 .viz[data-viz="agent-demo"] .ad-node--prop .ad-node__box { fill: var(--accent-soft); stroke: var(--accent); stroke-dasharray: 4 3; }
 .viz[data-viz="agent-demo"] .ad-node--prop .ad-node__count { fill: var(--accent); }
 .viz[data-viz="agent-demo"] .ad-gapmark__d { fill: var(--flag); }
-.viz[data-viz="agent-demo"] .ad-gaptext { fill: var(--flag); text-transform: uppercase; }
 .viz[data-viz="agent-demo"] .ad-scan { pointer-events: none; }
 .viz[data-viz="agent-demo"] .ad-scan-stop0 { stop-color: var(--accent); stop-opacity: 0; }
 .viz[data-viz="agent-demo"] .ad-scan-stop1 { stop-color: var(--accent); stop-opacity: 0.22; }
@@ -259,12 +291,28 @@
 .viz[data-viz="agent-demo"] .ad-exc__t { fill: var(--danger); }
 .viz[data-viz="agent-demo"] .ad-legend__t { fill: var(--text-muted); }
 
-.viz[data-viz="agent-demo"] .ad-replay { cursor: pointer; }
-.viz[data-viz="agent-demo"] .ad-replay__box { fill: var(--surface-2); stroke: var(--stroke-2); }
-.viz[data-viz="agent-demo"] .ad-replay__glow { fill: var(--accent-soft); stroke: var(--accent); }
-.viz[data-viz="agent-demo"] .ad-replay__icon { fill: var(--accent); }
-.viz[data-viz="agent-demo"] .ad-replay__t { fill: var(--text); }
-.viz[data-viz="agent-demo"] .ad-replay:hover .ad-replay__box { stroke: var(--accent-line); }
+.viz[data-viz="agent-demo"] .ad-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-75);
+  min-height: 32px;
+  padding-inline: var(--space-100);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--accent-line);
+  background: var(--surface-2);
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+}
+.viz[data-viz="agent-demo"] .ad-replay::before {
+  content: "";
+  border-left: 8px solid var(--accent);
+  border-block: 5px solid transparent;
+}
+.viz[data-viz="agent-demo"] .ad-replay:is(:hover, :focus-visible) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
 
 .viz[data-viz="agent-demo"] .ad-trace { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .viz[data-viz="agent-demo"] .ad-trace--ref { stroke: var(--text-faint); stroke-width: 1.25; stroke-dasharray: 4 3; }
@@ -293,6 +341,21 @@
 .viz[data-viz="agent-demo"] .ad--flow .ad__body { margin: var(--space-200) var(--space-100) var(--space-200); }
 .viz[data-viz="agent-demo"] .ad--flow .ad__view { position: static; display: block; width: 100%; height: auto; }
 .viz[data-viz="agent-demo"] .ad__log--flow { padding-top: var(--space-100); border-top: 1px solid var(--stroke-1); }
+
+/* Keep each compact plot beside its explanation when reading on a wide screen. */
+@media (min-width: 768px) {
+  .viz[data-viz="agent-demo"] .ad__flowstep {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(53%, 30rem));
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-400);
+    align-items: start;
+    max-width: 65rem;
+    padding-top: var(--space-400);
+    border-top: 1px solid var(--stroke-1);
+  }
+  .viz[data-viz="agent-demo"] .ad__flowstep .ad__frame { grid-column: 2; grid-row: 1 / 3; }
+  .viz[data-viz="agent-demo"] .ad__log--flow { grid-column: 1; }
+}
 
 /* Reduced motion is opt in (?rm=1 or stored preference), marked by html.reduced-motion */
 html.reduced-motion .viz[data-viz="agent-demo"] .ad__tab,

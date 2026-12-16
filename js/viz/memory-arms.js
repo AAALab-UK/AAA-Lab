@@ -11,7 +11,7 @@
 const STRINGS = {
   en: {
     tag: 'Illustration',
-    summary: 'Design of the memory comparison. With the same model, tools and budget, three groups differ only in what they remember: successes only; successes and failures; successes, failures, decision records and corrections. A single agent with the full record is the baseline. The outputs of all four pass through a mask that hides which group produced them, and an expert unaware of the method scores each one. Whole batches would be reserved for evaluation, and avoidable repeats and expert interventions tracked.',
+    summary: 'Group A sees successes, B also sees failures and C also sees decisions and corrections. The design includes a single agent with the full record and expert scoring with group labels hidden.',
     chip: 'Same model · same tools · same budget',
     group: (i) => `Group ${i}`,
     baselineTag: 'Baseline',
@@ -25,28 +25,28 @@ const STRINGS = {
     expert: ['Expert, unaware', 'of the method'],
     notes: ['Whole batches reserved for evaluation', 'Avoidable repeats and expert interventions tracked'],
     steps: [
-      { title: 'Three groups, one varied factor', text: 'Same model, tools and budget. Only what each group remembers would differ.' },
-      { title: 'A baseline and a blind expert', text: 'A single agent with the full record would be the baseline. An expert unaware of the method would score each agent.' },
+      { title: 'Three memory groups', text: 'B versus A tests the value of failures. C versus B tests the combined value of decision records and corrections.' },
+      { title: 'Baseline and expert review', text: 'An expert scores the proposals with method labels hidden. Compare group C with a single agent using the same full record.' },
     ],
   },
   zh: {
     tag: '示意',
-    summary: '记忆对照实验的设计。在相同模型、工具和预算下，三组 Agent 只在记住的内容上不同：只有成功记录；成功与失败记录；成功、失败、决策记录与更正。拥有完整记录的单个 Agent 作为基线。四者的输出都经过一道遮罩，隐去来自哪一组，再由不知所用方法的专家逐一评分。整批样本留作评估，并记录可避免的重复与专家介入。',
+    summary: 'A 组只看成功记录，B 组增加失败记录，C 组再增加决策与更正。另设使用完整记录的单智能体基线，由不知道分组的专家评分。',
     chip: '同一模型 · 同一工具 · 同一预算',
-    group: (i) => `第 ${i} 组`,
+    group: (i) => `${i} 组`,
     baselineTag: '基线',
     lanes: [
       ['只有成功记录'],
       ['成功与失败记录'],
       ['成功、失败、决策记录与更正'],
-      ['拥有完整记录的单个 Agent'],
+      ['拥有完整记录的单智能体'],
     ],
     mask: '隐去组别',
     expert: ['不知所用方法', '的专家'],
     notes: ['整批样本留作评估', '记录可避免的重复与专家介入'],
     steps: [
-      { title: '三组对照，只变一个因素', text: '模型、工具和预算都相同，只有各组记住的内容不同。' },
-      { title: '基线与盲评专家', text: '拥有完整记录的单个 Agent 作为基线。不知所用方法的专家为每个 Agent 评分。' },
+      { title: '三种记忆条件', text: '比较 B 组和 A 组，评估失败记录的价值。比较 C 组和 B 组，评估决策记录与更正的共同价值。' },
+      { title: '单智能体基线与匿名评审', text: '专家评分时隐藏方法名称。将 C 组与拥有相同完整记录的单智能体进行比较。' },
     ],
   },
 };
@@ -107,7 +107,7 @@ export default {
         <li class="caption-4 mono"><span class="ma__note-mark" aria-hidden="true"></span><span data-note="0"></span></li>
         <li class="caption-4 mono"><span class="ma__note-mark" aria-hidden="true"></span><span data-note="1"></span></li>
       </ul>
-      <div class="viz-caption ma__caption" ${flow ? 'hidden' : ''}>
+      <div class="viz-caption ma__caption" aria-live="polite" aria-atomic="true" ${flow ? 'hidden' : ''}>
         <span class="viz-caption__step" data-cap-step></span>
         <span class="viz-caption__title" data-cap-title></span>
         <span class="viz-caption__text" data-cap-text></span>
@@ -215,7 +215,7 @@ export default {
       const L = lanes[i];
       const S = STRINGS[lang];
       const lines = laneLines(i);
-      L.idx.textContent = i === 3 ? S.baselineTag : S.group(i + 1);
+      L.idx.textContent = i === 3 ? S.baselineTag : S.group(['A', 'B', 'C'][i]);
       const LH = 16;
       const block = 14 + lines.length * LH;
       const top = L.y0 + LANE_H / 2 - block / 2;

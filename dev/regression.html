@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AAA Lab browser checks</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; padding: 0 1rem; max-width: 75rem; color: #0b1d25; }
+    a { color: #00695e; margin-right: 1rem; }
+    h1 { font-size: 1.4rem; }
+    #status { font-weight: bold; }
+    #preview { float: right; width: 25%; aspect-ratio: 1; overflow: hidden; margin-left: 1rem; }
+    iframe { border: 0; transform-origin: left top; pointer-events: none; }
+    li { padding: .35rem; border-top: 1px solid #ddd; overflow-wrap: anywhere; }
+    .fail { color: #a12115; }
+    .pass { color: #00695e; }
+    pre { white-space: pre-wrap; font-size: .9rem; margin: .2rem 0; }
+  </style>
+</head>
+<body>
+  <h1>AAA Lab browser checks</h1>
+  <nav><a href="?run=home">Check homepage</a><a href="?run=tour">Check tour</a></nav>
+  <p>Each run loads the local pages in fresh frames. Check animation timing, gestures and visual details separately.</p>
+  <p role="status" id="status">Choose a page above.</p>
+  <div id="preview" aria-hidden="true" inert></div>
+  <ol id="results"></ol>
+  <script type="module" src="./regression.js"></script>
+</body>
+</html>

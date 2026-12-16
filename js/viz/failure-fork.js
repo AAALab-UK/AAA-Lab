@@ -8,7 +8,7 @@
 const STRINGS = {
   en: {
     tag: 'Illustration',
-    summary: 'Illustration: a coin cell runs a cycling test, its voltage trace collapses and the run is flagged as failed. Three paths branch from it: repeat it, change the formulation, or question the measurement.',
+    summary: 'A cell falls short of its target. The researcher can repeat the test, change the formulation or check the measurement.',
     failed: 'Run failed',
     running: 'Running',
     legendOk: 'Normal cycling',
@@ -17,17 +17,17 @@ const STRINGS = {
     axisX: 'Time',
     dests: [
       { title: 'Repeat it', gloss: 'Same recipe, a new cell, to see whether the failure repeats.' },
-      { title: 'Change the formulation', gloss: 'A new recipe, treating the failure as evidence against the old one.' },
+      { title: 'Change the formulation', gloss: 'Consider a different recipe if the original test passes review.' },
       { title: 'Question the measurement', gloss: 'Check the instrument and the assembly before blaming the chemistry.' },
     ],
     steps: [
-      { title: 'One run fails', text: 'Partway through cycling, the voltage trace collapses. The record shows what happened, not what to do next.' },
+      { title: 'One run fails', text: 'Partway through cycling, the voltage trace collapses. What should the researcher check first?' },
       { title: 'Three ways forward', text: 'Each choice is defensible. A research agent would have to say which one it chose, and why.' },
     ],
   },
   zh: {
     tag: '示意',
-    summary: '示意：一颗扣式电池进行循环测试，电压曲线突然崩塌，这次运行被标记为失败。由此分出三条路径：重复一次、调整配方，或质疑测量本身。',
+    summary: '一枚电池的性能未达预期。研究人员可以复验、调整配方，或先检查测量是否可靠。',
     failed: '运行失败',
     running: '运行中',
     legendOk: '正常循环',
@@ -36,12 +36,12 @@ const STRINGS = {
     axisX: '时间',
     dests: [
       { title: '重复一次', gloss: '配方不变，换一颗新电池，看失败是否重现。' },
-      { title: '调整配方', gloss: '换一个新配方，把这次失败当作否定旧配方的证据。' },
+      { title: '调整配方', gloss: '若原测试通过复核，再考虑改变配方。' },
       { title: '质疑测量本身', gloss: '先检查仪器和组装，再归咎于化学体系。' },
     ],
     steps: [
-      { title: '一次运行失败', text: '循环进行到一半，电压曲线骤然崩塌。记录写下了发生了什么，却没有说明下一步该做什么。' },
-      { title: '三条可行的路', text: '每一条都说得通。研究 Agent 需要说明它选择了哪一条，以及为什么。' },
+      { title: '一次运行失败', text: '循环测试期间，电压突然下降。研究人员该先检查什么？' },
+      { title: '三种可行的选择', text: '每种选择都有道理。研究智能体需要说明它选择了哪一种，以及为什么。' },
     ],
   },
 };
@@ -207,8 +207,7 @@ export default {
         <span class="viz-caption__title" data-ctitle></span>
         <span class="viz-caption__text" data-ctext></span>
       </div>
-      <ol class="viz-steps ff__steps" data-steps role="list"></ol>
-      <p class="sr-only" data-summary></p>`;
+      <ol class="viz-steps ff__steps" data-steps role="list"></ol>`;
 
     const $ = (s) => root.querySelector(s);
     const $$ = (s) => [...root.querySelectorAll(s)];
@@ -249,7 +248,6 @@ export default {
     function applyText() {
       const s = STRINGS[lang];
       root.setAttribute('aria-label', s.summary);
-      $('[data-summary]').textContent = s.summary;
       $('[data-tag]').textContent = s.tag;
       $('[data-failed]').textContent = root.classList.contains('is-running') ? s.running : s.failed;
       $('[data-lok]').textContent = s.legendOk;

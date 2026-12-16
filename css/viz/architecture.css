@@ -331,3 +331,23 @@
 .viz[data-viz="architecture"] .archf__glyph--check { stroke: var(--ok); }
 .viz[data-viz="architecture"] .archf__glyph--eye { stroke: var(--hue-b); }
 .viz[data-viz="architecture"] .archf__steps .viz-caption { max-width: none; }
+
+/* Narrow flow diagrams keep three branch columns and the return wires. */
+@media (max-width: 480px) {
+  .viz[data-viz="architecture"] .archf__dia {
+    overflow-wrap: anywhere;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viz[data-viz="architecture"] .archf__top,
+  .viz[data-viz="architecture"] .archf__exec { gap: var(--space-100); }
+  .viz[data-viz="architecture"] .archf__agents { gap: var(--space-50); }
+  .viz[data-viz="architecture"] .archf__card { padding-inline: var(--space-50); }
+  .viz[data-viz="architecture"] .archf__name { font-size: 13px; line-height: 1.4; }
+  .viz[data-viz="architecture"] .archf__priv { padding-inline: 2px; }
+  .viz[data-viz="architecture"] .archf__expl {
+    margin-left: 14px;
+    flex-direction: column;
+    padding-inline: 2px;
+    text-align: center;
+  }
+}

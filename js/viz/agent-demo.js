@@ -1,108 +1,108 @@
 // js/viz/agent-demo.js
 // Panel #demo (storyboard 3.8): one study, replayed on CellSeer style views.
 // An app like frame (Hierarchy tree · Rate performance · dQ/dV) evolves over
-// six steps while an "Agent notes" rail accumulates a decision record.
+// six steps while an "Illustrative notes" rail accumulates a decision record.
 // Every visual element is registered with a show(step) predicate, so each
 // step is a complete state reachable from any other (render = f(step)).
 
 const STRINGS = {
   en: {
-    summary: 'Illustration in six steps. A hierarchy tree of 259 benchmark cells split by separator and electrolyte volume reveals two missing combinations; three competing hypotheses are written down; a predicted band is logged on a rate performance plot before a recorded curve falls outside it; two dQ/dV traces separate a poor result from a questionable measurement; the plan changes to study volume within one separator type. Agent notes record each decision.',
+    summary: 'In the Discovery Benchmark, 127 cells with Celgard separators used 60 µL of electrolyte and 132 with glass fibre used 100 µL. The curves and agent decisions illustrate how to explore this confounding.',
     stepOf: (n, total) => `Step ${n} of ${total}`,
     tabs: ['Hierarchy tree', 'Rate performance', 'dQ/dV'],
     app: 'Discovery Benchmark',
     cells: 'Cells',
     tag: 'Illustration',
-    foot: 'Views modelled on CellSeer. Counts from the public Discovery Benchmark; curves are schematic, not measured data.',
-    notesHead: 'Agent notes',
+    foot: 'CellSeer-inspired views. Counts are public. Curves, predictions and decisions are illustrative.',
+    notesHead: 'Illustrative notes',
     notesEmpty: 'No notes yet. The agent starts by reading the campaign.',
     steps: [
-      { title: 'Start from the campaign view', text: 'The benchmark’s 259 cells, split by separator, then by electrolyte volume.' },
-      { title: 'Notice what is missing', text: 'The two factors vary together. Their effects cannot be separated here.' },
-      { title: 'Write the competing explanations down', text: 'Three hypotheses, each with a result that would refute it.' },
-      { title: 'Predict before looking', text: 'The prediction is logged before the result is revealed.' },
-      { title: 'Ask what kind of failure', text: 'A poor result from a valid test counts against a formulation. A failed measurement prompts a check of the test itself.' },
-      { title: 'Change the plan, and record why', text: 'An illustration, not a commitment. We would choose the pilot together.' },
+      { title: 'Read the experimental record', text: 'The workbook pairs 127 Celgard cells with 60 µL of electrolyte and 132 glass fibre cells with 100 µL.' },
+      { title: 'Identify the missing comparisons', text: 'Separator material and electrolyte volume change together. These data alone cannot isolate either effect.' },
+      { title: 'Compare three explanations', text: 'The separator, electrolyte volume or their interaction could matter. What evidence would help distinguish them?' },
+      { title: 'Record a prediction first', text: 'In this illustration, a curve falls outside the predicted range. The agent flags the discrepancy for review.' },
+      { title: 'Check measurement quality', text: 'A noisy curve warrants a check of the instrument log and sample record. Its shape alone cannot establish the cause.' },
+      { title: 'Choose a follow-up and explain why', text: 'One option is to vary the volume with a single separator type. That comparison would address only part of the question and needs facility review.' },
     ],
     notes: [
       [],
-      [{ t: 'Gap: separator and volume are confounded.', k: 'flag' }],
+      [{ t: 'No records for Celgard at 100 µL or glass fibre at 60 µL.', k: 'flag' }],
       [
-        { t: 'A · refuted if separators agree at equal volume.', k: 'a' },
-        { t: 'B · refuted if volume alone changes nothing.', k: 'b' },
-        { t: 'C · refuted if both separators respond alike.', k: 'c' },
+        { t: 'Hypothesis A · Compare separators at fixed volume.', k: 'a' },
+        { t: 'Hypothesis B · Compare volumes for one separator.', k: 'b' },
+        { t: 'Hypothesis C · Does the volume effect vary by separator?', k: 'c' },
       ],
-      [{ t: 'Prediction logged', k: 'accent' }, { t: 'Observed: outside the predicted band', k: 'danger' }],
+      [{ t: 'Prediction logged', k: 'accent' }, { t: 'Example curve outside the band', k: 'danger' }],
       [{ t: 'Referred to verifier and expert', k: 'accent' }],
-      [{ t: 'Next test chosen · reason recorded', k: 'ok' }],
+      [{ t: 'Seek matched data first. Any new run needs review.', k: 'ok' }],
     ],
     tree: {
       colRoot: 'Campaign', colSep: 'Separator', colVol: 'Electrolyte volume', colVolShort: 'Volume', colProp: 'Next test',
       root: 'Benchmark', celgard: 'Celgard', glass: 'Glass fibre',
-      cells: (n) => `${n} cells`, proposed: 'proposed', gap: 'Gap',
+      cells: (n) => `${n} cells`, proposed: 'proposed', gap: 'No records',
       chipA: 'A · the separator', chipB: 'B · the electrolyte volume', chipC: 'C · the two interact',
-      chosen: 'Chosen', option: 'Study volume within one separator type',
+      chosen: 'Option', option: 'Study volume within one separator type',
       altLabel: 'Alternative · ', alt1: 'Seek matched data', alt2: 'Ask whether a common volume is feasible for both separators',
     },
     rate: {
       title: 'Rate performance · Celgard · 60 µL', y: 'Discharge capacity (mAh g⁻¹)', yShort: 'Capacity (mAh g⁻¹)', x: 'Cycle number',
-      band: 'Predicted, logged before reveal', replay: 'Replay', recorded: 'Recorded', predicted: 'Predicted band',
+      band: 'Predicted, logged before reveal', replay: 'Replay example', curve: 'Example curve', predicted: 'Predicted band',
       excursion: 'Outside the predicted band',
     },
     dqdv: {
       title: 'dQ/dV vs voltage · discharge', y: 'dQ/dV (mAh V⁻¹)', x: 'Voltage (V)', ref: 'Reference',
-      l1: 'Valid test, poor result', s1: 'Peak shifted against the reference',
-      l2: 'Question the measurement', s2: 'Noisy and truncated',
+      l1: 'Check performance', s1: 'Peak shifted against the reference',
+      l2: 'Check data quality', s2: 'Noisy and truncated',
       chip: 'Verifier and expert',
     },
   },
   zh: {
-    summary: '六步示意。按隔膜和电解液体积划分的 259 个 benchmark 电池层级树显示出两个缺失的组合；写下三个相互竞争的假设；在倍率性能图上先记录预测区间，随后实测曲线落在区间之外；两条 dQ/dV 曲线区分了结果不佳与测量存疑；计划改为在同一种隔膜内研究电解液体积。Agent 笔记记录了每一个决定。',
+    summary: 'Discovery Benchmark 中，127 枚使用 Celgard 隔膜的电池加入了 60 µL 电解液，132 枚使用玻璃纤维隔膜的电池加入了 100 µL。曲线与智能体决策均为示意，用来说明如何处理两个因素同时变化的问题。',
     stepOf: (n, total) => `第 ${n} 步，共 ${total} 步`,
     tabs: ['层级树', '倍率性能', 'dQ/dV'],
     app: 'Discovery Benchmark',
     cells: '电池',
     tag: '示意',
-    foot: '界面仿照 CellSeer。电池数量来自公开的 Discovery Benchmark；曲线为示意，并非实测数据。',
-    notesHead: 'Agent 笔记',
-    notesEmpty: '尚无笔记。Agent 先从整个实验批次读起。',
+    foot: '视图参考 CellSeer。计数来自公开数据，曲线、预测与决策均为示意。',
+    notesHead: '示例记录',
+    notesEmpty: '尚无笔记。智能体先查看整个实验批次。',
     steps: [
-      { title: '从实验批次视图开始', text: 'Benchmark 中的 259 个电池，先按隔膜、再按电解液体积分组。' },
-      { title: '注意缺失的组合', text: '两个因素同时变化，这里无法区分各自的影响。' },
-      { title: '写下相互竞争的解释', text: '三个假设，各自附上能够推翻它的结果。' },
-      { title: '先预测，再查看', text: '预测在结果揭晓之前就已记录。' },
-      { title: '判断这是哪一类失败', text: '有效测试得到差结果，是不利于该配方的证据；测量本身失败，则应先检查测试。' },
-      { title: '调整计划，并记录原因', text: '这只是示意，并非承诺。试点课题将由双方共同选定。' },
+      { title: '查看实验记录', text: '工作表中，127 枚 Celgard 隔膜电池的电解液用量为 60 µL，132 枚玻璃纤维隔膜电池的用量为 100 µL。' },
+      { title: '找出缺少的对照', text: '隔膜材料与电解液用量同时变化，仅凭这些数据无法分离两者的影响。' },
+      { title: '比较三种解释', text: '隔膜、电解液用量或两者的相互作用都可能影响性能。什么证据能帮助我们区分这些解释？' },
+      { title: '先记录预测', text: '示意曲线落在预测区间之外。智能体标记这处偏差，交由复核。' },
+      { title: '核查测量质量', text: '曲线噪声大，值得查阅仪器日志和样品记录。仅凭曲线形状无法确定原因。' },
+      { title: '选择后续测试并说明理由', text: '一种设想是固定隔膜种类，只改变电解液用量。该对照只能回答部分问题，实施前还需设施方审核。' },
     ],
     notes: [
       [],
-      [{ t: '缺口：隔膜与电解液体积相互混杂。', k: 'flag' }],
+      [{ t: '缺少 Celgard 100 µL 和玻璃纤维 60 µL 的记录。', k: 'flag' }],
       [
-        { t: 'A · 若相同电解液体积下两种隔膜并无差异，则被推翻。', k: 'a' },
-        { t: 'B · 若同一种隔膜内改变体积并无变化，则被推翻。', k: 'b' },
-        { t: 'C · 若体积的影响对两种隔膜完全相同，则被推翻。', k: 'c' },
+        { t: '假设 A · 固定用量，比较不同隔膜。', k: 'a' },
+        { t: '假设 B · 固定隔膜，比较不同用量。', k: 'b' },
+        { t: '假设 C · 用量的影响是否因隔膜而异？', k: 'c' },
       ],
-      [{ t: '预测已记录', k: 'accent' }, { t: '观测：超出预测区间', k: 'danger' }],
+      [{ t: '预测已记录', k: 'accent' }, { t: '示意曲线超出预测区间', k: 'danger' }],
       [{ t: '已提交验证者和专家', k: 'accent' }],
-      [{ t: '已选定下一项测试 · 原因已记录', k: 'ok' }],
+      [{ t: '先找匹配数据。新实验须经审核。', k: 'ok' }],
     ],
     tree: {
       colRoot: '批次', colSep: '隔膜', colVol: '电解液体积', colVolShort: '体积', colProp: '下一项测试',
       root: 'Benchmark', celgard: 'Celgard', glass: '玻璃纤维',
-      cells: (n) => `${n} 个电池`, proposed: '拟定', gap: '缺口',
+      cells: (n) => `${n} 个电池`, proposed: '拟定', gap: '无记录',
       chipA: 'A · 隔膜', chipB: 'B · 电解液体积', chipC: 'C · 两者交互',
-      chosen: '已选', option: '在同一种隔膜内研究电解液体积',
+      chosen: '备选', option: '在同一种隔膜内研究电解液体积',
       altLabel: '备选 · ', alt1: '寻找匹配数据', alt2: '询问两种隔膜能否采用相同的电解液体积',
     },
     rate: {
       title: '倍率性能 · Celgard · 60 µL', y: '放电比容量 (mAh g⁻¹)', yShort: '比容量 (mAh g⁻¹)', x: '循环次数',
-      band: '预测区间，揭晓前已记录', replay: 'Replay', recorded: '实测', predicted: '预测区间',
+      band: '预测区间，揭晓前已记录', replay: '重播示意曲线', curve: '示意曲线', predicted: '预测区间',
       excursion: '超出预测区间',
     },
     dqdv: {
       title: 'dQ/dV 与电压 · 放电', y: 'dQ/dV (mAh V⁻¹)', x: '电压 (V)', ref: '参考',
-      l1: '测试有效，结果不佳', s1: '峰位相对参考曲线偏移',
-      l2: '质疑测量本身', s2: '噪声大且数据截断',
+      l1: '复查性能', s1: '峰位相对参考曲线偏移',
+      l2: '复查数据质量', s2: '噪声大且数据截断',
       chip: '验证者与专家',
     },
   },
@@ -132,7 +132,7 @@ function h(tag, cls, parent, text) {
   if (parent) parent.appendChild(e);
   return e;
 }
-const isCJK = (ch) => /[⺀-鿿＀-￯　-〿]/.test(ch);
+const isCJK = (ch) => /[\u2e80-\u9fff\uff00-\uffef\u3000-\u303f]/.test(ch);
 function textW(str, size, mono = false) {
   let w = 0;
   for (const ch of str) w += isCJK(ch) ? size : size * (mono ? 0.64 : 0.56);
@@ -225,13 +225,12 @@ function buildTree(svg, S, R, compact, vbH) {
   const s1 = (s) => s >= 1;
   const s2 = (s) => s >= 2;
   const s5 = (s) => s >= 5;
-  const gapText = (s) => s >= 1 && s < 5;
   const dim5 = (s) => s === 5;
   const two = compact;
   const H = compact ? 38 : 26;
   const col = compact
     ? { sep: { x: 12, w: 104 }, vol: { x: 136, w: 100 }, prop: { x: 256, w: 100 } }
-    : { root: { x: 0, w: 104 }, sep: { x: 144, w: 180 }, vol: { x: 364, w: 150 }, prop: { x: 554, w: 150 } };
+    : { root: { x: 0, w: 104 }, sep: { x: 144, w: 180 }, vol: { x: 357, w: 170 }, prop: { x: 563, w: 150 } };
   const Y = compact
     ? { hdr: 40, rule: 48, cel: 100, gla: 204, v: [78, 122, 182, 226] }
     : (() => {
@@ -315,7 +314,7 @@ function buildTree(svg, S, R, compact, vbH) {
   ];
   gaps.forEach((gp, i) => {
     R.reg(mk('path', { d: link(sepR, gp.from, busB, gp.cy, col.vol.x), class: 'ad-link ad-link--dashed' }, links), { show: s1, enter: 'fade', at: gp.at, dur: 0.4, dim: gp.dim });
-    const n = node(nodes, { x: col.vol.x, cy: gp.cy, w: col.vol.w, h: H, name: gp.name, count: t.cells(0), kind: 'gap', two });
+    const n = node(nodes, { x: col.vol.x, cy: gp.cy, w: col.vol.w, h: H, name: gp.name, count: t.gap, kind: 'gap', two });
     R.reg(n, { show: s1, enter: 'rise', at: gp.at + 0.05, dim: gp.dim });
     const mx = col.vol.x + col.vol.w - 13;
     const mg = mk('g', { class: 'ad-gapmark' }, nodes);
@@ -323,10 +322,6 @@ function buildTree(svg, S, R, compact, vbH) {
     mk('path', { d: `M${mx} ${gp.cy - 5}L${mx + 5} ${gp.cy}L${mx} ${gp.cy + 5}L${mx - 5} ${gp.cy}Z`, class: 'ad-gapmark__d' }, mg);
     R.reg(mg, { show: s1, enter: 'pop', at: 0.7 + i * 0.12, dur: 0.45, dim: gp.dim });
     R.pulse(ring, (s) => s >= 1 && s <= 4, i * 0.6);
-    if (!compact) {
-      const gt = T(nodes, volR + 10, gp.cy + 4.5, t.gap, 'ad-m ad-s13 ad-gaptext');
-      R.reg(gt, { show: gapText, enter: 'fade', at: 0.8 + i * 0.1, dur: 0.35 });
-    }
   });
 
   // Hypothesis chips (step 3)
@@ -447,7 +442,7 @@ function buildRate(svg, S, R, compact, vbH = 390) {
   const r = S.rate;
   const s3 = (s) => s >= 3;
   const T0 = 1.15; // replay starts once the band has settled
-  const DT = 0.045; // one recorded cycle per 45 ms
+  const DT = 0.045; // one illustrative cycle per 45 ms
   const L = compact
     ? { W: 360, H: 300, X0: 44, X1: 352, Y0: 44, Y1: 214, yl: 16, xlY: 242, ls: 13 }
     : { W: 720, H: vbH, X0: 64, X1: 700, Y0: 48, Y1: vbH - 78, yl: 22, xlY: vbH - 44, ls: 13 };
@@ -493,7 +488,7 @@ function buildRate(svg, S, R, compact, vbH = 390) {
   // Playhead (transient)
   const ph = R.reg(mk('line', { x1: L.X0, x2: L.X0, y1: L.Y0 - 4, y2: L.Y1, class: 'ad-playhead' }, g), { show: () => false });
 
-  // Recorded points
+  // Synthetic points, generated above from a fixed seed
   const pts = [];
   let outFrom = -1;
   for (let i = 0; i < N; i++) {
@@ -507,8 +502,6 @@ function buildRate(svg, S, R, compact, vbH = 390) {
   const lastPt = T0 + N * DT;
 
   // Excursion
-  let minV = 1;
-  for (let i = outFrom; i < 25; i++) minV = Math.min(minV, rec(i) - 0.02);
   const exY = Math.min(yv(0.2) + (compact ? 12 : 16), L.Y1 - (compact ? 24 : 30));
   const ex1 = xs(outFrom) - 7, ex2 = xs(24) + 7;
   const exc = mk('g', { class: 'ad-exc' }, g);
@@ -521,36 +514,19 @@ function buildRate(svg, S, R, compact, vbH = 390) {
   const lg = mk('g', { class: 'ad-legend' }, g);
   if (compact) {
     mk('circle', { cx: L.X0 + 4, cy: 266, r: 3.2, class: 'ad-pt' }, lg);
-    T(lg, L.X0 + 14, 270.5, r.recorded, 'ad-t ad-s13 ad-legend__t');
+    T(lg, L.X0 + 14, 270.5, r.curve, 'ad-t ad-s13 ad-legend__t');
     mk('rect', { x: L.X0, y: 280, width: 9, height: 12, class: 'ad-band ad-band--key' }, lg);
     T(lg, L.X0 + 14, 290.5, r.band, 'ad-t ad-s13 ad-legend__t');
   } else {
     const lx = 470;
     mk('circle', { cx: lx + 4, cy: L.xlY - 4.5, r: 3.6, class: 'ad-pt' }, lg);
-    T(lg, lx + 14, L.xlY, r.recorded, 'ad-t ad-s13 ad-legend__t');
-    const lx2 = lx + 26 + textW(r.recorded, 13);
+    T(lg, lx + 14, L.xlY, r.curve, 'ad-t ad-s13 ad-legend__t');
+    const lx2 = lx + 26 + textW(r.curve, 13);
     mk('rect', { x: lx2, y: L.xlY - 11, width: 10, height: 13, class: 'ad-band ad-band--key' }, lg);
     T(lg, lx2 + 16, L.xlY, r.predicted, 'ad-t ad-s13 ad-legend__t');
   }
 
-  // Replay control (deck only)
-  let btn = null;
-  let glow = null;
-  if (!compact) {
-    const bw = textW(r.replay, 13) + 40;
-    btn = mk('g', { class: 'ad-replay', role: 'button', tabindex: '-1' }, g);
-    mk('rect', { x: L.W - bw + 0.5, y: 0.5, width: bw - 1, height: 25, rx: 12.5, class: 'ad-replay__box' }, btn);
-    glow = mk('rect', { x: L.W - bw + 0.5, y: 0.5, width: bw - 1, height: 25, rx: 12.5, class: 'ad-replay__glow' }, btn);
-    mk('path', { d: `M${L.W - bw + 14} 8L${L.W - bw + 22} 13L${L.W - bw + 14} 18Z`, class: 'ad-replay__icon' }, btn);
-    T(btn, L.W - bw + 28, 17.5, r.replay, 'ad-t ad-s13 ad-replay__t');
-    R.reg(glow, { show: () => false });
-  }
-
   const fx = (tl, t0, withPoints) => {
-    if (glow) {
-      tl.fromTo(glow, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }, t0 - 0.25);
-      tl.to(glow, { autoAlpha: 0, duration: 0.5 }, t0 + N * DT + 0.1);
-    }
     tl.fromTo(ph, { autoAlpha: 0, x: 0 }, { autoAlpha: 1, duration: 0.15 }, t0 - 0.1);
     tl.to(ph, { x: L.X1 - L.X0, duration: N * DT, ease: 'none' }, t0);
     tl.to(ph, { autoAlpha: 0, duration: 0.3 }, t0 + N * DT);
@@ -564,7 +540,7 @@ function buildRate(svg, S, R, compact, vbH = 390) {
     }
   };
   R.onEnter(3, (tl) => fx(tl, T0, false));
-  return { btn, replay: (tl) => fx(tl, 0.35, true), lastPt };
+  return { replay: (tl) => fx(tl, 0.35, true), lastPt };
 }
 
 /* =========================================================================
@@ -807,6 +783,8 @@ export default {
 
     function caption(s, animate) {
       const S = STRINGS[lang];
+      if (F.btn) F.btn.hidden = s !== 3;
+      F.notes.forEach((row) => row.classList.toggle('is-current', row.dataset.step === String(s)));
       F.capStep.textContent = S.stepOf(s + 1, STEPS);
       F.capTitle.textContent = S.steps[s].title;
       F.capText.textContent = S.steps[s].text;
@@ -848,7 +826,10 @@ export default {
       const rail = h('aside', 'ad__rail', wrapEl);
       const cap = h('div', 'viz-caption ad__cap', rail);
       cap.setAttribute('aria-live', 'polite');
-      const capStep = h('span', 'viz-caption__step', cap);
+      const meta = h('div', 'ad__meta', cap);
+      const capStep = h('span', 'viz-caption__step', meta);
+      // Keep the real control outside the decorative SVG so Enter and Space work.
+      const btn = gsap && !rm ? h('button', 'ad-replay', meta, S.rate.replay) : null;
       const tickBar = h('span', 'ad__ticks', cap);
       tickBar.setAttribute('aria-hidden', 'true');
       const ticks = Array.from({ length: STEPS }, () => h('span', 'ad__tick', tickBar));
@@ -864,6 +845,7 @@ export default {
       S.notes.forEach((group, k) => {
         group.forEach((n, i) => {
           const li = noteLi(ol, k, n, i);
+          li.dataset.step = String(k);
           let at = 0.95 + i * 0.1;
           if (k === 2) at = 0.8 + i * 0.1;
           if (k === 3) at = i === 0 ? 0.85 : (refs.rate ? refs.rate.lastPt + 0.1 : 2.8);
@@ -874,12 +856,13 @@ export default {
       });
 
       root.replaceChildren(wrapEl);
-      F = { R, refs, capStep, capTitle, capText, ticks };
+      F = { R, refs, capStep, capTitle, capText, ticks, btn, notes: ol.querySelectorAll('.ad__entry') };
 
-      const btn = refs.rate?.btn;
       if (btn) {
+        btn.type = 'button';
+        btn.hidden = true;
         btn.addEventListener('click', () => {
-          if (step !== 3 || !gsap || rm) return;
+          if (step !== 3 || !active) return;
           tl?.kill();
           stopIdle();
           applyState(R, refs, 3);

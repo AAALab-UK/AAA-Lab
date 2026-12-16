@@ -177,6 +177,32 @@
 
 /* ----- Flow mode ----- */
 .viz[data-viz="record-gap"] .rg--flow { height: auto; }
+.viz[data-viz="record-gap"] .rg:not(.rg--flow) { container: record / size; }
+@container record (height < 645px) or (width < 550px) {
+  .viz[data-viz="record-gap"] .rg-card { padding: 8px 14px 4px; }
+  .viz[data-viz="record-gap"] .rg-card .rg-row {
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 2px 0;
+    min-height: 28px;
+  }
+  .viz[data-viz="record-gap"] .rg-k { letter-spacing: 0; }
+  .viz[data-viz="record-gap"] .rg-v,
+  .viz[data-viz="record-gap"] .rg-kv { gap: 4px; }
+  .viz[data-viz="record-gap"] .rg-kv { margin-right: 0; }
+  .viz[data-viz="record-gap"] .rg-bar { width: 18px; }
+  .viz[data-viz="record-gap"] .rg-chip { padding: 0 3px; }
+  .viz[data-viz="record-gap"] .rg-row.is-new .rg-v { font: 13px/16px var(--font-sans); }
+  .viz[data-viz="record-gap"] .rg-div { margin-top: 0; min-height: 24px; padding-top: 2px; }
+  .viz[data-viz="record-gap"] .rg-head { padding-bottom: 4px; }
+}
+@container record (height < 515px) {
+  .viz[data-viz="record-gap"] .rg-card .rg-row { min-height: 21px; padding: 1px 0; }
+  .viz[data-viz="record-gap"] .rg-k { line-height: 14px; }
+  .viz[data-viz="record-gap"] .rg-cap { gap: 3px; max-width: none; }
+  .viz[data-viz="record-gap"] .rg-cap .viz-caption__title { font-size: var(--text-base); line-height: 20px; }
+  .viz[data-viz="record-gap"] .rg-cap .viz-caption__text { font-size: 13px; line-height: 17px; }
+}
 @media (max-width: 639.98px) {
   .viz[data-viz="record-gap"] .rg-card { padding: var(--space-200); }
   .viz[data-viz="record-gap"] .rg-row,

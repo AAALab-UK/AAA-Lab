@@ -7,7 +7,7 @@
    FOR VIZ AUTHORS
    ---------------------------------------------------------------------
    Modes (class on <html>, also ctx.mode in JS)
-     html.is-deck   full screen paged deck (>= 768 wide and >= 560 tall)
+     html.is-deck   full screen paged deck (>= 1024 wide and >= 640 tall)
      html.is-flow   ordinary scrolling document (small screens, JS off)
      html.reduced-motion   reduced motion (OS setting or ?rm=1)
 
@@ -42,6 +42,18 @@ html {
   background: var(--bg);
   color-scheme: dark;
   hanging-punctuation: first last;
+}
+body[data-page="tour"] {
+  --bg: #091419;
+  --bg-veil: rgb(9 20 25 / 0.97);
+  --bg-translucent: rgb(9 20 25 / 0.87);
+  --stroke-1: #2d3c43;
+  --stroke-2: #40515a;
+  --surface-1: #0b1d25;
+  --surface-2: #122831;
+  --surface-3: #193039;
+  --text-muted: #b7c2c4;
+  --text-faint: #98aaae;
 }
 body {
   min-height: 100vh;
@@ -307,6 +319,11 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
   color: var(--text);
   white-space: nowrap;
 }
+.nav__brand img { width: 162px; height: auto; }
+@media (max-width: 639.98px) {
+  .nav__brand img { width: 125px; }
+  .nav__actions .lang-toggle { padding-inline: var(--space-50); }
+}
 .nav__brand:focus-visible { border-radius: var(--radius-full); }
 .nav__links { display: none; align-items: center; gap: var(--space-25); }
 .nav__link {
@@ -350,9 +367,9 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
 @media (min-width: 1200px) {
   .nav__links { display: flex; }
   .nav__toggle { display: none; }
-  .nav__brand-text { display: none; }
+  .nav__link { padding-inline: var(--space-75); }
 }
-@media (min-width: 1360px) { .nav__brand-text { display: inline; } }
+@media (min-width: 1360px) { .nav__link { padding-inline: var(--space-100); } }
 
 /* Mobile menu: full height panel, staggered link entrance */
 .mobile-menu {
@@ -407,6 +424,10 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
 }
 .mobile-menu__foot { display: grid; justify-items: start; gap: var(--space-200); }
 html.menu-open { overflow: hidden; }
+.menu-open .rail { visibility: hidden; }
+.no-js .nav__toggle, .no-boot .nav__toggle,
+.no-js .lang-toggle, .no-boot .lang-toggle,
+.no-js .motion-toggle, .no-boot .motion-toggle { display: none; }
 
 /* =========================================================================
    Progress rail (deck mode): one tick per panel, current name and step
@@ -491,8 +512,7 @@ html.menu-open { overflow: hidden; }
 .panel { padding-block: var(--section-pad); }
 .panel__inner { display: grid; gap: var(--space-600); }
 .panel__text,
-.panel__head-stack,
-.collab__main { display: grid; gap: var(--space-300); align-content: start; justify-items: start; }
+.panel__head-stack { display: grid; gap: var(--space-300); align-content: start; justify-items: start; }
 .panel__text > *, .panel__head-stack > * { max-width: var(--measure); }
 .panel__text > .section-label,
 .panel__head-stack > .section-label { max-width: none; }
@@ -505,7 +525,20 @@ html.menu-open { overflow: hidden; }
 .panel__head-main { display: grid; gap: var(--space-300); justify-items: start; }
 
 /* A panel whose viz did not load collapses to its text column */
-.panel.no-viz .panel__media { display: none; }
+.panel.no-viz .panel__media, .no-js .panel__media, .no-boot .panel__media { display: none; }
+/* Mounted figures supply the same summary as their accessible name. */
+.panel:has([data-viz-state="ready"][aria-label]) .sr-only[data-i18n$=".summary"] { display: none; }
+/* Keep the figure's text equivalent visible if the module fails or JS is off. */
+:is(.no-js, .no-boot, .no-viz) .panel__inner .sr-only {
+  position: static !important;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  white-space: normal;
+  color: var(--text-muted);
+}
+html:not(.is-deck) [data-page="tour"] .panel { scroll-margin-top: var(--space-300); }
 
 /* ----- Deck mode ----- */
 html.is-deck,
@@ -524,7 +557,10 @@ html.is-deck body {
   inset: 0;
   height: 100%;
   padding: 0;
-  overflow: hidden;
+  overflow: hidden auto;
+  scroll-padding-block: var(--panel-pad-top) var(--panel-pad-bottom);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   visibility: hidden;
 }
 .is-deck .panel.is-active { visibility: visible; z-index: 1; }
@@ -532,7 +568,7 @@ html.is-deck body {
    visibility: visible can never show through */
 .is-deck .panel:not(.is-active) { opacity: 0; pointer-events: none; }
 .is-deck .panel__inner {
-  height: 100%;
+  min-height: 100%;
   padding-top: var(--panel-pad-top);
   padding-bottom: var(--panel-pad-bottom);
   gap: var(--space-700);
@@ -552,7 +588,7 @@ html.is-deck body {
   column-gap: var(--space-700);
   align-items: center;
 }
-.is-deck .panel--split .panel__inner { grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+.is-deck .panel--split .panel__inner { grid-template-rows: minmax(420px, 1fr); align-content: stretch; }
 .is-deck .panel--split .panel__text { align-self: center; }
 .is-deck .panel--split .panel__media { align-self: stretch; }
 .is-deck .panel__media > .viz { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -561,7 +597,7 @@ html.is-deck body {
 @media (max-width: 1023.98px) {
   .is-deck .panel--split .panel__inner {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(416px, 1fr);
     align-content: stretch;
     row-gap: var(--space-400);
   }
@@ -569,10 +605,11 @@ html.is-deck body {
 
 /* Wide (system): head row, diagram, chips row */
 .is-deck .panel--wide .panel__inner {
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(380px, 1fr) auto;
   align-content: stretch;
   gap: var(--space-300);
 }
+.is-deck .panel--demo .panel__inner { grid-template-rows: auto minmax(340px, 1fr) auto; }
 .is-deck .panel--wide.no-viz .panel__inner { grid-template-rows: auto auto; align-content: center; gap: var(--space-600); }
 @media (min-width: 1024px) {
   .panel--wide .panel__head {
@@ -680,7 +717,7 @@ html.is-deck body {
 .hero__ring-dot { fill: var(--accent); }
 .hero__ring-orbit { transform-origin: 300px 300px; transform-box: view-box; animation: orbit 28s linear infinite; }
 .panel--hero:has(> .viz[data-viz-state="ready"]) .hero__ring,
-.panel--hero:has(.hero__media img) .hero__ring { opacity: 0; }
+.panel--hero:has(.hero__media img) .hero__ring { display: none; }
 
 .viz.viz--backdrop { position: absolute; inset: 0; z-index: -1; }
 
@@ -833,11 +870,11 @@ html.is-deck body {
    the rest of the panel, so it always starts below the lower column */
 .is-deck .panel--collab:has(.panel-photo img) { display: flex; flex-direction: column; }
 .is-deck .panel--collab:has(.panel-photo img) .panel__inner {
-  height: auto;
+  min-height: 0;
   flex: none;
   align-content: start;
   align-items: start;
-  padding-bottom: var(--space-300);
+  padding-bottom: var(--panel-pad-bottom);
 }
 .is-deck .panel--collab .panel-photo--closing {
   position: relative;
@@ -848,10 +885,6 @@ html.is-deck body {
   height: auto;
   width: 100%;
 }
-.is-deck .panel--collab .roles { gap: var(--space-200); }
-.is-deck .panel--collab .role { padding-top: var(--space-200); }
-.is-deck .panel--collab .role__name { margin-top: 0; }
-.is-deck .panel--collab .role__text { margin-top: var(--space-25); }
 
 /* #outputs, #publications: compact rows beside the photograph */
 .is-deck .panel--media .row { padding-block: var(--space-200); }
@@ -889,7 +922,7 @@ html.is-deck body {
 .is-deck .panel--media .media-col__photo { align-self: center; max-height: calc(100vh - var(--panel-pad-top) - var(--panel-pad-bottom)); }
 @media (max-width: 1023.98px) {
   .media-col__photo { max-width: 520px; justify-self: center; }
-  .is-deck .media-col__photo { display: none; } /* tablets in deck mode: keep the copy */
+  .is-deck .media-col__photo, .is-deck .text-photo { display: none; }
 }
 
 /* #demo: source line under the near full width mount */
@@ -1045,30 +1078,39 @@ em.accent .tw.is-lit { color: var(--accent); }
 .chip__dot--accent { background: var(--accent); }
 
 /* =========================================================================
-   Collaboration: next steps, final call to action, roles
+   Team and profile links
    ========================================================================= */
-.collab__next { display: grid; gap: var(--space-100); max-width: var(--measure); }
-.collab__next .title-1 { margin-bottom: var(--space-50); }
-.collab__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); margin-top: var(--space-100); }
-.roles { display: grid; gap: var(--space-400); }
-.role { position: relative; display: grid; gap: var(--space-50); padding-top: var(--space-300); }
-.role::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--stroke-2); }
-.role__name { margin-top: var(--space-100); }
-.role__text { margin-top: var(--space-75); max-width: 52ch; }
-.is-deck .panel--collab .panel__inner {
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  column-gap: var(--space-800);
-  align-items: center;
+.collab__main { display: flex; flex-wrap: wrap; gap: var(--space-200); align-items: center; justify-content: space-between; }
+.collab__main h2 { margin-top: var(--space-100); }
+.roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-300); }
+.role { display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: var(--space-75); }
+.role__name a { display: block; width: fit-content; }
+.role__name a:hover, .role__name a:focus-visible, .role__name [aria-hidden] { color: var(--hue-b); }
+.role__name [aria-hidden] { margin-left: var(--space-50); }
+.role__name img {
+  width: clamp(120px, 14vh, 144px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin-bottom: var(--space-200);
 }
+.role__english { display: none; }
+html:lang(zh) .role__english { display: inline; }
+.is-deck .panel--collab .panel__inner { gap: var(--space-400); }
 @media (max-width: 1023.98px) {
-  .is-deck .panel--collab .panel__inner { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-500); }
-  .is-deck .panel--collab .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .roles { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-400); }
+  .role__name img { width: 120px; }
+}
+@media (max-width: 639.98px) {
+  .roles { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* =========================================================================
    References and footer
    ========================================================================= */
-.is-deck .panel--refs .panel__inner { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
+.is-deck .panel--refs .panel__inner { grid-template-rows: 1fr auto; }
+.ref a { overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--stroke-2); text-underline-offset: 0.22em; }
+.ref a:hover, .ref a:focus-visible, .refs-head a { color: var(--hue-b); text-decoration-color: currentColor; }
 .refs-wrap { display: grid; gap: var(--space-400); align-content: center; }
 .refs-head { display: grid; gap: var(--space-300); justify-items: start; }
 @media (min-width: 900px) {
@@ -1095,8 +1137,11 @@ em.accent .tw.is-lit { color: var(--accent); }
 }
 .site-footer::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--stroke-1); }
 .site-footer__brand { display: flex; align-items: flex-start; gap: var(--space-100); max-width: 560px; }
-.site-footer__brand .mark { width: 20px; height: 20px; margin-top: calc(var(--space-25) * -1); }
-.site-footer__links { display: flex; align-items: center; gap: var(--space-200); }
+.site-footer__links { display: flex; align-items: center; gap: var(--space-200); flex-wrap: wrap; }
+@media (max-width: 1199.98px) {
+  .site-footer__brand { max-width: none; }
+  .site-footer { gap: var(--space-100); padding-top: var(--space-200); }
+}
 
 /* =========================================================================
    Boot states and reduced motion
@@ -1132,6 +1177,7 @@ body { transition: opacity var(--dur-fast) var(--ease); }
 .is-deck .panel--eval .panel__inner { gap: var(--space-400); align-content: center; }
 .is-deck .panel--eval .stages { padding-top: var(--space-400); }
 @media (min-width: 768px) {
+  .is-deck .stage__marker { top: calc(-1 * var(--space-400)); }
   .is-deck .panel--eval .stage__name { margin-bottom: var(--space-200); }
   .is-deck .panel--eval .stage__col:first-child { padding-bottom: var(--space-200); }
 }
@@ -1170,3 +1216,55 @@ html:not(.is-deck) .panel-photo {
 }
 .is-deck #system[data-step-last] .chips { opacity: 1; transform: none; }
 .reduced-motion #system .chips { transition: none; }
+/* On short laptop screens keep the final three principles on a single row.
+   Reserve the same space on the earlier steps to avoid shifting the diagram. */
+@media (min-width: 1024px) and (max-height: 700px) {
+  .is-deck #system .panel__inner { row-gap: var(--space-100); }
+  .is-deck #system .chips { display: grid; grid-template-columns: .9fr 1fr 1.1fr; transform: none; }
+  .is-deck #system .chip { font-size: .8125rem; line-height: 1rem; padding: .25rem .75rem; }
+}
+
+/* Compact Deck heights. If a panel still exceeds its viewport, let readers
+   finish its content before advancing. Keep mounts tall enough for captions. */
+@media (max-height: 820px), (max-width: 1023.98px) {
+  .is-deck .panel__text, .is-deck .panel__head-stack,
+  .is-deck .panel__head, .is-deck .panel__head-main { gap: var(--space-100); }
+  .is-deck .panel--split .panel__inner, .is-deck .panel--wide .panel__inner,
+  .is-deck .panel--media .media-col__text, .is-deck .panel--collab .panel__inner,
+  .is-deck .panel--refs .panel__inner { row-gap: var(--space-200); }
+  .is-deck .panel--media .row { padding-block: var(--space-100); gap: var(--space-100); }
+  .is-deck .panel--media .row__title { font-size: var(--text-base); line-height: var(--leading-base); }
+  .is-deck .refs { gap: var(--space-100); }
+  .is-deck .refs-wrap, .is-deck .refs-head { gap: var(--space-200); }
+}
+@media (max-width: 1023.98px) and (min-width: 768px) {
+  .is-deck .panel--wide .panel__head { grid-template-columns: 6fr 4fr; align-items: end; }
+  .is-deck .panel--demo .panel__head { grid-template-columns: 1fr; }
+  .is-deck .panel--split .panel__text { gap: var(--space-75); }
+  .is-deck .refs-head { display: flex; align-items: center; justify-content: space-between; }
+  .is-deck .refs-head .section-label { width: auto; }
+  .is-deck .panel--collab .role {
+    position: relative;
+    padding-left: 108px;
+    row-gap: var(--space-50);
+  }
+  .is-deck .panel--collab .role__name img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 96px;
+  }
+}
+@media (max-height: 680px) {
+  .is-deck .panel--hero .panel__inner { padding-top: var(--panel-pad-top); }
+  .is-deck .hero__eyebrow { margin-bottom: var(--space-100); }
+  .is-deck .hero__sub, .is-deck .hero__actions, .is-deck .hero__byline { margin-top: var(--space-200); }
+  .is-deck .scroll-cue, .is-deck .panel--eval .strip-photo { display: none; }
+  .is-deck .panel--eval .panel__inner { gap: var(--space-100); }
+  .is-deck .stage { padding-right: var(--space-75); }
+  .is-deck .stage__name { font-size: var(--text-lg); line-height: var(--leading-lg); }
+  .is-deck .stage__col + .stage__col::before { margin-bottom: var(--space-100); }
+  .is-deck .panel--media .row { padding-block: var(--space-75); }
+  .is-deck .note { padding: var(--space-75) var(--space-100); }
+  .is-deck .refs { gap: var(--space-75); }
+}

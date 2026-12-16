@@ -5,17 +5,17 @@
 // execution, independent review, revise and remember), then shows the whole
 // loop alive with light packets flowing along every edge (step 6).
 //
-// Deck mode: an SVG laid out in real pixels from the measured stage size
-// (text is always 12 to 15px, never scaled down), plus a slim HTML caption
+// Deck mode: an SVG with room for three agents and both return paths,
+// scaled to the measured stage size, plus a slim HTML caption
 // rail on the left. Flow mode: a purpose built vertical HTML layout of the
 // same diagram, wires drawn in an SVG overlay, followed by the captions.
 
 const STRINGS = {
   en: {
-    summary: 'System diagram. Literature, prior data and expert questions go to a coordinating agent, which sets goals, budget and hypotheses. Three research agents, A, B and C, each pursue one hypothesis and keep their own private memory. Their requests go to one experiment queue, which records predictions, merges requests and checks limits. Each test is either an offline replay of a recorded result or an authorised DIGIBAT run, controlled by DIGIBAT. Independent review and shared evidence checks data quality, compares predictions and flags uncertainty, with a human expert for ambiguous cases. Checked observations return to every research agent, and the coordinator revises hypotheses or stops. Lessons go to long term scientific memory and skills, which the coordinator reuses. A read only explainer can explain one branch\'s decisions.',
+    summary: 'The coordinator assigns each hypothesis to an independent branch. The design links replay, facility review, independent verification and shared evidence while keeping each branch’s working notes separate.',
     lit: 'Literature', prior: 'Prior data', expert: 'Expert questions',
     coord: 'Coordinating agent', coordSub: 'Goals, budget and hypotheses',
-    mem: 'Long term scientific memory and skills', memSub: 'Lessons reused in the next study',
+    mem: 'Scientific memory and skills', memSub: 'Lessons reused in the next study',
     agent: 'Research agent', hyp: 'Hypothesis',
     priv: 'Private memory',
     queue: 'Experiment queue', queueSub: 'Record predictions, merge requests and check limits',
@@ -24,45 +24,45 @@ const STRINGS = {
     facility: 'Controlled by DIGIBAT',
     review: 'Independent review and shared evidence', reviewSub: 'Check data quality, compare predictions and flag uncertainty',
     human: 'Human expert',
-    explainer: 'Read only explainer',
+    explainer: 'Read-only explainer',
     merged: 'Duplicates merged',
     ret: 'Return checked observations',
     revise: 'Revise hypotheses or stop',
     steps: [
       ['A coordinator turns questions into hypotheses', 'Expert questions, papers and prior data go in. Competing hypotheses come out.'],
-      ['One agent per hypothesis', 'Each research agent pursues one hypothesis and keeps its own working notes.'],
+      ['One agent per hypothesis', 'Each branch has its own notes, tools, budget and stopping rule. At checkpoints it shares a summary with sources.'],
       ['One queue for every request', 'The queue records predictions, merges duplicate requests, preserves planned replicates and checks limits.'],
-      ['Offline first, DIGIBAT in control', 'The pilot would start offline by revealing recorded results. DIGIBAT would control all physical experiments.'],
+      ['Offline first, DIGIBAT in control', 'An offline replay reveals recorded outcomes. DIGIBAT reviews and controls any new run at the facility.'],
       ['Independent review, shared evidence', 'A separate verifier checks predictions against observations and refers ambiguous cases to an expert. Verified data is shared with every agent.'],
-      ['Revise, remember, or stop', 'At milestones or when results conflict, the coordinator proposes a new hypothesis, requests a control or stops. Lessons go to long term memory.'],
-      ['The loop, running', 'Checked observations flow back to every agent. A read only agent could explain a decision using the evidence available at the time.'],
+      ['Revise, remember, or stop', 'At milestones or when results conflict, the coordinator proposes a new hypothesis, requests a control or stops. Lessons go to long-term memory.'],
+      ['The proposed loop', 'Checked observations flow back to every agent. A read-only agent could explain a decision using the evidence available at the time.'],
     ],
   },
   zh: {
-    summary: '系统示意图。文献、已有数据和专家问题输入协调 Agent，由它设定目标、预算与假设。三个研究 Agent（A、B、C）各自追踪一个假设，并保留各自的私有记忆。它们的请求进入同一个实验队列：记录预测、合并请求、检查限额。每次测试要么是对已记录结果的离线 Replay，要么是由 DIGIBAT 控制、经授权的 DIGIBAT 实验。独立审核与共享证据环节检查数据质量、比对预测并标注不确定性，模糊情况交由人类专家判断。经核验的观测返回每个研究 Agent，协调 Agent 据此修订假设或停止。经验教训存入长期科学记忆与技能，供协调 Agent 复用。只读解释 Agent 可以解释某一分支的决策。',
+    summary: '协调智能体将每项假设交给独立分支。系统设计涵盖离线回放、设施审核、独立核验和证据共享，各分支分别保留工作记录。',
     lit: '文献', prior: '已有数据', expert: '专家问题',
-    coord: '协调 Agent', coordSub: '目标、预算与假设',
+    coord: '协调智能体', coordSub: '目标、预算与假设',
     mem: '长期科学记忆与技能', memSub: '经验在下一项研究中复用',
-    agent: '研究 Agent', hyp: '假设',
+    agent: '研究智能体', hyp: '假设',
     priv: '私有记忆',
     queue: '实验队列', queueSub: '记录预测、合并请求、检查限额',
-    replay: '离线 Replay', replaySub: '揭示一条已记录的结果',
+    replay: '离线回放', replaySub: '揭示一条已记录的结果',
     run: '经授权的 DIGIBAT 实验', runSub: '申请一次新的测量',
     facility: '由 DIGIBAT 控制',
     review: '独立审核与共享证据', reviewSub: '检查数据质量、比对预测、标注不确定性',
     human: '人类专家',
-    explainer: '只读解释 Agent',
+    explainer: '只读讲解助手',
     merged: '重复请求已合并',
     ret: '返回经核验的观测',
     revise: '修订假设或停止',
     steps: [
-      ['协调 Agent 把问题转化为假设', '输入专家问题、文献和已有数据，产出相互竞争的假设。'],
-      ['每个假设一个 Agent', '每个研究 Agent 追踪一个假设，并保留自己的工作笔记。'],
+      ['协调智能体把问题转化为假设', '结合专家问题、文献和已有数据，提出相互竞争的假设。'],
+      ['每个假设由一个智能体研究', '各分支独立管理工作记录、工具、预算与停止条件，在约定节点分享附有来源的摘要。'],
       ['所有请求进入同一队列', '队列记录预测、合并重复请求、保留计划中的重复实验，并检查限额。'],
-      ['离线优先，DIGIBAT 掌控实验', '试点将先离线进行，揭示已记录的结果。所有实体实验均由 DIGIBAT 控制。'],
-      ['独立审核，共享证据', '独立的验证者将预测与观测比对，把模糊情况交给专家。经核验的数据与每个 Agent 共享。'],
-      ['修订、记忆或停止', '在里程碑处或结果相互矛盾时，协调 Agent 提出新假设、要求对照实验或停止。经验教训存入长期记忆。'],
-      ['闭环运转', '经核验的观测回流到每个 Agent。只读 Agent 可以依据当时可得的证据解释一项决策。'],
+      ['离线优先，DIGIBAT 掌控实验', '离线回放揭示已有结果。设施内的新实验由 DIGIBAT 审核与控制。'],
+      ['独立审核，共享证据', '独立核验者对照预测与观测，将有疑问的情况交给专家。所有智能体共享经核验的数据。'],
+      ['修订、记忆或停止', '在里程碑处或结果相互矛盾时，协调智能体提出新假设、要求对照实验或停止。经验教训存入长期记忆。'],
+      ['闭环设计', '经核验的观测回流到每个智能体。只读讲解助手可以依据决策当时可用的证据，解释作出该选择的原因。'],
     ],
   },
 };
@@ -184,8 +184,6 @@ export default {
     const S = () => STRINGS[lang];
 
     root.setAttribute('role', 'group');
-    const summary = document.createElement('p');
-    summary.className = 'sr-only';
 
     // Minimal setter that works with or without GSAP
     const set = (targets, vars) => {
@@ -200,7 +198,7 @@ export default {
       root.classList.add('arch-flow');
       const wrapEl = document.createElement('div');
       wrapEl.className = 'archf';
-      root.replaceChildren(summary, wrapEl);
+      root.replaceChildren(wrapEl);
       let ro = null;
       let raf = 0;
 
@@ -215,7 +213,6 @@ export default {
       const buildFlow = () => {
         const s = S();
         root.setAttribute('aria-label', s.summary);
-        summary.textContent = s.summary;
         wrapEl.innerHTML = `
           <div class="archf__dia">
             <svg class="archf__wires" aria-hidden="true"></svg>
@@ -252,9 +249,9 @@ export default {
             </div>
           </div>
           <ol class="viz-steps archf__steps" role="list">
-            ${s.steps.slice(0, 6).map(([t, x], i) => `
+            ${s.steps.map(([t, x], i) => `
               <li class="viz-caption archf__step">
-                <span class="viz-caption__step">${i + 1} / 6</span>
+                <span class="viz-caption__step">${i + 1} / ${STEPS}</span>
                 <span class="viz-caption__title">${t}</span>
                 <span class="viz-caption__text">${x}</span>
               </li>`).join('')}
@@ -368,7 +365,7 @@ export default {
         </div>
       </div>
       <div class="arch__stage"></div>`;
-    root.replaceChildren(summary, wrap);
+    root.replaceChildren(wrap);
     const stage = wrap.querySelector('.arch__stage');
     const capStep = wrap.querySelector('[data-cap-step]');
     const capTitle = wrap.querySelector('[data-cap-title]');
@@ -385,11 +382,13 @@ export default {
 
     /* ----------------------------- scene ------------------------------ */
     function build() {
-      const W = Math.floor(stage.clientWidth), H = Math.floor(stage.clientHeight);
+      const width = Math.floor(stage.clientWidth), H = Math.floor(stage.clientHeight);
       stage.replaceChildren();
       built = null;
-      if (W < 120 || H < 120) return;
-      lastSize = `${W}x${H}`;
+      if (width < 120 || H < 120) return;
+      lastSize = `${width}x${H}`;
+      // Reserve room for the outer agents inside both return paths.
+      const W = Math.max(860, width);
       const s = S();
       const k = clamp(Math.min(W / 860, H / 430), 1, 1.12);
       const svg = svgEl('svg', { class: 'arch__svg', width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true', focusable: 'false' });
@@ -480,7 +479,7 @@ export default {
       const pillsH = pills.length * pillH + (pills.length - 1) * pillGap;
       const inputsR = coordX - 54 * k;
 
-      // long term memory, docked right of the coordinator
+      // long-term memory, docked right of the coordinator
       const memX = coordX + coordM.w + 56 * k;
       const memM = measureNode({ name: s.mem, sub: s.memSub, maxW: Math.min(260 * k, Rr - 20 * k - memX), minW: 170 * k, glyphKind: 'stack' });
 
@@ -971,7 +970,6 @@ export default {
 
     const s0 = S();
     root.setAttribute('aria-label', s0.summary);
-    summary.textContent = s0.summary;
     build();
     render(step);
     if ('ResizeObserver' in window) { ro = new ResizeObserver(schedule); ro.observe(stage); }
@@ -1006,7 +1004,6 @@ export default {
         lang = next === 'zh' ? 'zh' : 'en';
         const s = S();
         root.setAttribute('aria-label', s.summary);
-        summary.textContent = s.summary;
         rebuild();
       },
       destroy() {

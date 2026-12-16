@@ -6,18 +6,18 @@
 //   1  Every conclusion keeps its sources: provenance graph, observations ->
 //      conclusions -> next experiment.
 //   2  One correction, traced forward: one observation is corrected, a ripple
-//      flags the dependent conclusions, the next experiment changes.
+//      flags the dependent conclusions and the plan for review.
 // State is a function of the step: applyState(step) sets any step instantly;
 // moving by one plays an authored timeline that ends in the same state.
 
 const STRINGS = {
   en: {
     tag: 'Illustration',
-    summary: 'Illustration of scientific memory. First, one failed run with two readings: a valid test with a poor result counts against the formulation, while a faulty measurement prompts a check of the test and leaves the formulation open. Then a provenance graph links observations to conclusions to the next experiment. When one observation is corrected, the conclusions that depend on it are flagged for review, the others stay unchanged, and the next experiment changes.',
+    summary: 'A disappointing result can have several explanations. Correcting an observation prompts a review of the conclusions that depend on it before anyone changes the plan.',
     failed: 'Failed run',
     readA: 'Valid test, poor result',
     consA: ['Evidence against the formulation'],
-    readB: 'Faulty measurement',
+    readB: 'Measurement in doubt',
     consB: ['Check the test.', 'The formulation stays open.'],
     formulation: 'Formulation',
     instrument: 'Instrument',
@@ -25,22 +25,22 @@ const STRINGS = {
     colConc: 'Conclusions',
     colNext: 'Next experiment',
     planned: 'As planned',
-    changed: 'Plan changed',
+    changed: 'Review plan',
     corrected: 'Corrected',
     flagged: 'Flagged for review',
     steps: [
-      { title: 'One failure, two readings', text: 'A poor result from a valid test could count against a formulation. A failed measurement would instead prompt a check of the test.' },
+      { title: 'What can the result tell us?', text: 'A poor result in a valid test can count against a formulation. Check doubtful measurements. If evidence is insufficient, leave the cause open.' },
       { title: 'Every conclusion keeps its sources', text: 'Each conclusion would be stored with the observations it rests on, and the next experiment with the conclusions behind it.' },
-      { title: 'One correction, traced forward', text: 'Correcting one observation would flag every conclusion built on it for review. The next experiment would change with them.' },
+      { title: 'One correction, traced forward', text: 'A correction flags the claims that depend on it. Reviewers can keep or change the plan, or ask for more evidence.' },
     ],
   },
   zh: {
     tag: '示意',
-    summary: '科学记忆示意。首先，一次失败的运行有两种解读：测试有效但结果不佳，构成不利于该配方的证据；测量有误，则应检查测试本身，配方仍待定论。随后，一张溯源图把观测、结论和下一项实验连接起来。更正一个观测后，依赖它的结论被标记为待复核，其余结论不变，下一项实验也随之改变。',
+    summary: '一次未达预期的结果可能有多种解释。观测更正后，先复查依赖它的结论，再决定是否调整计划。',
     failed: '失败的运行',
     readA: '测试有效，结果不佳',
     consA: ['不利于该配方的证据'],
-    readB: '测量有误',
+    readB: '测量存疑',
     consB: ['先检查测试本身。', '配方仍待定论。'],
     formulation: '配方',
     instrument: '仪器',
@@ -48,13 +48,13 @@ const STRINGS = {
     colConc: '结论',
     colNext: '下一项实验',
     planned: '按原计划',
-    changed: '计划已改变',
+    changed: '复核计划',
     corrected: '已更正',
     flagged: '待复核',
     steps: [
-      { title: '一次失败，两种解读', text: '有效测试得出的不佳结果，可作为不利于该配方的证据。测量失败则应先检查测试本身。' },
+      { title: '这次结果能说明什么？', text: '有效测试中的不佳结果可能对配方不利。测量存疑时先核查测试。证据不足时，暂不判断原因。' },
       { title: '每个结论都保留来源', text: '每个结论都与其所依据的观测一同保存，下一项实验也记录它所依据的结论。' },
-      { title: '一处更正，向前追溯', text: '更正一个观测，所有依赖它的结论都会被标记为待复核，下一项实验也随之改变。' },
+      { title: '追踪更正的影响', text: '更正一条观测后，依赖它的结论需复核。研究者可以保留计划、调整计划或要求补充证据。' },
     ],
   },
 };
@@ -107,7 +107,7 @@ export default {
     root.innerHTML = `
       <div class="mr__top"><span class="tag tag--illustration" data-k="tag"></span></div>
       <div class="mr__stage"></div>
-      <div class="viz-caption mr__caption" ${flow ? 'hidden' : ''}>
+      <div class="viz-caption mr__caption" aria-live="polite" aria-atomic="true" ${flow ? 'hidden' : ''}>
         <span class="viz-caption__step" data-cap-step></span>
         <span class="viz-caption__title" data-cap-title></span>
         <span class="viz-caption__text" data-cap-text></span>

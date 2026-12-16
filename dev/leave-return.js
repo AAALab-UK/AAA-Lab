@@ -1,9 +1,18 @@
-// Dev only: checks that leaving and returning to the hero keeps its measured
+// Dev only: on tour.html in deck mode, check that a return to the hero keeps its measured
 // layout (inline custom properties on #top survive panel transitions).
 // Usage: await import('./dev/leave-return.js').then(m => m.run())
 // Shims requestAnimationFrame with a timer so GSAP runs in a hidden pane.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function run() {
+  const raf = window.requestAnimationFrame;
+  try {
+    return await checkReturn();
+  } finally {
+    window.requestAnimationFrame = raf;
+    window.gsap.ticker.sleep(); window.gsap.ticker.wake();
+  }
+}
+async function checkReturn() {
   window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
   window.gsap.ticker.sleep(); window.gsap.ticker.wake();
   const top = document.getElementById('top');

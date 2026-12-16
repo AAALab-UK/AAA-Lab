@@ -22,7 +22,7 @@ const safe = (fn, label) => { try { return fn(); } catch (err) { console.debug(`
 export function decideMode() {
   const forced = new URLSearchParams(location.search).get('mode');
   if (forced === 'deck' || forced === 'flow') return { mode: forced, forced: true };
-  return { mode: window.innerWidth >= 768 && window.innerHeight >= 560 ? 'deck' : 'flow', forced: false };
+  return { mode: window.innerWidth >= 1024 && window.innerHeight >= 640 ? 'deck' : 'flow', forced: false };
 }
 
 export function createDeck({
@@ -210,6 +210,7 @@ export function createDeck({
     callLeave(from, direction);
     index = i;
     step = s;
+    to.el.scrollTop = 0;
     setActiveAttrs(i);
 
     // Keyboard, nav and rail moves send focus to the new title, once the
@@ -252,8 +253,21 @@ export function createDeck({
     return true;
   }
 
+  // Very short viewports or enlarged text can make one panel taller than
+  // the deck. Let the reader reach its edges before changing slides.
+  function scrollPanel(direction, source) {
+    if (source === 'api' || mode !== 'deck') return false;
+    const el = panels[index].el;
+    const end = el.scrollHeight - el.clientHeight;
+    if (end <= 2 || (direction > 0 ? el.scrollTop >= end - 2 : el.scrollTop <= 2)) return false;
+    el.scrollBy({ top: direction * el.clientHeight * 0.7, behavior: reducedMotion ? 'instant' : 'smooth' });
+    lock(stepMs());
+    return true;
+  }
+
   function next(source = 'api') {
     if (paused || isBusy()) return false;
+    if (scrollPanel(1, source)) return true;
     const p = panels[index];
     if (step < p.steps - 1) return stepTo(step + 1, 1, { source });
     if (index < panels.length - 1) return panelTo(index + 1, 0, 1, { source });
@@ -262,6 +276,7 @@ export function createDeck({
 
   function prev(source = 'api') {
     if (paused || isBusy()) return false;
+    if (scrollPanel(-1, source)) return true;
     if (step > 0) return stepTo(step - 1, -1, { source });
     if (index > 0) return panelTo(index - 1, panels[index - 1].steps - 1, -1, { source });
     return false;
@@ -276,7 +291,7 @@ export function createDeck({
     if (i < 0) return false;
     if (mode === 'flow') {
       const el = panels[i].el;
-      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: reducedMotion || immediate ? 'instant' : 'smooth', block: 'start' });
       if (source !== 'api') focusTitle(panels[i]);
       return true;
     }
@@ -326,6 +341,7 @@ export function createDeck({
         target: window,
         type: 'wheel',
         wheelSpeed: 1,
+        ignoreCheck: (event) => event.ctrlKey || event.metaKey,
         preventDefault: true,
         onWheel: (self) => onWheel(self.deltaY),
       });
@@ -348,7 +364,11 @@ export function createDeck({
       });
       window.addEventListener('click', (e) => { if (dropDuplicateClick(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     } else {
-      window.addEventListener('wheel', (e) => { e.preventDefault(); onWheel(e.deltaY); }, { passive: false });
+      window.addEventListener('wheel', (e) => {
+        if (paused || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        onWheel(e.deltaY);
+      }, { passive: false });
     }
 
     document.addEventListener('keydown', (e) => {
@@ -379,25 +399,44 @@ export function createDeck({
 
   /* --------------------------- flow mode ---------------------------- */
   function bindFlow() {
-    if (!('IntersectionObserver' in window)) {
-      panels.forEach((p) => { p.visible = true; callEnter(p, 1, p.steps - 1, true); });
-      return;
+    // Figure mounts and font loads change several section heights at once.
+    // Read the current layout in one frame instead of relying on the order of
+    // asynchronous intersection notifications from the previous layout.
+    let pending = false;
+    const measure = () => {
+      pending = false;
+      const height = window.innerHeight;
+      const line = Math.min(height * 0.45, 240);
+      let current = 0;
+      panels.forEach((p, i) => {
+        const bounds = p.el.getBoundingClientRect();
+        p.visible = bounds.bottom > 0 && bounds.top < height;
+        if (bounds.top <= line) current = i;
+      });
+      if (window.scrollY + height >= html.scrollHeight - 2) current = panels.length - 1;
+      if (current !== index) {
+        const direction = Math.sign(current - index);
+        index = current;
+        step = 0;
+        emit(direction);
+      }
+      panels.forEach(p => {
+        if (p.visible && !p.entered && p.api) callEnter(p, 1, p.steps - 1, false);
+      });
+    };
+    const schedule = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(measure);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('pageshow', schedule);
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(schedule);
+      panels.forEach(p => observer.observe(p.el));
     }
-    const enterIO = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const p = panels.find((x) => x.el === entry.target);
-        p.visible = entry.isIntersecting;
-        if (entry.isIntersecting && !p.entered && p.api) callEnter(p, 1, p.steps - 1, false);
-      });
-    }, { threshold: 0.2 });
-    const currentIO = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const i = panels.findIndex((x) => x.el === entry.target);
-        if (i !== index) { index = i; step = 0; emit(1); }
-      });
-    }, { rootMargin: '-45% 0px -54% 0px' });
-    panels.forEach((p) => { enterIO.observe(p.el); currentIO.observe(p.el); });
+    schedule();
   }
 
   /* ---------------------------- public ------------------------------ */

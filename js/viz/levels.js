@@ -2,22 +2,22 @@
 // A four rung ladder in reading order, L1 at the top. The active level expands into a
 // stage with a small looping SVG vignette and its caption; completed levels
 // stay lit, levels above are dim. On the last step a bracket marks L1 to L3
-// as in place at DIGIBAT and L4 as this proposal.
+// as context and L4 as the project focus.
 // The closing line and the fine print live in the panel's text column
 // (index.html), so they are not repeated here.
 
 const STRINGS = {
   en: {
-    summary: 'A four level ladder from laboratory automation to autonomous discovery: automated execution, linked data and analysis, closed loop optimisation and autonomous discovery. The first three are in place at DIGIBAT; the fourth is the step this proposal is about.',
+    summary: 'Four capabilities illustrate the research context. Automated execution, linked data and closed-loop optimisation lead to the question of how agents could test competing explanations.',
     tag: 'Illustration',
     levels: [
       { name: 'Automated execution', text: 'Robots assemble and test cells to a plan fixed in advance.' },
-      { name: 'Linked data and analysis', text: 'Every reading is captured, linked to its metadata and open to comparison. CellSeer does this for cycling data across whole campaigns.' },
+      { name: 'Linked data and analysis', text: 'Linked sample records help researchers compare cycling data across batches.' },
       { name: 'Closed loop optimisation', text: 'An optimiser picks the next recipe to move a chosen metric towards a chosen target.' },
-      { name: 'Autonomous discovery', text: 'Agents propose competing explanations, choose the tests that could refute them and revise the question when the evidence warrants it.' },
+      { name: 'Autonomous discovery', text: 'Agents propose competing explanations, choose the tests that distinguish them and revise the question when the evidence warrants it.' },
     ],
-    today: 'In place at DIGIBAT',
-    proposal: 'This proposal',
+    today: 'Laboratory context',
+    proposal: 'AAA Lab focus',
     v: {
       plan: 'Plan',
       voltage: 'Voltage (V)',
@@ -28,21 +28,21 @@ const STRINGS = {
       p1: 'Parameter 1',
       p2: 'Parameter 2',
       target: 'Target',
-      refuted: 'Refuted',
+      refuted: 'Reassess',
       newQ: 'New question',
     },
   },
   zh: {
-    summary: '从实验室自动化到自主科学发现的四个层级：自动化执行、数据关联与分析、闭环优化、自主科学发现。前三个层级 DIGIBAT 已经具备，第四个层级是本提案关注的一步。',
+    summary: '图中列出自动执行、数据关联与分析、闭环优化、自主科学发现四种能力。AAA Lab 关注智能体如何检验相互竞争的解释。',
     tag: '示意',
     levels: [
       { name: '自动化执行', text: '机器人按照事先确定的方案组装并测试电池。' },
-      { name: '数据关联与分析', text: '每一条读数都被记录、与元数据关联，并可用于比较。CellSeer 在整个实验批次范围内为循环数据做到了这一点。' },
+      { name: '数据关联与分析', text: '把读数与样本记录关联起来，研究者就能跨批次比较循环数据。' },
       { name: '闭环优化', text: '优化器选择下一个配方，使选定的指标向选定的目标靠近。' },
-      { name: '自主科学发现', text: 'Agent 提出相互竞争的解释，选择能够否证它们的测试，并在证据需要时修正问题本身。' },
+      { name: '自主科学发现', text: '智能体提出相互竞争的解释，选择可以区分它们的测试，并在证据需要时修正问题本身。' },
     ],
-    today: 'DIGIBAT 已具备',
-    proposal: '本提案',
+    today: '实验室背景',
+    proposal: 'AAA Lab 研究重点',
     v: {
       plan: '方案',
       voltage: '电压 (V)',
@@ -53,17 +53,13 @@ const STRINGS = {
       p1: '参数 1',
       p2: '参数 2',
       target: '目标',
-      refuted: '已否证',
+      refuted: '待复核',
       newQ: '新的问题',
     },
   },
 };
 
 const STEPS = 4;
-const RH = 44;          // collapsed row height
-const G = 8;            // gap between rows
-const S_MIN = 140;      // minimum vignette height
-const STAGE_PAD = 4 + 16 + 14; // stage padding top + bottom, gap between vignette and caption
 const VB_W = 384;       // vignette viewBox
 const VB_H = 220;
 const NS = 'http://www.w3.org/2000/svg';
@@ -463,6 +459,7 @@ export default {
     let vtl = null;
     let vigStep = -1;
     let S = 300;
+    let RH = 44, G = 8; // collapsed row height and gap, in CSS pixels
     let E = null; // element refs
 
     function build() {
@@ -534,11 +531,20 @@ export default {
       if (flow) { updateUnits(); return; }
       const r = E.wrap.getBoundingClientRect();
       const H = r.height;
+      const compact = H < 520;
+      RH = compact ? 34 : 44;
+      G = compact ? 4 : 8;
+      E.wrap.classList.toggle('lv--compact', compact);
+      E.wrap.classList.toggle('lv--narrow', r.width < 480);
+      E.wrap.style.setProperty('--lv-rh', `${RH}px`);
+      const style = getComputedStyle(E.stages[0]);
+      const stagePad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.rowGap);
       const capHs = E.caps.map((c) => c.getBoundingClientRect().height);
       const capH = Math.max(...capHs);
       const avail = H - 4 * RH - 3 * G;
-      const figH = Math.max(S_MIN, avail - STAGE_PAD - capH);
-      S = figH + STAGE_PAD + capH;
+      // Reserve all caption lines first, even when the user enlarges text.
+      const figH = Math.max(0, avail - stagePad - capH);
+      S = figH + stagePad + capH;
       const total = 4 * RH + 3 * G + S;
       E.stack.style.top = `${Math.max(0, (H - total) / 2)}px`;
       E.stack.style.height = `${total}px`;
@@ -579,6 +585,8 @@ export default {
         row.classList.toggle('is-done', k < a);
         row.classList.toggle('is-current', k === a);
         row.classList.toggle('is-ahead', k > a);
+        if (k === a) row.setAttribute('aria-current', 'step');
+        else row.removeAttribute('aria-current');
       });
     }
 

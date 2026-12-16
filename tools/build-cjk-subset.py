@@ -3,8 +3,7 @@ characters the page actually uses.
 
 Output: assets/fonts/NotoSerifSC-500-subset.woff2  (used by css/tokens.css)
 
-Rerun whenever Chinese copy changes (js/strings/zh.js or Chinese strings in
-js/viz/*.js):
+Rerun whenever Chinese copy changes on the homepage or tour:
 
     python tools/build-cjk-subset.py [--source PATH]
 
@@ -29,7 +28,12 @@ DEFAULT_SOURCE = ROOT / "tools" / ".cache" / "NotoSerifSC-VF.ttf"
 OUT = ROOT / "assets" / "fonts" / "NotoSerifSC-500-subset.woff2"
 
 # Files whose Chinese characters must be covered
-SOURCES = [ROOT / "js" / "strings" / "zh.js", ROOT / "index.html", *sorted((ROOT / "js" / "viz").glob("*.js"))]
+SOURCES = [
+    ROOT / "index.html",
+    ROOT / "tour.html",
+    *sorted((ROOT / "js" / "strings").glob("*zh.js")),
+    *sorted((ROOT / "js" / "viz").glob("*.js")),
+]
 
 # CJK ideographs, CJK punctuation, full width forms, general punctuation
 WANTED = re.compile(r"[ -⁯　-〿㐀-䶿一-鿿＀-￯]")

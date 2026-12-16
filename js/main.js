@@ -1,11 +1,11 @@
-// main.js: boot for index.html
+// main.js: boot for tour.html
 // Deck controller, navigation, language toggle, foundation panels (#rq,
 // #evaluation) and the viz loader (brief section 6).
 //
 // Exports are reused by dev/harness.html. The page boots automatically
 // unless <html data-harness> is set.
 
-import { t, getLang, toggleLang, onLangChange, applyTranslations } from './i18n.js';
+import { t, getLang, toggleLang, translateAt, onLangChange, applyTranslations } from './i18n.js';
 import { createDeck, decideMode } from './deck.js';
 
 const html = document.documentElement;
@@ -257,11 +257,13 @@ function openMenu() {
   menu.setAttribute('aria-hidden', 'false');
   menu.classList.add('is-open');
   toggle.setAttribute('aria-expanded', 'true');
+  document.querySelector('[data-deck]')?.setAttribute('inert', '');
+  document.querySelector('[data-rail]')?.setAttribute('inert', '');
   html.classList.add('menu-open');
   deckRef?.pause();
   setMenuLabel();
   const first = menu.querySelector('a');
-  setTimeout(() => first?.focus({ preventScroll: true }), 60);
+  setTimeout(() => { if (menuOpen) first?.focus({ preventScroll: true }); }, 60);
 }
 
 export function closeMenu({ returnFocus = false } = {}) {
@@ -272,6 +274,8 @@ export function closeMenu({ returnFocus = false } = {}) {
   menu.setAttribute('inert', '');
   menu.setAttribute('aria-hidden', 'true');
   toggle.setAttribute('aria-expanded', 'false');
+  document.querySelector('[data-deck]')?.removeAttribute('inert');
+  document.querySelector('[data-rail]')?.removeAttribute('inert');
   html.classList.remove('menu-open');
   deckRef?.resume();
   setMenuLabel();
@@ -328,7 +332,16 @@ export function initAnchors() {
 }
 
 export function initLangToggles() {
-  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => btn.addEventListener('click', () => toggleLang()));
+  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => btn.addEventListener('click', () => {
+    if (deckRef?.mode !== 'flow') return toggleLang();
+    // Translation changes the height of every preceding panel. Keep the
+    // same point in the current section under the reader's eyes.
+    const el = deckRef.panel.el;
+    const y = Math.min(innerHeight * 0.45, 240);
+    const rect = el.getBoundingClientRect();
+    const fraction = Math.abs(rect.top) < 80 ? 0 : (y - rect.top) / rect.height;
+    translateAt(el, fraction);
+  }));
   initMotionToggles();
 }
 
@@ -372,6 +385,7 @@ function initHeroMeasure() {
    Boot
    ------------------------------------------------------------------------ */
 function boot() {
+  html.classList.remove('no-boot');
   applyTranslations(document);
   const { mode, forced } = decideMode();
   const reducedMotion = isReducedMotion();
@@ -392,8 +406,21 @@ function boot() {
   initAnchors();
   initLangToggles();
   initHeroMeasure();
+  const initialTarget = mode === 'flow' && deck.indexOf(location.hash) > 0 ? location.hash : '';
   deck.start();
-  mountAll(deck);
+  const mounted = mountAll(deck);
+  if (initialTarget) {
+    // Native anchor scrolling can run before the diagrams above it have
+    // their final height. Do not pull the reader back after user input.
+    const input = new AbortController();
+    for (const event of ['wheel', 'touchstart', 'keydown', 'pointerdown', 'hashchange']) {
+      window.addEventListener(event, () => input.abort(), { signal: input.signal, passive: true });
+    }
+    mounted.then(() => document.fonts?.ready).then(() => {
+      if (!input.signal.aborted) deck.goTo(initialTarget, { immediate: true });
+      input.abort();
+    });
+  }
   html.classList.add('booted');
   // Photographs are lazy for the first view; once the page has loaded, fetch
   // and decode the rest so a deck panel never shows a blank frame on entry

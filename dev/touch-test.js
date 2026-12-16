@@ -1,4 +1,4 @@
-// Dev only: synthetic touch checks for the deck's touch Observer.
+// Dev only: synthetic touch checks in a touch-capable browser on tour.html?mode=deck.
 // Usage: await import('./dev/touch-test.js').then(m => m.run())
 // Chrome's Observer listens to pointer events (pointerType "touch"), so the
 // gestures are synthetic PointerEvents. A synthetic tap never produces a
@@ -43,6 +43,27 @@ async function swipe(dy) {
   await sleep(1400); // the deck lock
 }
 export async function run() {
+  const raf = window.requestAnimationFrame;
+  const lang = localStorage.getItem('lang');
+  const clicks = new Map();
+  const counter = (e) => {
+    const a = e.target.closest('a, button');
+    if (!a) return;
+    clicks.set(a, (clicks.get(a) || 0) + 1);
+    if (a.matches('[data-cross-page]')) e.preventDefault();
+  };
+  document.addEventListener('click', counter, true);
+  try {
+    return await gestures(clicks);
+  } finally {
+    document.removeEventListener('click', counter, true);
+    window.requestAnimationFrame = raf;
+    window.gsap.ticker.sleep(); window.gsap.ticker.wake();
+    if (lang === null) localStorage.removeItem('lang');
+    else localStorage.setItem('lang', lang);
+  }
+}
+async function gestures(counts) {
   // GSAP (and Observer's delayed click) needs frames; a hidden pane has none
   window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
   window.gsap.ticker.sleep(); window.gsap.ticker.wake();
@@ -53,15 +74,7 @@ export async function run() {
   res.swipeStart = pos();
   await swipe(-160); res.afterSwipeUp = pos();
   await swipe(160); res.afterSwipeDown = pos();
-  // Taps: count click events per target (capture), and block navigation side
-  // effects only for the PDF link (it would open a new tab)
-  const counts = new Map();
-  const counter = (e) => {
-    const a = e.target.closest('a, button'); if (!a) return;
-    counts.set(a, (counts.get(a) || 0) + 1);
-    if (a.matches('a[href$=".pdf"]')) e.preventDefault();
-  };
-  document.addEventListener('click', counter, true);
+  // Count both native and re-dispatched click events on each target.
   const cases = [];
   const run1 = async (label, el, opts) => {
     if (!el) { cases.push(`${label}: element not found`); return; }
@@ -70,7 +83,7 @@ export async function run() {
     cases.push(`${label}: ${counts.get(el)} click(s)`);
   };
   window.deck.goTo('top', { immediate: true }); await sleep(300);
-  const nav = visible('.nav__link') || [...document.querySelectorAll('.rail__tick')].filter((e) => e.getClientRects().length)[2];
+  const nav = visible('.nav__link[href^="#"]') || [...document.querySelectorAll('.rail__tick')].filter((e) => e.getClientRects().length)[2];
   res.navTarget = nav && (nav.className + ' ' + (nav.getAttribute('href') || ''));
   await run1('nav link, tap, no native click', nav);
   res.navWent = pos();
@@ -87,16 +100,17 @@ export async function run() {
   res.langChanged = `${before} -> ${document.documentElement.lang}`;
   await run1('language toggle, tap + native click', lang, { nativeClick: true });
   res.langAfterSecond = document.documentElement.lang;
-  const pdf = document.querySelector('#top a[href$=".pdf"]');
-  await run1('hero PDF link, tap, no native click', pdf);
-  await run1('hero PDF link, tap + native click', pdf, { nativeClick: true });
-  document.removeEventListener('click', counter, true);
+  const start = document.querySelector('#top .hero__actions a[href="#question"]');
+  await run1('start tour, tap, no native click', start);
+  res.startWent = pos();
+  window.deck.goTo('top', { immediate: true }); await sleep(1300);
+  await run1('start tour, tap + native click', start, { nativeClick: true });
   res.cases = cases;
   // The duplicate guard, with stand-in events (a real native click is
   // isTrusted, which a script cannot produce)
   const d = window.deck.dropDuplicateClick;
-  if (d) {
-    const btn = lang, child = lang.firstElementChild || lang, other = pdf;
+  if (d && lang && start) {
+    const btn = lang, child = lang.firstElementChild || lang, other = start;
     const t0 = performance.now() + 1e6; // clear of any real clicks above
     res.guard = [
       ['native click on toggle', d({ isTrusted: true, target: btn }, t0), false],

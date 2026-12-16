@@ -6,6 +6,9 @@
 .viz[data-viz="levels"] { --lv-rh: 44px; --lv-rail-x: 18px; --lv-gutter: 28px; }
 
 .viz[data-viz="levels"] .lv { position: relative; width: 100%; height: 100%; }
+/* In Deck every row keeps an expanded box for its incoming animation.
+   Off-stage boxes must not enlarge the parent panel's scrollable area. */
+.viz[data-viz="levels"] .lv:not(.lv--flow) { overflow: clip; }
 .viz[data-viz="levels"] .lv-stack { position: absolute; left: 0; right: var(--lv-gutter); top: 0; }
 
 /* ----- Rail (the ladder's spine) ----- */
@@ -102,7 +105,7 @@
   top: var(--lv-rh);
   display: flex;
   flex-direction: column;
-  gap: 14px; /* STAGE_PAD in levels.js: 4 + 16 + 14 */
+  gap: 14px;
   padding: 4px var(--space-300) var(--space-200);
 }
 .viz[data-viz="levels"] .lv-fig { position: relative; flex: none; min-height: 0; }
@@ -136,6 +139,14 @@
   visibility: hidden;
 }
 .viz[data-viz="levels"] .lv-brk-label.is-proposal { color: var(--accent); }
+.viz[data-viz="levels"] .lv--compact .lv-stage { gap: 8px; padding: 4px 14px 8px; }
+.viz[data-viz="levels"] .lv--compact .lv-cap { gap: 4px; }
+.viz[data-viz="levels"] .lv--compact .lv-cap .viz-caption__text {
+  font-size: var(--text-sm);
+  line-height: 18px;
+}
+.viz[data-viz="levels"] .lv--narrow .lv-name { font-size: var(--text-sm); }
+.viz[data-viz="levels"] .lv--narrow .lv-brk-label { right: 10px; letter-spacing: 0; }
 
 /* ----- SVG vignettes ----- */
 /* --lv-u (set by levels.js) = viewBox units per rendered pixel, so text

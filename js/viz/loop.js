@@ -10,31 +10,31 @@
 
 const STRINGS = {
   en: {
-    summary: 'The closed research loop: six stations on a ring, Propose, Predict, Choose a test, Run, Verify, and Revise and remember, around the hypothesis under test. After one lap the hypothesis H1 becomes H1′.',
+    summary: 'Agents propose explanations, predict outcomes, choose a test, obtain evidence, verify it and revise their records. A new physical experiment would require facility approval.',
     sub: 'Hypothesis under test',
-    stations: ['Propose', 'Predict', 'Choose a test', 'Run', 'Verify', 'Revise and remember'],
+    stations: ['Propose', 'Predict', 'Choose a test', 'Obtain evidence', 'Verify', 'Revise and remember'],
     captions: [
       ['Propose', 'The coordinator would use expert questions, papers and prior data to propose hypotheses.'],
-      ['Predict', 'Each agent would log its prediction and a result that could refute it.'],
+      ['Predict', 'Each branch records its prediction and the evidence that would weaken it.'],
       ['Choose a test', 'Within an agreed budget, with the reason for choosing it over the alternatives.'],
-      ['Run', 'Offline replay reveals a recorded result. Any new measurement would be an authorised DIGIBAT run.'],
+      ['Obtain evidence', 'Offline replay reveals only existing observations. New measurements require DIGIBAT approval and execution.'],
       ['Verify', 'A separate verifier would check predictions against observations and refer ambiguous cases to an expert.'],
       ['Revise and remember', 'Propose a new hypothesis, request a control or stop. The lesson would be stored with its conditions and sources.'],
-      ['Second lap, a new question', 'The result changes the question, not only the next setting.'],
+      ['Second lap, a new question', 'After review, a new observation can change the question itself.'],
     ],
   },
   zh: {
-    summary: '科研闭环：六个环节排列在一个圆环上，依次为提出假设、预测、选择测试、运行、验证、修正并记忆，环绕着待检验的假设。走完一圈后，假设 H1 变为 H1′。',
+    summary: '智能体提出解释、预测结果、选择测试、获取证据、核验并修订记录。开展新的实体实验需要设施方批准。',
     sub: '待检验的假设',
-    stations: ['提出假设', '预测', '选择测试', '运行', '验证', '修正并记忆'],
+    stations: ['提出假设', '预测', '选择测试', '获取证据', '核验', '修订并记忆'],
     captions: [
-      ['提出假设', '协调 Agent 会结合专家问题、文献和已有数据提出假设。'],
-      ['预测', '每个 Agent 会记录自己的预测，以及能够推翻它的结果。'],
+      ['提出假设', '协调智能体会结合专家问题、文献和已有数据提出假设。'],
+      ['预测', '每个分支记录自己的预测，以及哪些证据会削弱这个解释。'],
       ['选择测试', '在约定预算内选择测试，并说明为何选它而非其他方案。'],
-      ['运行', '离线 Replay 揭示一条已记录的结果。任何新的测量都将是经 DIGIBAT 授权的实验。'],
-      ['验证', '独立的验证者会将预测与观测对照，并把含糊的情况交给专家判断。'],
-      ['修正并记忆', '提出新假设、要求对照实验或停止。经验会连同实验条件与来源一并保存。'],
-      ['第二圈，新的问题', '结果改变的是问题本身，而不只是下一组参数。'],
+      ['获取证据', '离线回放只能揭示已有观测。新的测量须由 DIGIBAT 审核批准并执行。'],
+      ['核验', '独立核验者会对照预测与观测，将有疑问的情况交给专家判断。'],
+      ['修订并记忆', '提出新假设、要求对照实验或停止。经验会连同实验条件与来源一并保存。'],
+      ['第二圈，新的问题', '新观测经过复核后，研究问题本身也可能随之改变。'],
     ],
   },
 };
@@ -129,8 +129,7 @@ export default {
         <span class="viz-caption__title" data-ctitle></span>
         <span class="viz-caption__text" data-ctext></span>
       </div>
-      <ol class="lp-steps viz-steps"></ol>
-      <p class="sr-only" data-summary></p>`;
+      <ol class="lp-steps viz-steps"></ol>`;
 
     const $ = (s) => root.querySelector(s);
     const stage = $('.lp-stage');
@@ -355,7 +354,6 @@ export default {
     const renderText = () => {
       const s = STRINGS[lang];
       root.setAttribute('aria-label', s.summary);
-      $('[data-summary]').textContent = s.summary;
       $('[data-sub]').textContent = s.sub;
       labels.forEach((lab, i) => { lab.querySelector('.lp-label__name').textContent = s.stations[i]; });
       setCaption(step);

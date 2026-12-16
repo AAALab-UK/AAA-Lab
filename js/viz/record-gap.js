@@ -6,7 +6,7 @@
 
 const STRINGS = {
   en: {
-    summary: 'Illustration of a cell record card. Today it keeps materials, parameters, batch and replicate, the instrument log and the measurements. Six rows would be added: the hypothesis under test, the prediction logged before the run, a result that would refute it, the alternatives considered, why this test was chosen and how the result changed the plan.',
+    summary: 'The example links a cell to its materials, settings, batch, instrument log and measurements. An agent could add a hypothesis, prediction, alternatives and a reason for choosing the test.',
     tag: 'Illustration',
     title: 'Cell record',
     cell: 'Cell',
@@ -17,22 +17,40 @@ const STRINGS = {
     channel: 'channel',
     events: 'events',
     cycling: 'cycling data',
-    divider: 'What we would add',
+    divider: 'Decision record · illustration',
     added: [
-      ['Hypothesis under test', 'the separator drives the difference'],
-      ['Prediction logged before the run', 'capacity stays within the expected band'],
-      ['A result that would refute it', 'the gap persists with one separator type'],
-      ['Alternatives considered', 'electrolyte volume · an interaction'],
-      ['Why this test was chosen', 'it separates the leading explanations'],
-      ['How the result changed the plan', 'next: vary volume within one separator'],
+      [
+        "Hypothesis",
+        "Volume affects performance"
+      ],
+      [
+        "Prediction",
+        "At fixed separator, capacity differs by volume"
+      ],
+      [
+        "Evidence against",
+        "Little difference in a precise matched test"
+      ],
+      [
+        "Alternative",
+        "Separator material may matter"
+      ],
+      [
+        "Choice and reason",
+        "Seek matched data to isolate one factor"
+      ],
+      [
+        "Review",
+        "No matched pair here. Keep the question open."
+      ]
     ],
     steps: [
       { title: 'What the record keeps today', text: 'A good record already links each cell to its materials, settings and measurements.' },
-      { title: 'The record becomes a decision record', text: 'Each agent would log its prediction, a result that could refute it and why it chose the test.' },
+      { title: 'The record becomes a decision record', text: 'Record the prediction, what would weaken it and why this test is worth doing.' },
     ],
   },
   zh: {
-    summary: '电池记录卡示意。目前的记录保存材料、参数、批次与重复、仪器日志和测量数据。我们会补充六项：待检验的假设、运行前记录的预测、能否证它的结果、考虑过的其他解释、选择该测试的理由，以及结果如何改变了计划。',
+    summary: '示例将电池与材料、参数、批次、仪器日志和测量结果关联。智能体还可补充假设、事前预测、备选方案和选择理由。',
     tag: '示意',
     title: '电池记录',
     cell: '电池',
@@ -43,18 +61,36 @@ const STRINGS = {
     channel: '通道',
     events: '事件',
     cycling: '循环数据',
-    divider: '我们会补充的内容',
+    divider: '决策记录示意',
     added: [
-      ['待检验的假设', '隔膜是造成差异的原因'],
-      ['运行前记录的预测', '容量保持在预期区间内'],
-      ['能否证它的结果', '使用同一种隔膜时差异依然存在'],
-      ['考虑过的其他解释', '电解液用量 · 两者的交互作用'],
-      ['选择该测试的理由', '它能区分最主要的几种解释'],
-      ['结果如何改变了计划', '下一步：在同一种隔膜内改变用量'],
+      [
+        "待检验假设",
+        "用量可能影响性能"
+      ],
+      [
+        "事前预测",
+        "固定隔膜，容量会随用量而变化"
+      ],
+      [
+        "不利证据",
+        "精确的匹配对照显示差异很小"
+      ],
+      [
+        "备选解释",
+        "隔膜材料也可能产生影响"
+      ],
+      [
+        "选择与理由",
+        "寻找匹配数据，分离单个因素"
+      ],
+      [
+        "复核",
+        "缺少匹配对照，结论待定"
+      ]
     ],
     steps: [
       { title: '今天的记录保存什么', text: '完善的记录已经把每个电池与其材料、参数和测量数据关联起来。' },
-      { title: '记录成为决策记录', text: '每个 Agent 都会记录它的预测、能否证它的结果，以及为何选择这一测试。' },
+      { title: '记录成为决策记录', text: '记录事前预测、可能削弱假设的证据，以及选择测试的理由。' },
     ],
   },
 };
@@ -214,7 +250,7 @@ export default {
         wrap.append(cap.box);
       }
       root.append(wrap);
-      E = { wrap, card, divLabel, divLit, added, caret, cap };
+      E = { wrap, card, divider, list2, divLabel, divLit, added, caret, cap };
     }
 
     function setCaption(i) {
@@ -258,6 +294,9 @@ export default {
       stopBlink();
       const prev = step;
       step = i;
+      // The first step leaves placeholder dashes in the same rows.
+      E.divider.setAttribute('aria-hidden', String(i === 0));
+      E.list2.setAttribute('aria-hidden', String(i === 0));
       setCaption(i);
       if (flow) { setInstant(i); return; }
       if (E.cap && animate) {

@@ -1,4 +1,4 @@
-// Dev only: measures the hero composition.
+// Dev only: measures the hero composition on tour.html#top.
 // Usage in the console: await import('./dev/hero-probe.js').then(m => m.probe())
 // The photograph is sampled from a canvas copy of the image, mapped through
 // object-fit: cover and the computed object-position, and multiplied by the

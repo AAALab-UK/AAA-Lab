@@ -9,10 +9,12 @@
 // Choosing a language persists it and keeps ?lang in the address bar in step
 // if it is already there.
 
-import en from './strings/en.js';
-import zh from './strings/zh.js';
+import tourEn from './strings/en.js';
+import tourZh from './strings/zh.js';
+import homeEn from './strings/home-en.js';
+import homeZh from './strings/home-zh.js';
 
-const DICTS = { en, zh };
+const DICTS = { en: { ...tourEn, ...homeEn }, zh: { ...tourZh, ...homeZh } };
 const HTML_LANG = { en: 'en', zh: 'zh-Hans' };
 const STORAGE_KEY = 'lang';
 const listeners = new Set();
@@ -32,11 +34,26 @@ let current = readInitialLang();
 export function getLang() { return current; }
 
 export function t(key, lang = current) {
-  const dict = DICTS[lang] || en;
+  const dict = DICTS[lang] || DICTS.en;
   if (key in dict) return dict[key];
-  if (key in en) return en[key];
+  if (key in DICTS.en) return DICTS.en[key];
   console.debug(`[i18n] missing key: ${key}`);
   return key;
+}
+
+// Preserve the original target's explicit mode/rm (especially the reading link).
+// Same-page fragments stay literal so that the tour's controller can handle them.
+const targets = new WeakMap();
+function updatePageLinks(root) {
+  root.querySelectorAll('a[data-cross-page]').forEach((link) => {
+    if (!targets.has(link)) targets.set(link, link.getAttribute('href'));
+    const destination = new URL(targets.get(link), document.baseURI);
+    const params = new URLSearchParams(location.search);
+    for (const [key, value] of destination.searchParams) params.set(key, value);
+    params.set('lang', current);
+    destination.search = params;
+    link.href = destination.href;
+  });
 }
 
 export function applyTranslations(root = document) {
@@ -57,18 +74,26 @@ export function applyTranslations(root = document) {
   if (root === document) {
     const html = document.documentElement;
     html.lang = HTML_LANG[current];
-    const title = t('meta.title');
-    if (title) document.title = title;
+    const isProject = document.body.dataset.page === 'project';
+    const meta = (key) => t((isProject ? 'home.meta.' : 'meta.') + key);
+    document.title = meta('title');
+    updatePageLinks(document);
     // Head metadata follows the language (crawlers that run JS see the
     // Chinese title, description and locale on ?lang=zh)
     const setMeta = (sel, val) => { const m = document.querySelector(sel); if (m && val) m.setAttribute('content', val); };
-    setMeta('meta[name="description"]', t('meta.description'));
-    setMeta('meta[property="og:description"]', t('meta.description'));
-    setMeta('meta[name="twitter:description"]', t('meta.description'));
-    setMeta('meta[property="og:title"]', t('meta.ogTitle'));
-    setMeta('meta[name="twitter:title"]', t('meta.ogTitle'));
-    setMeta('meta[property="og:image:alt"]', t('meta.ogImageAlt'));
-    setMeta('meta[name="twitter:image:alt"]', t('meta.ogImageAlt'));
+    setMeta('meta[name="description"]', meta('description'));
+    setMeta('meta[property="og:description"]', meta('description'));
+    setMeta('meta[name="twitter:description"]', meta('description'));
+    setMeta('meta[property="og:title"]', meta('ogTitle'));
+    setMeta('meta[name="twitter:title"]', meta('ogTitle'));
+    setMeta('meta[property="og:image:alt"]', meta('ogImageAlt'));
+    setMeta('meta[name="twitter:image:alt"]', meta('ogImageAlt'));
+    const alternate = document.querySelector(`link[hreflang="${HTML_LANG[current]}"]`);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical && alternate) {
+      canonical.href = alternate.href;
+      setMeta('meta[property="og:url"]', alternate.href);
+    }
     setMeta('meta[property="og:locale"]', current === 'zh' ? 'zh_CN' : 'en_GB');
     setMeta('meta[property="og:locale:alternate"]', current === 'zh' ? 'en_GB' : 'zh_CN');
     document.querySelectorAll('[data-lang-opt]').forEach((el) => {
@@ -96,6 +121,28 @@ export function setLang(lang, { persist = true } = {}) {
 }
 
 export function toggleLang() { setLang(current === 'en' ? 'zh' : 'en'); }
+
+// The translated page may lay out twice, first with fallback fonts and then
+// with Newsreader or Noto Serif SC. Keep the same point in the reading block.
+export function translateAt(element, fraction = 0) {
+  const position = () => {
+    const rect = element.getBoundingClientRect();
+    return rect.top + rect.height * fraction;
+  };
+  const before = position();
+  const restore = () => window.scrollBy({ top: position() - before, behavior: 'instant' });
+  toggleLang();
+  restore();
+  const start = window.scrollY;
+  requestAnimationFrame(() => {
+    if (Math.abs(window.scrollY - start) > 2) return;
+    restore();
+    const settled = window.scrollY;
+    document.fonts.ready.then(() => {
+      if (Math.abs(window.scrollY - settled) < 2) restore();
+    });
+  });
+}
 
 // fn(lang) runs after every language change. Returns an unsubscribe function.
 export function onLangChange(fn) {

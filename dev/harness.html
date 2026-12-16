@@ -11,7 +11,7 @@
 
       viz    module name: loads js/viz/<name>.js and css/viz/<name>.css and
              mounts it inside a real copy of its panel, taken live from
-             index.html (same markup and CSS, heading block included).
+             tour.html (same markup and CSS, heading block included).
              viz=_demo loads the throwaway contract demo js/viz/_demo.js.
       lang   starting language (the toolbar switches live through setLang)
       mode   force deck or flow (default: decided by the viewport, as on the page)
@@ -20,6 +20,8 @@
     Mini deck: wheel, arrow keys, PageUp/PageDown, Space and swipes step
     through the viz's steps, using the real deck controller (js/deck.js).
   -->
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
   <script>
     (function () {
       var d = document.documentElement, q = new URLSearchParams(location.search);
@@ -28,11 +30,9 @@
       d.classList.remove('no-js'); d.classList.add('js');
       if (lang === 'zh') d.lang = 'zh-Hans';
       var rm = q.get('rm');
-      /* Motion is ON by default, whatever the OS setting: this page is its
-         animations. Only ?rm=1 or a stored choice (localStorage motion =
-         reduced, set by the nav toggle) reduces it; ?rm=0 clears the choice. */
+      /* Honour the reader's choice. Test overrides apply only in this harness. */
       var stored = null;
-      try { if (rm === '0') localStorage.removeItem('motion'); stored = localStorage.getItem('motion'); } catch (e) {}
+      try { stored = localStorage.getItem('motion'); } catch (e) {}
       if (rm === '1' || (rm !== '0' && stored === 'reduced')) d.classList.add('reduced-motion');
       else if (stored === null && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion-hint');
       var mode = q.get('mode');
@@ -43,8 +43,6 @@
       if (window.__VIZ__ && window.__VIZ__.charAt(0) !== '_') document.write('<link rel="stylesheet" href="../css/viz/' + window.__VIZ__ + '.css?v=' + Date.now() + '">'); /* cache busted: always the latest stylesheet */
     })();
   </script>
-  <link rel="stylesheet" href="../css/tokens.css">
-  <link rel="stylesheet" href="../css/base.css">
   <style>
     .harness-bar {
       position: fixed; z-index: 70; left: var(--space-200); bottom: var(--space-200);
@@ -74,7 +72,7 @@
   <script src="../vendor/gsap.min.js" defer></script>
   <script src="../vendor/Observer.min.js" defer></script>
 </head>
-<body>
+<body data-page="tour">
   <div class="harness-bar caption-4 mono" role="toolbar" aria-label="Harness controls">
     <label><span class="sr-only">Viz module</span>
       <select data-h-viz>
@@ -152,10 +150,11 @@
     // Toolbar: language, live
     const langBtns = document.querySelectorAll('[data-h-lang]');
     const syncLang = () => langBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hLang === getLang())));
-    langBtns.forEach((b) => b.addEventListener('click', () => {
-      setLang(b.dataset.hLang);
-      const u = new URL(location.href); u.searchParams.set('lang', b.dataset.hLang); history.replaceState(null, '', u);
-    }));
+    const changeLang = (lang) => {
+      setLang(lang, { persist: false });
+      const u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
+    };
+    langBtns.forEach((b) => b.addEventListener('click', () => changeLang(b.dataset.hLang)));
     onLangChange(syncLang);
     syncLang();
 
@@ -168,20 +167,29 @@
     };
     window.addEventListener('resize', showSize);
 
-    // Build the panel: a live copy of the real one from index.html
+    // Keep the template inert until relative URLs point at the tour's directory.
     let panel = null;
     if (name === '_demo') {
       panel = $('#demo-panel').content.firstElementChild.cloneNode(true);
     } else if (name) {
       try {
-        const src = await (await fetch('../index.html', { cache: 'no-cache' })).text();
-        const doc = new DOMParser().parseFromString(src, 'text/html');
+        const response = await fetch('../tour.html', { cache: 'no-cache' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const template = document.createElement('template');
+        template.innerHTML = await response.text();
+        const doc = template.content;
+        const resolve = path => new URL(path, response.url).href;
+        doc.querySelectorAll('img[src]').forEach(img => img.src = resolve(img.getAttribute('src')));
+        doc.querySelectorAll('a[href]').forEach(a => a.href = resolve(a.getAttribute('href')));
+        doc.querySelectorAll('[srcset]').forEach(el => {
+          el.srcset = el.srcset.split(',').map(item => item.trim().replace(/^\S+/, resolve)).join(', ');
+        });
         const nav = doc.querySelector('.site-nav');
         if (nav) document.body.prepend(document.adoptNode(nav));
-        const mountInIndex = doc.querySelector(`[data-viz="${name}"]`);
-        panel = mountInIndex ? document.adoptNode(mountInIndex.closest('[data-panel]')) : null;
-        if (!panel) showError(`No [data-viz="${name}"] mount found in index.html`);
-      } catch (err) { showError(`Could not read index.html: ${err.message}`); }
+        const mountInTour = doc.querySelector(`[data-viz="${name}"]`);
+        panel = mountInTour ? document.adoptNode(mountInTour.closest('[data-panel]')) : null;
+        if (!panel) showError(`No [data-viz="${name}"] mount found in tour.html`);
+      } catch (err) { showError(`Could not read tour.html: ${err.message}`); }
     }
     if (panel) {
       main.append(panel);
@@ -192,7 +200,7 @@
     } else {
       main.insertAdjacentHTML('beforeend', '<p class="harness-empty body-3">Choose a viz in the toolbar, or open dev/harness.html?viz=_demo</p>');
     }
-    document.querySelectorAll('[data-lang-toggle]').forEach((b) => b.addEventListener('click', () => setLang(getLang() === 'en' ? 'zh' : 'en')));
+    document.querySelectorAll('[data-lang-toggle]').forEach((b) => b.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : 'en')));
     applyTranslations(document);
 
     // Mini deck: the real controller with this single panel
